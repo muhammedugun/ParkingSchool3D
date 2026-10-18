@@ -43,6 +43,31 @@ public class CarData : ScriptableObject
     [Tooltip("Rigidbody kütlesi (kg). Spawn sırasında prefab'daki değerin üzerine yazılır.")]
     [Min(100f)] [SerializeField] private float mass = 1000f;
 
+    [Header("Motor sesi")]
+    [Tooltip("Motor döngüsü (loop). Hıza göre pitch ve volume değişir. Araca göre farklı karakter için farklı klip atanır.")]
+    [SerializeField] private AudioClip engineLoop;
+
+    [Tooltip("Seviye başında (ve 'devam et' ile) çalan motor çalıştırma sesi.")]
+    [SerializeField] private AudioClip engineStartClip;
+
+    [Tooltip("Park tamamlanınca çalan motor kapatma sesi.")]
+    [SerializeField] private AudioClip engineStopClip;
+
+    [Tooltip("Rölantideki (duran araç) döngü pitch değeri.")]
+    [Range(0.3f, 2f)] [SerializeField] private float engineIdlePitch = 0.9f;
+
+    [Tooltip("Azami hızdaki döngü pitch değeri. Yüksek devirli araçlarda büyük, ağır araçlarda küçük tutulur.")]
+    [Range(0.5f, 4f)] [SerializeField] private float engineMaxPitch = 2f;
+
+    [Tooltip("Rölantideki döngü ses seviyesi (0-1).")]
+    [Range(0f, 1f)] [SerializeField] private float engineIdleVolume = 0.3f;
+
+    [Tooltip("Azami hızdaki döngü ses seviyesi (0-1).")]
+    [Range(0f, 1f)] [SerializeField] private float engineMaxVolume = 0.6f;
+
+    [Tooltip("Döngünün başı ile sonu birleşirken tık sesi duyuluyorsa, bu kadar saniyelik çapraz geçişle gizlenir. 0 = düz döngü (dikişi temiz klipler için).")]
+    [Range(0f, 0.5f)] [SerializeField] private float engineLoopCrossfade;
+
     [Header("Ekonomi")]
     [Tooltip("Oyun içi para fiyatı. 0 = başlangıç aracı (ücretsiz).")]
     [Min(0)] [SerializeField] private int price;
@@ -58,5 +83,14 @@ public class CarData : ScriptableObject
     public float BrakeDeceleration => brakeDeceleration;
     public float Mass => mass;
     public int Price => price;
+
+    public AudioClip EngineLoop => engineLoop;
+    public AudioClip EngineStartClip => engineStartClip;
+    public AudioClip EngineStopClip => engineStopClip;
+    public float EngineIdlePitch => engineIdlePitch;
+    public float EngineMaxPitch => engineMaxPitch;
+    public float EngineIdleVolume => engineIdleVolume;
+    public float EngineMaxVolume => engineMaxVolume;
+    public float EngineLoopCrossfade => engineLoopCrossfade;
     public bool IsAvailableInCurrentRelease => releaseStage == CarReleaseStage.Launch;
 }

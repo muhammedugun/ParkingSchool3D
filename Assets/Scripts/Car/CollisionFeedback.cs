@@ -67,8 +67,8 @@ public class CollisionFeedback : MonoBehaviour
     public static event Action<CarCollisionInfo> SoundRequested;
 
     /// <summary>
-    /// Sayılan her çarpmada tetiklenir. Parçacık sistemi (Aşama 7.5) buna abone olur: info.point ve info.normal
-    /// ile çarpma kıvılcımı oluşturulur. Şimdilik dinleyen yoktur.
+    /// Sayılan her çarpmada tetiklenir. Parçacık sistemi (<see cref="ParticleEffects"/>, 7.5) buna abone olur: info.point ve
+    /// info.normal ile çarpma kıvılcımı ve tozu oluşturulur.
     /// </summary>
     public static event Action<CarCollisionInfo> ParticlesRequested;
 

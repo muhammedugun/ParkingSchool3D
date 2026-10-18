@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c367c4363b5d13f44a1e1541dd60b71b, type: 3}
+  m_Name: ParticleLibrary
+  m_EditorClassIdentifier: Assembly-CSharp::ParticleLibrary
+  smokeMaterial: {fileID: 2100000, guid: c621cd73e05acae439c66c4c267c8386, type: 2}
+  sparkMaterial: {fileID: 2100000, guid: c90dd3cbf51172447b8008ce55d275a3, type: 2}
+  starRaySprite: {fileID: 21300000, guid: 724aced50f2a8d04f93d04ef42f3298a, type: 3}
+  starGlowSprite: {fileID: 21300000, guid: 9259510c6ba01a34a86ff260cca5f7fc, type: 3}

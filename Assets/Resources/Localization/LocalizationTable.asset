@@ -154,3 +154,12 @@ MonoBehaviour:
     tr: "Ba\u015Ftan ba\u015Fla"
     en: Restart
     ru: "\u0417\u0430\u043D\u043E\u0432\u043E"
+  - key: ui.fail_collisions
+    tr: "\xC7ok fazla \xE7arpma!"
+    en: Too many collisions!
+    ru: "\u0421\u043B\u0438\u0448\u043A\u043E\u043C \u043C\u043D\u043E\u0433\u043E
+      \u0441\u0442\u043E\u043B\u043A\u043D\u043E\u0432\u0435\u043D\u0438\u0439!"
+  - key: ui.fail_time
+    tr: "S\xFCre doldu!"
+    en: Time's up!
+    ru: "\u0412\u0440\u0435\u043C\u044F \u0432\u044B\u0448\u043B\u043E!"

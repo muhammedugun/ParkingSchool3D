@@ -7,7 +7,7 @@ using UnityEngine.UI;
 /// Oyun içi HUD (Yapılacaklar 6.4): seviye numarası, çarpma/yıldız göstergesi, süre (yalnızca süreli seviyelerde),
 /// duraklat ve yeniden başlat butonları ile duraklatma paneli.
 ///
-/// <see cref="LevelManager"/> olaylarına (LevelStarted / LevelCompleted / LevelFailed) ve aktif aracın
+/// <see cref="LevelManager"/> olaylarına (LevelStarted / LevelCompleted / LevelFailed / LevelContinued) ve aktif aracın
 /// <see cref="CarCollisionTracker"/> olayına abone olur; seviye değişince kendini yeniden bağlar.
 /// Seviye sonu ve başarısızlık ekranları bu HUD'un işi değildir (6.6, 6.7); bu sınıf yalnızca
 /// seviye bittiğinde duraklat butonunu kapatır.
@@ -104,6 +104,7 @@ public class HudController : MonoBehaviour
         manager.LevelStarted += OnLevelStarted;
         manager.LevelCompleted += OnLevelEnded;
         manager.LevelFailed += OnLevelEnded;
+        manager.LevelContinued += OnLevelStarted;
 
         if (manager.State == LevelState.Playing)
             OnLevelStarted(manager.CurrentLevel);
@@ -116,6 +117,7 @@ public class HudController : MonoBehaviour
             manager.LevelStarted -= OnLevelStarted;
             manager.LevelCompleted -= OnLevelEnded;
             manager.LevelFailed -= OnLevelEnded;
+            manager.LevelContinued -= OnLevelStarted;
             manager = null;
         }
         UnbindTracker();

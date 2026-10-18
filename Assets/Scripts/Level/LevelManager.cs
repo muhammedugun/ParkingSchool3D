@@ -33,6 +33,9 @@ public struct LevelResult
 
     public int collisions;
     public float elapsedSeconds;
+
+    /// <summary>Bu seviyede ödüllü reklamla kaç kez "devam et" kullanıldı (yıldız/ödül dengesi için).</summary>
+    public int continuesUsed;
 }
 
 /// <summary>
@@ -64,6 +67,19 @@ public class LevelManager : MonoBehaviour
 
     [Min(0)] [SerializeField] private int startLevelIndex = 0;
 
+    [Header("Devam et (ödüllü reklam)")]
+    [Tooltip("Bir seviyede başarısızlıktan sonra en fazla kaç kez \"devam et\" kullanılabilir.")]
+    [Min(0)] [SerializeField] private int maxContinuesPerLevel = 1;
+
+    [Tooltip("Çarpma yüzünden başarısız olunca araç, başarısızlıktan en az bu kadar saniye önceki güvenli konuma döner.")]
+    [Min(0.5f)] [SerializeField] private float safePoseRewindSeconds = 2f;
+
+    [Tooltip("Güvenli konum, başarısızlık noktasından en az bu kadar metre uzakta olmalı (engelin dibinde kalınmasın).")]
+    [Min(0f)] [SerializeField] private float safePoseMinDistance = 3f;
+
+    [Tooltip("Bir çarpmadan sonra bu kadar saniye geçmeden alınan konumlar güvenli sayılmaz.")]
+    [Min(0f)] [SerializeField] private float safePoseCollisionClearSeconds = 1.5f;
+
     [Header("Oyuncu")]
     [Tooltip("Oyuncu aracı prefab'ı (CarController, CarInput, CarCollisionTracker bulunmalı). Garaj seçimi bunu değiştirir.")]
     [SerializeField] private GameObject playerCarPrefab;
@@ -83,6 +99,9 @@ public class LevelManager : MonoBehaviour
     /// <summary>Seviye başarısız olduğunda tetiklenir (çok çarpma ya da süre doldu).</summary>
     public event Action<LevelResult> LevelFailed;
 
+    /// <summary>Başarısız seviyeye "devam et" ile geri dönüldüğünde tetiklenir (seviye yeniden kurulmaz).</summary>
+    public event Action<LevelData> LevelContinued;
+
     public LevelState State { get; private set; } = LevelState.None;
     public LevelData CurrentLevel { get; private set; }
     public int CurrentIndex { get; private set; } = -1;
@@ -101,6 +120,12 @@ public class LevelManager : MonoBehaviour
     public bool HasNextLevel => levels != null && CurrentIndex >= 0 && CurrentIndex + 1 < levels.Length;
     public GameObject PlayerCarPrefab => playerCarPrefab;
 
+    /// <summary>Bu seviyede şimdiye kadar kullanılan "devam et" sayısı.</summary>
+    public int ContinuesUsed => continuesUsed;
+
+    /// <summary>Başarısız seviyeye şu an "devam et" ile dönülebilir mi?</summary>
+    public bool CanContinue => State == LevelState.Failed && carObject != null && tracker != null && continuesUsed < maxContinuesPerLevel;
+
     private GameObject levelInstance;
     private GameObject carObject;
     private CarController carController;
@@ -108,6 +133,26 @@ public class LevelManager : MonoBehaviour
     private CarCollisionTracker tracker;
     private ParkingTarget target;
     private bool inputAcquired;
+
+    // Devam et: kısa konum geçmişi (güvenli konuma dönmek için).
+    private struct PoseSample
+    {
+        public float time;
+        public Vector3 position;
+        public Quaternion rotation;
+        public bool safe;
+    }
+
+    private const float PoseSampleInterval = 0.25f;
+    private const float PoseHistorySeconds = 10f;
+
+    private readonly System.Collections.Generic.List<PoseSample> poseHistory = new System.Collections.Generic.List<PoseSample>();
+    private float nextPoseSampleTime;
+    private float lastCollisionTime = -999f;
+    private float failedAtTime;
+    private Vector3 failedAtPosition;
+    private LevelFailReason lastFailReason;
+    private int continuesUsed;
 
     // ---------------------------------------------------------------- YAŞAM DÖNGÜSÜ
 
@@ -156,6 +201,7 @@ public class LevelManager : MonoBehaviour
         if (State != LevelState.Playing) return;
 
         ElapsedSeconds += Time.deltaTime;
+        SamplePose();
 
         if (CurrentLevel != null && CurrentLevel.IsTimed && ElapsedSeconds >= CurrentLevel.TimeLimitSeconds)
         {
@@ -217,7 +263,11 @@ public class LevelManager : MonoBehaviour
             Debug.LogError("LevelManager: Oyuncu aracında CarController ya da CarCollisionTracker yok.", this);
         }
 
-        if (tracker != null) tracker.Failed += OnTrackerFailed;
+        if (tracker != null)
+        {
+            tracker.Failed += OnTrackerFailed;
+            tracker.CollisionCounted += OnTrackerCollision;
+        }
         target.Parked += OnParked;
 
         BindCamera();
@@ -225,6 +275,10 @@ public class LevelManager : MonoBehaviour
         CurrentIndex = index;
         CurrentLevel = data;
         ElapsedSeconds = 0f;
+        continuesUsed = 0;
+        lastCollisionTime = -999f;
+        lastFailReason = LevelFailReason.None;
+        ResetPoseHistory();
         State = LevelState.Playing;
 
         LevelStarted?.Invoke(data);
@@ -251,7 +305,125 @@ public class LevelManager : MonoBehaviour
         playerCarPrefab = carPrefab;
     }
 
+    /// <summary>
+    /// Başarısız seviyeye ödüllü reklamla devam eder (GDD: güvenli konumdan devam, haklar ve süre yenilenir).
+    ///  - Çarpma yüzünden başarısız olunduysa araç, başarısızlıktan birkaç saniye önceki güvenli konuma döner.
+    ///    Süre dolduysa araç olduğu yerde kalır.
+    ///  - Çarpma sayacı sıfırlanır, süreli seviyede süre yenilenir. Seviye yeniden kurulmaz.
+    /// Not: Çarpma hakları yenilendiği için devamdan sonra yıldız yeniden 3'e çıkabilir; <see cref="LevelResult.continuesUsed"/>
+    /// ile ödül/yıldız dengesi sonradan ayarlanabilir.
+    /// Devam edilebildiyse true döner.
+    /// </summary>
+    public bool ContinueAfterFail()
+    {
+        if (!CanContinue) return false;
+
+        if (lastFailReason == LevelFailReason.TooManyCollisions && TryGetSafePose(out Vector3 position, out Quaternion rotation))
+            TeleportCar(position, rotation);
+
+        tracker.ResetTracker();
+        if (target != null) target.ResetTarget();
+        ElapsedSeconds = 0f;
+        continuesUsed++;
+        lastCollisionTime = -999f;
+
+        if (carController != null) carController.ResetState();
+        if (carInput != null) carInput.InputEnabled = true;
+        BindCamera();
+
+        ResetPoseHistory();
+        State = LevelState.Playing;
+        LevelContinued?.Invoke(CurrentLevel);
+        return true;
+    }
+
     // ---------------------------------------------------------------- İÇ AKIŞ
+
+    private void OnTrackerCollision(CarCollisionInfo info)
+    {
+        lastCollisionTime = Time.time;
+    }
+
+    private void ResetPoseHistory()
+    {
+        poseHistory.Clear();
+        nextPoseSampleTime = 0f;
+        RecordPose();
+    }
+
+    private void SamplePose()
+    {
+        if (carObject == null || Time.time < nextPoseSampleTime) return;
+        RecordPose();
+    }
+
+    private void RecordPose()
+    {
+        if (carObject == null) return;
+
+        nextPoseSampleTime = Time.time + PoseSampleInterval;
+        poseHistory.Add(new PoseSample
+        {
+            time = Time.time,
+            position = carObject.transform.position,
+            rotation = carObject.transform.rotation,
+            safe = Time.time - lastCollisionTime >= safePoseCollisionClearSeconds
+        });
+
+        // Yalnızca son birkaç saniye tutulur.
+        float oldest = Time.time - PoseHistorySeconds;
+        while (poseHistory.Count > 1 && poseHistory[0].time < oldest) poseHistory.RemoveAt(0);
+    }
+
+    /// <summary>
+    /// Güvenli konumu seçer: çarpmadan uzak, başarısızlık noktasından en az <c>safePoseMinDistance</c> metre uzak ve
+    /// başarısızlıktan en az <c>safePoseRewindSeconds</c> önceki en yeni konum. Bulunamazsa şartlar sırayla gevşetilir,
+    /// en sonda en eski kayıt (genellikle başlangıç) kullanılır.
+    /// </summary>
+    private bool TryGetSafePose(out Vector3 position, out Quaternion rotation)
+    {
+        position = default;
+        rotation = default;
+        if (poseHistory.Count == 0) return false;
+
+        float timeLimit = failedAtTime - safePoseRewindSeconds;
+        float minDistSqr = safePoseMinDistance * safePoseMinDistance;
+
+        // 1. geçiş: zaman ve uzaklık şartı; 2. geçiş: yalnızca uzaklık şartı.
+        for (int pass = 0; pass < 2; pass++)
+        {
+            for (int i = poseHistory.Count - 1; i >= 0; i--)
+            {
+                PoseSample sample = poseHistory[i];
+                if (!sample.safe) continue;
+                if (pass == 0 && sample.time > timeLimit) continue;
+                if ((sample.position - failedAtPosition).sqrMagnitude < minDistSqr) continue;
+
+                position = sample.position;
+                rotation = sample.rotation;
+                return true;
+            }
+        }
+
+        // Uygun örnek yok (geçmiş kısa ya da hep engel yakını): en eski kayıt.
+        position = poseHistory[0].position;
+        rotation = poseHistory[0].rotation;
+        return true;
+    }
+
+    private void TeleportCar(Vector3 position, Quaternion rotation)
+    {
+        var body = carObject.GetComponent<Rigidbody>();
+        if (body != null)
+        {
+            body.linearVelocity = Vector3.zero;
+            body.angularVelocity = Vector3.zero;
+            body.position = position;
+            body.rotation = rotation;
+        }
+        carObject.transform.SetPositionAndRotation(position, rotation);
+        Physics.SyncTransforms();
+    }
 
     private void OnRestartPressed()
     {
@@ -289,8 +461,16 @@ public class LevelManager : MonoBehaviour
             failReason = reason,
             stars = stars,
             collisions = collisions,
-            elapsedSeconds = ElapsedSeconds
+            elapsedSeconds = ElapsedSeconds,
+            continuesUsed = continuesUsed
         };
+
+        if (!success)
+        {
+            lastFailReason = reason;
+            failedAtTime = Time.time;
+            failedAtPosition = carObject != null ? carObject.transform.position : Vector3.zero;
+        }
 
         if (success) LevelCompleted?.Invoke(result);
         else LevelFailed?.Invoke(result);
@@ -305,7 +485,11 @@ public class LevelManager : MonoBehaviour
     /// <summary>Mevcut seviyeyi, aracı ve olay bağlantılarını temizler.</summary>
     private void ClearLevel()
     {
-        if (tracker != null) tracker.Failed -= OnTrackerFailed;
+        if (tracker != null)
+        {
+            tracker.Failed -= OnTrackerFailed;
+            tracker.CollisionCounted -= OnTrackerCollision;
+        }
         if (target != null) target.Parked -= OnParked;
 
         // Önce kapat sonra yok et: Destroy kare sonunda çalışır, o ana kadar eski nesne yeni seviyeyle karışmasın.

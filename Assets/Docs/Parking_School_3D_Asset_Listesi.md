@@ -48,9 +48,8 @@ Tüm yollar `Assets/ThirdParty/` altındadır.
 
 | Amaç | Asset |
 |---|---|
-| Motor döngüsü | `OpenGameArt/CarAudio/Car_Engine_Loop`, `Car_Engine_Loop_2`; `EngineLoops/RacingEngineLoop_0-5` (araca göre farklı karakter) |
-| Motor çalıştırma | `Car_Engine_Start_Up` (seviye başı) |
-| Motor kapatma | `Car_Engine_Turning_Off` (park tamamlanınca) |
+| Motor döngüsü | ElevenLabs/Engine/Pixi_Loop, Sedra_Loop, Terra_Loop, Vanto_Loop, Flash_Loop (araç başına bir döngü) |
+| Motor kapatma | ElevenLabs/Engine/Engine_Stop (tüm araçlar ortak) |
 | El freni (Space) | `Car_Parking_Brake` |
 | Lastik sesi | `BigSoundBank/TireScreech/TireScreech_Short`, `TireScreech_Long` |
 | Çarpma (şiddete göre light/medium/heavy) | Kenney `Audio_ImpactSounds`: `impactSoft` (koni), `impactMetal` ve `impactPlate` (araç, korkuluk), `impactWood` (palet, tahta) |
@@ -77,7 +76,6 @@ Tüm yollar `Assets/ThirdParty/` altındadır.
 
 ## 6. Açık Konular
 
-- Para ikonu GameIcons'ta yok. `Kenney/BoardGameIcons` kontrol edilecek.
+- Para ikonu belirlendi: `Kenney/GameIconsExpansion/PNG/White/2x/coin.png` (sarıya boyanır). `BoardGameIcons` içindeki `dollar` alternatif olarak değerlendirildi, kullanılmadı.
 - Okul binası için görsel önizleme ve seçim.
 - ParticlePack içinden kullanılacak dosyaların seçimi.
-- `OpenGameArt` ve `BigSoundBank` dosyalarının lisans/atıf gereksinimleri doğrulanacak (Kenney ve Quaternius CC0).

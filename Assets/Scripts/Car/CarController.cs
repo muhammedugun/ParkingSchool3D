@@ -135,6 +135,9 @@ public class CarController : MonoBehaviour
     public bool IsReversing => forwardSpeed < -0.3f;
     public bool HandbrakeActive => handbrakeInput;
     public bool IsBraking => brakeSmoothed > 0.05f || handbrakeInput;
+
+    /// <summary>Uygulanan gaz miktarı, 0-1 (ileri ya da geri fark etmez). Motor sesi gibi geri bildirimler kullanır.</summary>
+    public float DriveAmount => Mathf.Abs(driveSmoothed);
     public float Wheelbase => wheelbase;
     public float TrackWidth => track;
 

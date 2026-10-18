@@ -443,6 +443,9 @@ GameObject:
   - component: {fileID: 4095939475275814752}
   - component: {fileID: 8253065294058127935}
   - component: {fileID: 5452277810185637426}
+  - component: {fileID: 718255239307016743}
+  - component: {fileID: 4184032201411510062}
+  - component: {fileID: 3901878299250239692}
   m_Layer: 0
   m_Name: Car_Terra
   m_TagString: Player
@@ -623,6 +626,69 @@ MonoBehaviour:
   groundHeight: 0.02
   sunOffset: 0.2
   maxSunOffset: 1.5
+--- !u!114 &718255239307016743
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5228178099912384755}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 344c1e2e834d1bc49bcdd29607b70a6c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CarEngineAudio
+  throttleRevBoost: 0.3
+  revRiseRate: 4
+  revFallRate: 2.5
+  loopFadeInDelay: 0
+  loopFadeInSeconds: 0.45
+  loopFadeOutSeconds: 0.35
+  startStopVolume: 1
+  playStopSoundOnFail: 0
+  pauseFadeSeconds: 0.1
+--- !u!114 &4184032201411510062
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5228178099912384755}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 51f7e19b4c5918344b6838249d6e13a4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CarSkidAudio
+  slipStartSpeed: 1.2
+  slipFullSpeed: 4
+  minSkidSpeed: 2
+  handbrakeSkidMinSpeed: 2
+  handbrakeSkidFullSpeed: 7
+  handbrakeSkidStrength: 0.9
+  hardBrakeMinSpeed: 4
+  hardBrakeFullSpeed: 10
+  hardBrakeStrength: 0.45
+  maxVolume: 0.7
+  minPitch: 0.92
+  maxPitch: 1.12
+  riseRate: 8
+  fallRate: 6
+--- !u!114 &3901878299250239692
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5228178099912384755}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3b6c55afb96feab4a885b168f62a8d0d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CarSkidSmoke
+  maxRate: 26
+  minIntensity: 0.12
+  groundOffset: 0.28
+  startSize: 0.45
 --- !u!1 &5278885192399274001
 GameObject:
   m_ObjectHideFlags: 0

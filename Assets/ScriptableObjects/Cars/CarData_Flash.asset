@@ -21,4 +21,12 @@ MonoBehaviour:
   maxSteerAngle: 30
   brakeDeceleration: 13
   mass: 1200
+  engineLoop: {fileID: 8300000, guid: 17f971562a2c40c498ba3fd5b77ebc41, type: 3}
+  engineStartClip: {fileID: 0}
+  engineStopClip: {fileID: 8300000, guid: 91cf14867fde0e34e87d22cdcec5c741, type: 3}
+  engineIdlePitch: 1
+  engineMaxPitch: 1.9
+  engineIdleVolume: 0.4
+  engineMaxVolume: 0.75
+  engineLoopCrossfade: 0
   price: 15000

@@ -50,18 +50,18 @@
 - [X] **6.3** UI temeli: `UIPack` ile ortak buton, panel, slider, toggle prefab'ları. İkonlar `GameIcons` ile. Rusça uzun metinlere uyumlu esnek paneller.
 - [X] **6.4** Oyun içi HUD: çarpma/yıldız göstergesi, süre (süreli seviyeler için), seviye numarası, duraklat ve yeniden başlat butonları.
 - [X] **6.5** Öğretici ipuçları: `InputPrompts` ile WASD/Space/R/C ikonları, ok işaretleri, çok kısa metin. Sadece Seviye 1'de ve gerektiğinde gösterilsin.
-- [ ] **6.6** Seviye sonu ekranı: yıldız animasyonu, kazanılan para, "2x (video)" butonu, sonraki seviye. Reklam butonu şimdilik sahte (mock) çalışsın.
-- [ ] **6.7** Başarısız ekranı: tekrar dene, "devam et (video)" butonu (mock).
-- [ ] **6.8** Para ikonu: `BoardGameIcons`'a bak, uygun yoksa basit bir yer tutucu ikon belirle.
+- [X] **6.6** Seviye sonu ekranı: yıldız animasyonu, kazanılan para, "2x (video)" butonu, sonraki seviye. Reklam butonu şimdilik sahte (mock) çalışsın.
+- [X] **6.7** Başarısız ekranı: tekrar dene, "devam et (video)" butonu (mock).
+- [X] **6.8** Para ikonu: `BoardGameIcons`'a bak, uygun yoksa basit bir yer tutucu ikon belirle.
 
 ## AŞAMA 7: Ses ve efektler
 
-- [ ] **7.1** `AudioManager`: müzik ve efekt ayrı kanallar, ayrı kapatma, ayarlara kayıt.
-- [ ] **7.2** Motor sesi: hıza göre pitch/volume, araç başına farklı motor loop'u. Başlatma ve kapatma sesleri.
-- [ ] **7.3** Çarpma sesleri (şiddete göre hafif/orta/ağır, nesne türüne göre), el freni ve lastik sesi, başarı ve başarısızlık jingle'ları, UI tık sesleri.
-- [ ] **7.4** Menü müziği. Sürüşte müzik yok.
-- [ ] **7.5** Parçacık efektleri: lastik dumanı, çarpma kıvılcımı, yıldız parlaması. `ParticlePack` içinden uygun dosyaları seç ve bağla.
-- [ ] **7.6** Sekme arka plana geçince oyun ve sesin durması (`OnApplicationFocus` + `Time.timeScale` + `AudioListener.pause`).
+- [X] **7.1** `AudioManager`: müzik ve efekt ayrı kanallar, ayrı kapatma, ayarlara kayıt.
+- [X] **7.2** Motor sesi: hıza göre pitch/volume, araç başına farklı motor loop'u. Başlatma ve kapatma sesleri.
+- [X] **7.3** Çarpma sesleri (şiddete göre hafif/orta/ağır, nesne türüne göre), el freni ve lastik sesi, başarı ve başarısızlık jingle'ları, UI tık sesleri.
+- [X] **7.4** Menü müziği. Sürüşte müzik yok.
+- [X] **7.5** Parçacık efektleri: lastik dumanı, çarpma kıvılcımı, yıldız parlaması. `ParticlePack` içinden uygun dosyaları seç ve bağla.
+- [X] **7.6** Sekme arka plana geçince oyun ve sesin durması (`OnApplicationFocus` + `Time.timeScale` + `AudioListener.pause`).
 
 ## AŞAMA 8: Menü, ilerleme ve kayıt
 
@@ -103,7 +103,6 @@ Seviyeleri 5'er 5'er ürettirmek en verimlisidir. Her partiden sonra test edin.
 - [ ] **12.2** Performans: 60 FPS hedefi, draw call azaltma (static batching, GPU instancing), fizik ayarları.
 - [ ] **12.3** Tarayıcıda tam test: yükleme süresi, ses, klavye, sekme değiştirme, dil değişimi.
 - [ ] **12.4** Yandex yayın gereksinimlerini kontrol et, ikon ve ekran görüntülerini hazırla, taslak olarak yükle.
-- [ ] **12.5** Lisans kontrolü: OpenGameArt ve BigSoundBank dosyalarının atıf gereksinimlerini doğrula, gerekiyorsa krediler ekranı ekle.
 
 ## AŞAMA 13: Sonraki güncellemeler
 

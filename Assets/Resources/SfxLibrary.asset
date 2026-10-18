@@ -1,0 +1,151 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2654d597980c5604197a5c21e4ffce68, type: 3}
+  m_Name: SfxLibrary
+  m_EditorClassIdentifier: Assembly-CSharp::SfxLibrary
+  defaultSurface:
+    light:
+    - {fileID: 8300000, guid: 263d5164c833e904ebc00fcb638eef9f, type: 3}
+    - {fileID: 8300000, guid: be411a82dcc7a5f4db59f2b4da786927, type: 3}
+    - {fileID: 8300000, guid: 80236740d405b0f48b3f07dc9954e25a, type: 3}
+    - {fileID: 8300000, guid: 40d9d7ba100c1714d8621acd40f28f7b, type: 3}
+    - {fileID: 8300000, guid: a43d19ac38d0f2b46bb9578f0737a322, type: 3}
+    medium:
+    - {fileID: 8300000, guid: 4ab53272a2896314fb44e17024aeefcc, type: 3}
+    - {fileID: 8300000, guid: 1d35216244381584dace73b6a3d48728, type: 3}
+    - {fileID: 8300000, guid: 2df6247f8c4d55f449824b0c050da6d2, type: 3}
+    - {fileID: 8300000, guid: 28cef68fa63c26d4a86cc53609567dcd, type: 3}
+    - {fileID: 8300000, guid: f6d8b65f3fcd90345a33044f1701408c, type: 3}
+    heavy:
+    - {fileID: 8300000, guid: 82bb84502d3425c47a38e0c77cc195eb, type: 3}
+    - {fileID: 8300000, guid: de557d58f6327d8449e7b8d2277f803e, type: 3}
+    - {fileID: 8300000, guid: 6d3bb773e942a2a4fb5d7c81395dc2a6, type: 3}
+    - {fileID: 8300000, guid: 1f0fecf25738f6e47908272297e15427, type: 3}
+    - {fileID: 8300000, guid: 41c5e1037d758d640b0834ea7013dc53, type: 3}
+  vehicleSurface:
+    light:
+    - {fileID: 8300000, guid: f1c45e8766121a94d95791f9c83eeff0, type: 3}
+    - {fileID: 8300000, guid: 72215a138f44c8a42b92a8c87ffddc8b, type: 3}
+    - {fileID: 8300000, guid: a0ba89c20c6a09241baa9abf567274a5, type: 3}
+    - {fileID: 8300000, guid: c4107f65bb0eed24ba041741ac170c93, type: 3}
+    - {fileID: 8300000, guid: e40e29b39d480c4479293758262abc34, type: 3}
+    - {fileID: 8300000, guid: 1e4cb90696c3ff947bd2a42040c631da, type: 3}
+    - {fileID: 8300000, guid: f5a87c0e85ab6c84bb21cbc447876c33, type: 3}
+    - {fileID: 8300000, guid: 3ebfb92ac59f91f40a71f4c306f871ed, type: 3}
+    - {fileID: 8300000, guid: dc5affd51c6e6984b9705886e273ee66, type: 3}
+    - {fileID: 8300000, guid: 3a23a9f580a28fb489332159a66cb811, type: 3}
+    medium:
+    - {fileID: 8300000, guid: 5c4b76650b537214a827a493917b16d6, type: 3}
+    - {fileID: 8300000, guid: 1d6ea3a2eddd26f458dfe93c62066736, type: 3}
+    - {fileID: 8300000, guid: 8b3c15a3d24d52e4cab6bcfb48bbb163, type: 3}
+    - {fileID: 8300000, guid: 673ed737faf05c041a94650968558214, type: 3}
+    - {fileID: 8300000, guid: 0d9a8b88752918e4fa887d71b885b87d, type: 3}
+    - {fileID: 8300000, guid: 706da8255c7f1534bae1a5b076a09330, type: 3}
+    - {fileID: 8300000, guid: 9a64e21c9b8a064459c3dcfa49ef3248, type: 3}
+    - {fileID: 8300000, guid: d839b36a89418e44d8279deff092cfb8, type: 3}
+    - {fileID: 8300000, guid: 96a53ca31be691c4d9ade8a07796f4fc, type: 3}
+    - {fileID: 8300000, guid: 2e79e4f0531c5d844b7dae6639d777ec, type: 3}
+    heavy:
+    - {fileID: 8300000, guid: 8e59a8468f00d8d4ea704cf7456217f7, type: 3}
+    - {fileID: 8300000, guid: 887f24d5758e1e64e9960fb435d5e7d6, type: 3}
+    - {fileID: 8300000, guid: f5e5f3d9c4df3f94ea9103ede46431ff, type: 3}
+    - {fileID: 8300000, guid: 425b13e993717194795919414ca3ff3b, type: 3}
+    - {fileID: 8300000, guid: 9ff01eca3d71ee34c89906a6dbdd3cbc, type: 3}
+    - {fileID: 8300000, guid: 6331d3232d78607498b0c0fc0ed32186, type: 3}
+    - {fileID: 8300000, guid: 2ef9dad48bf240c499db4c103f841475, type: 3}
+    - {fileID: 8300000, guid: 0533f961686859d4a9c67e49c762eee2, type: 3}
+    - {fileID: 8300000, guid: a8a8246c1d76c6947977ef9a11de692d, type: 3}
+    - {fileID: 8300000, guid: 72ba7a772609e75498159a3aa57705bd, type: 3}
+  metalSurface:
+    light:
+    - {fileID: 8300000, guid: 1e4cb90696c3ff947bd2a42040c631da, type: 3}
+    - {fileID: 8300000, guid: f5a87c0e85ab6c84bb21cbc447876c33, type: 3}
+    - {fileID: 8300000, guid: 3ebfb92ac59f91f40a71f4c306f871ed, type: 3}
+    - {fileID: 8300000, guid: dc5affd51c6e6984b9705886e273ee66, type: 3}
+    - {fileID: 8300000, guid: 3a23a9f580a28fb489332159a66cb811, type: 3}
+    medium:
+    - {fileID: 8300000, guid: 706da8255c7f1534bae1a5b076a09330, type: 3}
+    - {fileID: 8300000, guid: 9a64e21c9b8a064459c3dcfa49ef3248, type: 3}
+    - {fileID: 8300000, guid: d839b36a89418e44d8279deff092cfb8, type: 3}
+    - {fileID: 8300000, guid: 96a53ca31be691c4d9ade8a07796f4fc, type: 3}
+    - {fileID: 8300000, guid: 2e79e4f0531c5d844b7dae6639d777ec, type: 3}
+    heavy:
+    - {fileID: 8300000, guid: 6331d3232d78607498b0c0fc0ed32186, type: 3}
+    - {fileID: 8300000, guid: 2ef9dad48bf240c499db4c103f841475, type: 3}
+    - {fileID: 8300000, guid: 0533f961686859d4a9c67e49c762eee2, type: 3}
+    - {fileID: 8300000, guid: a8a8246c1d76c6947977ef9a11de692d, type: 3}
+    - {fileID: 8300000, guid: 72ba7a772609e75498159a3aa57705bd, type: 3}
+  softSurface:
+    light: []
+    medium:
+    - {fileID: 8300000, guid: ce2d738e8c484c146944e6ced4106395, type: 3}
+    - {fileID: 8300000, guid: eaf4d8c37c8037d4aaa37809b3fe1c19, type: 3}
+    - {fileID: 8300000, guid: 5b800c8838960b546952928819f4a93b, type: 3}
+    - {fileID: 8300000, guid: cdd05891accdfc04cad7bc66019d80dd, type: 3}
+    - {fileID: 8300000, guid: e7526bc52efc2bc479ce787312f266e0, type: 3}
+    heavy:
+    - {fileID: 8300000, guid: e668b8e35a2b44d44af1fa76ee201b97, type: 3}
+    - {fileID: 8300000, guid: bac4f4fa08f9a594baccfa36d77e3044, type: 3}
+    - {fileID: 8300000, guid: d1a91658176278448a9883a2749fdebf, type: 3}
+    - {fileID: 8300000, guid: 20c374e5d96f4e648ad7110c7043797c, type: 3}
+    - {fileID: 8300000, guid: e8af5c4a9352d654d8da80e625d14653, type: 3}
+  woodSurface:
+    light:
+    - {fileID: 8300000, guid: ea0c2cff555b6e24ca905404bbf8fe6a, type: 3}
+    - {fileID: 8300000, guid: 47ca5050c5f73104ba67bcdbc2554ecb, type: 3}
+    - {fileID: 8300000, guid: 1af456b82b236e447af4cf6863b737d7, type: 3}
+    - {fileID: 8300000, guid: 004f2a0dc7a251947b8db1beb87f4aaa, type: 3}
+    - {fileID: 8300000, guid: 755ee506f4ed3ba4a94ecb9e57d7eaf1, type: 3}
+    medium:
+    - {fileID: 8300000, guid: 5159a5f2a8430144888076258d4b23d4, type: 3}
+    - {fileID: 8300000, guid: 43e31bbd6c437d04ea578bea4da38e1d, type: 3}
+    - {fileID: 8300000, guid: c2930bc3adfefb243b811d97eb23979f, type: 3}
+    - {fileID: 8300000, guid: cd722653d7bea0e428a2a176e3fbd07a, type: 3}
+    - {fileID: 8300000, guid: 12b504b650bd0274e8165e3abbdb8fb4, type: 3}
+    heavy:
+    - {fileID: 8300000, guid: dc245263ba4d8554c86a2e9902865f4b, type: 3}
+    - {fileID: 8300000, guid: 9bd4b6ed58096a34c81830d8066f853c, type: 3}
+    - {fileID: 8300000, guid: e729f8342ecc79a499de2a4a5d6c7d1e, type: 3}
+    - {fileID: 8300000, guid: 1d665866816b9e745b0d64ddc4fbbd28, type: 3}
+    - {fileID: 8300000, guid: 5f5fd9a5bb48c074385572bdbe5180cf, type: 3}
+  lightImpactVolume: 0.55
+  mediumImpactVolume: 0.8
+  heavyImpactVolume: 1
+  impactPitchVariation: 0.08
+  handbrakeClips:
+  - {fileID: 8300000, guid: 0d8ed4026c4416940b09076c0a022eba, type: 3}
+  handbrakeVolume: 0.8
+  tireScreechLong: {fileID: 8300000, guid: fc38102bbf9f42f47976095e43f74bab, type: 3}
+  tireScreechShort: {fileID: 8300000, guid: 01855cad4c0d36b4182a39fe1a8db4aa, type: 3}
+  successJingles:
+  - {fileID: 8300000, guid: 954f25b2e2fea2a44b4e5f0515c57833, type: 3}
+  - {fileID: 8300000, guid: 702bb8ce51d7ab246a7854efe2692c18, type: 3}
+  - {fileID: 8300000, guid: 75a441dfe953d7244a0eada22ae0d096, type: 3}
+  failJingles:
+  - {fileID: 8300000, guid: e29fa99e60ccaab4882c5124ecc2fe60, type: 3}
+  - {fileID: 8300000, guid: a00eae912fb2dcb4c859a8aa4f5eb660, type: 3}
+  doorCloseClips:
+  - {fileID: 8300000, guid: 2be36958cde346a4888ec70fedaec5d5, type: 3}
+  - {fileID: 8300000, guid: 91b6b2679c287ef4ebf48db16dad4d90, type: 3}
+  - {fileID: 8300000, guid: 969136552f5d41743ab5b561a2794387, type: 3}
+  - {fileID: 8300000, guid: e0009fac33b4da249a390d1bfc57b8fd, type: 3}
+  successJingleVolume: 0.9
+  failJingleVolume: 0.9
+  doorCloseVolume: 0.8
+  doorCloseDelay: 0.75
+  failJingleDelayAfterCollision: 0.35
+  uiClick: {fileID: 8300000, guid: 358a9d3cffeec7f49aaa5975b3ab074a, type: 3}
+  uiToggle: {fileID: 8300000, guid: 0f5543faa2ba330499746768eb9502ad, type: 3}
+  uiSlider: {fileID: 8300000, guid: d8854dcce22ed6d47b52052e5d108755, type: 3}
+  uiVolume: 0.7
+  menuMusic: {fileID: 8300000, guid: d71261396a6c0894f9eb9c21f1272bc1, type: 3}
+  menuMusicFadeSeconds: 1

@@ -1,0 +1,131 @@
+using UnityEngine;
+
+/// <summary>
+/// Sekme (ya da pencere) arka plana geçince oyunu ve sesi durdurur, geri gelince devam ettirir (Yapılacaklar 7.6).
+/// Sahneye bir şey koymak gerekmez; oyun başlarken kendiliğinden kurulur (AudioManager ve GameSfx gibi).
+///
+/// Ne yapar:
+///  - <c>OnApplicationFocus(false)</c> ya da <c>OnApplicationPause(true)</c> gelince: <c>Time.timeScale = 0</c> ve
+///    <c>AudioListener.pause = true</c>. Fizik, araç, süre ve tüm sesler (müzik, motor, efekt) durur.
+///  - Geri gelince: ses devam eder, <c>Time.timeScale</c> durmadan önceki değerine döner. Oyuncu zaten duraklatma
+///    panelindeyse (timeScale 0) oyun duraklatılmış kalır; sekmeye dönmek paneli kapatmaz.
+///  - <c>Application.runInBackground</c> kapatılır; tarayıcı sekmesi gizliyken oyun kare çalıştırmaz.
+///
+/// WebGL'de Unity, sekme gizlenince/gösterilince ve pencere odağı değişince bu olayları tetikler.
+///
+/// Editörde kapalıdır: editör penceresi odağı sık kaybeder (başka pencereye geçmek, otomasyon araçları) ve oyun
+/// sürekli donardı. Editörde denemek için <see cref="EnableInEditor"/> true yapılır.
+///
+/// Yandex SDK (11.6) oyun duraklat/devam olaylarını da <see cref="SetExternalPause"/> ile bağlayabilir.
+/// </summary>
+[DisallowMultipleComponent]
+public class FocusPause : MonoBehaviour
+{
+    /// <summary>Editörde de çalışsın mı? Varsayılan kapalı (bkz. sınıf açıklaması).</summary>
+    public static bool EnableInEditor = false;
+
+    private static FocusPause _instance;
+
+    /// <summary>Şu an sekme/pencere arka planda olduğu için mi duraklatılmış durumda?</summary>
+    public static bool IsPaused => _instance != null && _instance.paused;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        // Editörde "Domain Reload" kapalıyken statik durum sıfırlansın.
+        _instance = null;
+        EnableInEditor = false;
+    }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    private static void Bootstrap()
+    {
+        if (_instance != null) return;
+
+        var go = new GameObject("FocusPause");
+        DontDestroyOnLoad(go);
+        go.AddComponent<FocusPause>();
+    }
+
+    /// <summary>
+    /// Dış bir kaynağın (ör. Yandex SDK'nın duraklat/devam olayı, reklam) oyunu durdurması için.
+    /// Arka plan duraklatmasıyla aynı yolu kullanır; ikisinden biri açıksa oyun durur.
+    /// </summary>
+    public static void SetExternalPause(bool value)
+    {
+        if (_instance == null) return;
+        _instance.externalPause = value;
+        _instance.Refresh();
+    }
+
+    private bool hasFocus = true;
+    private bool appPaused;
+    private bool externalPause;
+
+    private bool paused;
+    private float savedTimeScale = 1f;
+
+    private bool Active => !Application.isEditor || EnableInEditor;
+
+    private void Awake()
+    {
+        if (_instance != null && _instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+        _instance = this;
+
+        // Arka planda oyun çalışmasın (tarayıcıda sekme gizlenince kare ilerlemesin).
+        Application.runInBackground = false;
+    }
+
+    private void OnDestroy()
+    {
+        if (_instance != this) return;
+
+        // Yönetici yok edilirken oyun donuk kalmasın.
+        Resume();
+        _instance = null;
+    }
+
+    private void OnApplicationFocus(bool focus)
+    {
+        hasFocus = focus;
+        Refresh();
+    }
+
+    private void OnApplicationPause(bool pause)
+    {
+        appPaused = pause;
+        Refresh();
+    }
+
+    private void Refresh()
+    {
+        bool shouldPause = Active && (!hasFocus || appPaused || externalPause);
+        if (shouldPause) Pause();
+        else Resume();
+    }
+
+    private void Pause()
+    {
+        if (paused) return;
+        paused = true;
+
+        savedTimeScale = Time.timeScale;
+        Time.timeScale = 0f;
+        AudioListener.pause = true;
+    }
+
+    private void Resume()
+    {
+        if (!paused) return;
+        paused = false;
+
+        AudioListener.pause = false;
+
+        // Yalnızca kendi durdurduğumuzu geri al. Durmadan önce oyuncu duraklatmışsa (timeScale 0) o hâl korunur.
+        if (Mathf.Approximately(Time.timeScale, 0f)) Time.timeScale = savedTimeScale;
+    }
+}
