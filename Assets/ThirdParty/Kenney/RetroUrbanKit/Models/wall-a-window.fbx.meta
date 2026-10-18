@@ -3,7 +3,27 @@ guid: 41a04acb24a2b9648963b881120d7c40
 ModelImporter:
   serializedVersion: 24300
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: concrete
+    second: {fileID: 2100000, guid: 34d9a69d28655d64a81bdbd21a9cbee2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: metal
+    second: {fileID: 2100000, guid: 70a1be6571cb9bf4d8bce866dbe5d365, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: wall_lines
+    second: {fileID: 2100000, guid: b9f9432b08fb17e4e9fe96a162b76e9f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: windows
+    second: {fileID: 2100000, guid: 70a1be6571cb9bf4d8bce866dbe5d365, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

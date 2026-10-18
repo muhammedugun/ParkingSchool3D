@@ -3,7 +3,17 @@ guid: a865bec399c3a56429d2a2aac84ff637
 ModelImporter:
   serializedVersion: 24300
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: wall_garage
+    second: {fileID: 2100000, guid: 43b0463b0aa47dd44be45b7b7aab29b5, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: wall_metal
+    second: {fileID: 2100000, guid: 43b0463b0aa47dd44be45b7b7aab29b5, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

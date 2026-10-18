@@ -3,7 +3,22 @@ guid: d2972cc34ba27cf49b33b823e3283cac
 ModelImporter:
   serializedVersion: 24300
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: concrete
+    second: {fileID: 2100000, guid: 34d9a69d28655d64a81bdbd21a9cbee2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: roof_plates
+    second: {fileID: 2100000, guid: 4e8d04d8156fec0489f5331e4c980042, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: wall_metal
+    second: {fileID: 2100000, guid: 43b0463b0aa47dd44be45b7b7aab29b5, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

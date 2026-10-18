@@ -3,7 +3,17 @@ guid: 06e080830a1751849b1a2bd567bebcca
 ModelImporter:
   serializedVersion: 24300
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: metal
+    second: {fileID: 2100000, guid: 70a1be6571cb9bf4d8bce866dbe5d365, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: planks
+    second: {fileID: 2100000, guid: 18c6b02406026a747ac3941136abea9b, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

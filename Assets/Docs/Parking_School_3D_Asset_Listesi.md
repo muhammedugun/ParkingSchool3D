@@ -15,7 +15,6 @@ Tüm yollar `Assets/ThirdParty/` altındadır.
 | Flash | `sedan-sports.fbx` (Güncelleme 2) |
 
 - Tekerlekler prefab içinde ayrı objeler olarak hazır, ek asset seçilmeyecek.
-- **Çarpma parçaları:** `debris-bumper`, `debris-plate-a/b`, `debris-plate-small-a/b`, `debris-tire`, `debris-door`, `debris-spoiler-a/b`
 
 ## 2. Park Halindeki / Hareketli Araçlar
 

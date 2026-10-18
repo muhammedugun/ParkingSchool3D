@@ -352,6 +352,7 @@ GameObject:
   - component: {fileID: 4224910655764827987}
   - component: {fileID: 5159306343886854505}
   - component: {fileID: 3697424532248835438}
+  - component: {fileID: 4490621879359748143}
   m_Layer: 0
   m_Name: Car_Vanto
   m_TagString: Player
@@ -516,6 +517,23 @@ MonoBehaviour:
   blinkCount: 3
   blinkInterval: 0.08
   maxFlashRenderers: 24
+--- !u!114 &4490621879359748143
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4004763965847258922}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 1
+  sizeScale: 1.4
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!1 &4981856500968469195
 GameObject:
   m_ObjectHideFlags: 0

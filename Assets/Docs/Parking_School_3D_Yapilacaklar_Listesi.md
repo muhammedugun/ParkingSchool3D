@@ -26,31 +26,30 @@
 - [X] **3.2** Park alanı hedef objesi: yeşil parlayan alan, trigger. Araç içinde mi, ne kadar hizalı (açı toleransı), durdu mu (hız eşiği) kontrol edilsin. Bu şartlar yaklaşık 1 sn tutunca park tamamlanır.
 - [X] **3.3** Çarpma sistemi: şiddet eşiği, yaklaşık 1 sn bekleme süresi, çarpma sayacı. 0 çarpma 3 yıldız, 1 çarpma 2 yıldız, 2 çarpma 1 yıldız, 3. çarpmada başarısız.
 - [X] **3.4** Çarpma geri bildirimi: çarpılan nesnenin yanıp sönmesi, kamera sarsıntısı. Ses ve parçacık için yer tutucu olay (event) bırak.
-- [ ] **3.5** Çarpma parçaları: `debris-*` modelleri ile şiddetli çarpmada kopan parçalar.
 
 ## AŞAMA 4: Seviye altyapısı
 
-- [ ] **4.1** `LevelManager`: seviye başlatma, R ile yeniden başlatma, başarı ve başarısızlık durumları, seviyeden seviyeye geçiş.
-- [ ] **4.2** `LevelData` yapısı: sınıf no, seviye no, prefab, spawn araç, süreli mi, süre, sınav seviyesi mi.
-- [ ] **4.3** Modüler seviye parçaları: park alanı zemini (`RoadTextures` ile asfalt ve çizgiler), çizgili park yeri modülleri (dik, çapraz, dar), kaldırım, çit, duvar, koni, bariyer. Hepsi 3.1'deki ölçülere göre.
-- [ ] **4.4** Dekor prefab'ları: okul binası (önce 2 adayı sahneye koy, görsele en yakın olanı seç), ağaç, çalı, ışık direği, bayrak direği, tabela, konteyner, bank, saksı.
-- [ ] **4.5** Ortam ışığı ve gökyüzü: parlak mavi gökyüzü, basit yönlü ışık, sahte gölge (blob shadow) ya da baked.
-- [ ] **4.6** Park halindeki araçlar: CarKit renk varyantları, `taxi`, `suv-luxury`, `van`. Rastgele renk ve çeşitleme scripti.
+- [X] **4.1** `LevelManager`: seviye başlatma, R ile yeniden başlatma, başarı ve başarısızlık durumları, seviyeden seviyeye geçiş.
+- [X] **4.2** `LevelData` yapısı: sınıf no, seviye no, prefab, spawn araç, süreli mi, süre, sınav seviyesi mi.
+- [X] **4.3** Modüler seviye parçaları: park alanı zemini (`RoadTextures` ile asfalt ve çizgiler), çizgili park yeri modülleri (dik, çapraz, dar), kaldırım, çit, duvar, koni, bariyer. Hepsi 3.1'deki ölçülere göre.
+- [X] **4.4** Dekor prefab'ları: okul binası (önce 2 adayı sahneye koy, görsele en yakın olanı seç), ağaç, çalı, ışık direği, bayrak direği, tabela, konteyner, bank, saksı.
+- [X] **4.5** Ortam ışığı ve gökyüzü: parlak mavi gökyüzü, basit yönlü ışık, sahte gölge (blob shadow) ya da baked.
+- [X] **4.6** Park halindeki araçlar: CarKit renk varyantları, `taxi`, `suv-luxury`, `van`. Rastgele renk ve çeşitleme scripti.
 
 ## AŞAMA 5: İlk oynanabilir seviyeler
 
-- [ ] **5.1** Seviye 1'i kur: engelsiz, tek park alanı. Baştan sona oynanabilir olsun (başla, park et, bitir).
-- [ ] **5.2** Seviye 2-3'ü kur: ilk koni ve sabit araç engelleri. Çarpma ve yıldız sistemini gerçek oyunda dene.
-- [ ] **5.3** Pixi, Sedra, Terra ile Seviye 1-3'ü oyna. Park alanı ve geçişler hepsine yetiyor mu kontrol et, ölçüleri düzelt.
-- [ ] **5.4** Materyal sorununu çöz: RetroUrbanKit assetlerine (bank, tuğla duvar, bariyer) diğer paketlerin ortak materyalini ata.
+- [X] **5.1** Seviye 1'i kur: engelsiz, tek park alanı. Baştan sona oynanabilir olsun (başla, park et, bitir).
+- [X] **5.2** Seviye 2-3'ü kur: ilk koni ve sabit araç engelleri. Çarpma ve yıldız sistemini gerçek oyunda dene.
+- [X] **5.3** Pixi, Sedra, Terra ile Seviye 1-3'ü oyna. Park alanı ve geçişler hepsine yetiyor mu kontrol et, ölçüleri düzelt.
+- [X] **5.4** Materyal sorununu çöz: RetroUrbanKit assetlerine (bank, tuğla duvar, bariyer) diğer paketlerin ortak materyalini ata.
 
 ## AŞAMA 6: Arayüz ve yerelleştirme
 
-- [ ] **6.1** Font kurulumu: Rubik ana font, NotoSans yedek. TextMeshPro font asset'lerini Türkçe ve Kiril karakter setiyle oluştur.
-- [ ] **6.2** Yerelleştirme sistemi: TR/EN/RU, tek bir tablo ve `Localize` bileşeni. Dil algılama için ileride Yandex SDK'ya bağlanacak bir arayüz bırak.
-- [ ] **6.3** UI temeli: `UIPack` ile ortak buton, panel, slider, toggle prefab'ları. İkonlar `GameIcons` ile. Rusça uzun metinlere uyumlu esnek paneller.
-- [ ] **6.4** Oyun içi HUD: çarpma/yıldız göstergesi, süre (süreli seviyeler için), seviye numarası, duraklat ve yeniden başlat butonları.
-- [ ] **6.5** Öğretici ipuçları: `InputPrompts` ile WASD/Space/R/C ikonları, ok işaretleri, çok kısa metin. Sadece Seviye 1'de ve gerektiğinde gösterilsin.
+- [X] **6.1** Font kurulumu: Rubik ana font, NotoSans yedek. TextMeshPro font asset'lerini Türkçe ve Kiril karakter setiyle oluştur.
+- [X] **6.2** Yerelleştirme sistemi: TR/EN/RU, tek bir tablo ve `Localize` bileşeni. Dil algılama için ileride Yandex SDK'ya bağlanacak bir arayüz bırak.
+- [X] **6.3** UI temeli: `UIPack` ile ortak buton, panel, slider, toggle prefab'ları. İkonlar `GameIcons` ile. Rusça uzun metinlere uyumlu esnek paneller.
+- [X] **6.4** Oyun içi HUD: çarpma/yıldız göstergesi, süre (süreli seviyeler için), seviye numarası, duraklat ve yeniden başlat butonları.
+- [X] **6.5** Öğretici ipuçları: `InputPrompts` ile WASD/Space/R/C ikonları, ok işaretleri, çok kısa metin. Sadece Seviye 1'de ve gerektiğinde gösterilsin.
 - [ ] **6.6** Seviye sonu ekranı: yıldız animasyonu, kazanılan para, "2x (video)" butonu, sonraki seviye. Reklam butonu şimdilik sahte (mock) çalışsın.
 - [ ] **6.7** Başarısız ekranı: tekrar dene, "devam et (video)" butonu (mock).
 - [ ] **6.8** Para ikonu: `BoardGameIcons`'a bak, uygun yoksa basit bir yer tutucu ikon belirle.

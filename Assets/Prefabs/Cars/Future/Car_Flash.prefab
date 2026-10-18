@@ -439,6 +439,7 @@ GameObject:
   - component: {fileID: 2347245079299578108}
   - component: {fileID: 640975230692500795}
   - component: {fileID: 3823413727196061692}
+  - component: {fileID: 1355739615631960151}
   m_Layer: 0
   m_Name: Car_Flash
   m_TagString: Player
@@ -602,6 +603,23 @@ MonoBehaviour:
   blinkCount: 3
   blinkInterval: 0.08
   maxFlashRenderers: 24
+--- !u!114 &1355739615631960151
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4982422171933800236}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 1
+  sizeScale: 1.4
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!1 &5361411154901196237
 GameObject:
   m_ObjectHideFlags: 0
