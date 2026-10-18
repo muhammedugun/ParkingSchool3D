@@ -1,0 +1,3 @@
+Noto Sans (Google / Noto Project)
+https://github.com/notofonts/notofonts.github.io
+License: SIL Open Font License 1.1 (OFL.txt). Covers Latin, Latin Extended (Turkish), Cyrillic (Russian).

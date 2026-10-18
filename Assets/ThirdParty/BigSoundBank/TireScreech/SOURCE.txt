@@ -1,0 +1,4 @@
+BigSoundBank (LaSonotheque) - Dorian Clair - https://bigsoundbank.com
+TireScreech_Long.ogg  = Screeching Tires #4 (sound 2371) https://bigsoundbank.com/screeching-tires-4-s2371.html
+TireScreech_Short.mp3 = Screeching Tires #3 (sound 2370) https://bigsoundbank.com/screeching-tires-3-s2370.html
+License: CC0 1.0 (public domain equivalent), verified on the download pages 2026-10-15.

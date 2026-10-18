@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e1df3fcc7b38bcc47bb6665ca1e5339b, type: 3}
+  m_Name: CarData_Pixi
+  m_EditorClassIdentifier: Assembly-CSharp::CarData
+  id: pixi
+  displayName: Pixi
+  model: {fileID: 5846830105769141571, guid: a32089a7e9cbfba4eb1faf3e9ce96533, type: 3}
+  releaseStage: 0
+  maxSpeedKmh: 35
+  acceleration: 4
+  maxSteerAngle: 38
+  brakeDeceleration: 9
+  mass: 900
+  price: 0

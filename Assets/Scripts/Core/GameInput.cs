@@ -1,0 +1,139 @@
+using System;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+/// <summary>
+/// Oyunun TÜM klavye girişlerinin tek merkezi (New Input System).
+/// Tuş atamalarını değiştirmek için yalnızca aşağıdaki <see cref="Keys"/> sınıfını düzenlemek yeterlidir.
+///
+/// Kullanım:
+///  - Sürekli girişler: GameInput.Move (x = direksiyon, y = gaz/fren/geri), GameInput.Handbrake
+///  - Tek seferlik olaylar: GameInput.RestartPressed (R), GameInput.CameraTogglePressed (C)
+///  - Bir script girişlere ihtiyaç duyduğunda OnEnable'da GameInput.Acquire(), OnDisable'da GameInput.Release() çağırır.
+///    Kullanan en az bir script varsa girişler açık, hiçbiri kalmayınca kapalı olur (sayaçlı).
+/// </summary>
+public static class GameInput
+{
+    /// <summary>Tüm tuş atamaları burada. Başka hiçbir yerde tuş yolu yazılmaz.</summary>
+    public static class Keys
+    {
+        // Sürüş (WASD)
+        public const string Forward = "<Keyboard>/w";
+        public const string Backward = "<Keyboard>/s";
+        public const string Left = "<Keyboard>/a";
+        public const string Right = "<Keyboard>/d";
+
+        // Sürüş (ok tuşları)
+        public const string ForwardAlt = "<Keyboard>/upArrow";
+        public const string BackwardAlt = "<Keyboard>/downArrow";
+        public const string LeftAlt = "<Keyboard>/leftArrow";
+        public const string RightAlt = "<Keyboard>/rightArrow";
+
+        // Diğer
+        public const string Handbrake = "<Keyboard>/space";
+        public const string Restart = "<Keyboard>/r";
+        public const string CameraToggle = "<Keyboard>/c";
+    }
+
+    /// <summary>R tuşuna basıldığında (seviyeyi yeniden başlat).</summary>
+    public static event Action RestartPressed;
+
+    /// <summary>C tuşuna basıldığında (kamera değiştir).</summary>
+    public static event Action CameraTogglePressed;
+
+    private static InputAction move;
+    private static InputAction handbrake;
+    private static InputAction restart;
+    private static InputAction cameraToggle;
+    private static int users;
+
+    /// <summary>x: direksiyon (-1 sol, +1 sağ), y: gaz/fren/geri (+1 ileri, -1 fren/geri).</summary>
+    public static Vector2 Move
+    {
+        get { EnsureCreated(); return move.ReadValue<Vector2>(); }
+    }
+
+    /// <summary>Space basılı mı (el freni).</summary>
+    public static bool Handbrake
+    {
+        get { EnsureCreated(); return handbrake.IsPressed(); }
+    }
+
+    /// <summary>Girişleri kullanmaya başla. Her Acquire için bir Release çağrılmalıdır.</summary>
+    public static void Acquire()
+    {
+        EnsureCreated();
+        users++;
+        if (users == 1) SetEnabled(true);
+    }
+
+    /// <summary>Girişleri kullanmayı bırak. Son kullanıcı bırakınca girişler kapanır.</summary>
+    public static void Release()
+    {
+        if (users <= 0) return;
+        users--;
+        if (users == 0) SetEnabled(false);
+    }
+
+    private static void EnsureCreated()
+    {
+        if (move != null) return;
+
+        // mode=1 (Digital): çapraz girişte normalize ETME. W+D = (1, 1): dönerken gaz düşmesin.
+        move = new InputAction("Move", InputActionType.Value);
+        move.AddCompositeBinding("2DVector(mode=1)")
+            .With("Up", Keys.Forward)
+            .With("Down", Keys.Backward)
+            .With("Left", Keys.Left)
+            .With("Right", Keys.Right);
+        move.AddCompositeBinding("2DVector(mode=1)")
+            .With("Up", Keys.ForwardAlt)
+            .With("Down", Keys.BackwardAlt)
+            .With("Left", Keys.LeftAlt)
+            .With("Right", Keys.RightAlt);
+
+        handbrake = new InputAction("Handbrake", InputActionType.Button, Keys.Handbrake);
+
+        restart = new InputAction("Restart", InputActionType.Button, Keys.Restart);
+        restart.performed += OnRestart;
+
+        cameraToggle = new InputAction("CameraToggle", InputActionType.Button, Keys.CameraToggle);
+        cameraToggle.performed += OnCameraToggle;
+    }
+
+    private static void OnRestart(InputAction.CallbackContext ctx) => RestartPressed?.Invoke();
+    private static void OnCameraToggle(InputAction.CallbackContext ctx) => CameraTogglePressed?.Invoke();
+
+    private static void SetEnabled(bool enabled)
+    {
+        if (move == null) return;
+        if (enabled)
+        {
+            move.Enable();
+            handbrake.Enable();
+            restart.Enable();
+            cameraToggle.Enable();
+        }
+        else
+        {
+            move.Disable();
+            handbrake.Disable();
+            restart.Disable();
+            cameraToggle.Disable();
+        }
+    }
+
+    // Editörde "Domain Reload" kapalıyken static durum oyun başlarken temizlenir.
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        move?.Dispose();
+        handbrake?.Dispose();
+        restart?.Dispose();
+        cameraToggle?.Dispose();
+        move = handbrake = restart = cameraToggle = null;
+        users = 0;
+        RestartPressed = null;
+        CameraTogglePressed = null;
+    }
+}

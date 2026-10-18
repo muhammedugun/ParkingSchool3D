@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed5fc33935dc7e44aa0f9d14411818bd, type: 3}
+  m_Name: LevelMetrics
+  m_EditorClassIdentifier: Assembly-CSharp::LevelMetrics
+  referenceCar: {fileID: 11400000, guid: b19d9258fb1817745b48f23f027f9729, type: 2}
+  carLength: 3.250001
+  carWidth: 1.5000007
+  carHeight: 1.6499997
+  wheelbase: 1.62
+  rearAxleToFrontBumper: 2.2100005
+  maxSteerAngle: 23
+  slotSideMarginComfortable: 0.5
+  slotSideMarginTight: 0.3
+  slotEndMarginComfortable: 0.75
+  slotEndMarginTight: 0.45
+  passageMarginComfortable: 0.65
+  passageMarginTight: 0.35
+  aisleSafetyMargin: 0.3
+  aisleComfortBonus: 1
+  gridStep: 0.5
+  angledSlotAngle: 45
+  parallelExtraComfortable: 2.5
+  parallelExtraTight: 1.75
