@@ -1653,10 +1653,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ca4ae173e9c25c2419825f0f44a558c9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LevelManager
-  levels:
-  - {fileID: 11400000, guid: 2559e03acbfba804fb2d770af4d76aae, type: 2}
-  - {fileID: 11400000, guid: 47a4a9f7fadac53498667684751fb629, type: 2}
-  - {fileID: 11400000, guid: d244d01e7ef282f48afc5f5762a4af79, type: 2}
+  catalog: {fileID: 11400000, guid: b3b66c9e1dc1e86428133a8ee9d49c8e, type: 2}
+  levels: []
   autoStart: 1
   startLevelIndex: 0
   maxContinuesPerLevel: 1

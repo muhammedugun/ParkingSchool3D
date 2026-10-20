@@ -1,0 +1,563 @@
+#if UNITY_EDITOR
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Text;
+using UnityEditor;
+using UnityEngine;
+
+/// <summary>
+/// Sınıf 1 seviye üretici, 2. sürüm (Yapılacaklar 10.1 / 10.2). ClassOneLevelBuilder sabit 30x25 arenada çalışır;
+/// bu üretici arenanın şeklini, park sırasının konumunu ve yönünü, çapraz park yerlerini ve okul binasının yerini
+/// seviyeden seviyeye değiştirebilir (Yapılacaklar 10: ÇEVRE TASARIMI KURALLARI).
+///
+/// Taban: LevelBase prefab'ının kopyası (LevelRoot, doğma noktası, park hedefi korunur). Zemin, kaldırım, çit ve dekor
+/// baştan kurulur. Koordinatlar seviye yerel metre, yaw derece (araç +Z'ye bakar, kuş bakışında +Z yukarı).
+///
+/// Komutlar:
+///   level N spawn=x,z,yaw minGears=k
+///   area x0 z0 x1 z1                  5 m ızgaraya oturan asfalt dikdörtgeni (birleşimi arena olur)
+///   walk N|E|S|W kenarKoordinat a b [school]
+///                                     dış kenarda kaldırım (+ çit +2 m ötede); school: ortasına okul binası
+///   slot perp|angL|angR adet x z yaw target=i [empty=i,j]
+///                                     park yeri sırası (x z: perp için sıra merkezi, çapraz için koridor kenarının ortası)
+///                                     target = hedef yer (1..adet), diğer yerlere park halindeki araç gelir (empty hariç)
+///   wallh z x0 x1 | wallv x z0 z1     tuğla duvar hattı (uç çite değmiyorsa sütun)
+///   coneh z x0 x1 [adım] | conev x z0 z1 [adım]
+///   cone x z | car x z [yaw] | pillar x z | barrier2/barrier3/barrier_construction x z yaw
+///   barrier_moving x z yaw [closed=2 open=2 move=0.8 offset=0]
+///                                     hareketli bariyer (süreler sn; offset = döngü başlangıç kayması)
+
+///   decor tür x z [yaw]               school tree_oak tree tree_simple tree_small bush bush_large bush_small
+///                                     light_modern light_square flag_red flag_green bench dumpster planter container_red container_blue container_green
+///                                     sign_noparking sign_stop sign_street sign_warning
+/// '#' ile başlayan satırlar yorumdur.
+/// </summary>
+public static class ClassOneEnvBuilder
+{
+    private const string LevelsFolder = "Assets/Prefabs/Level/Levels";
+    private const string DataFolder = "Assets/ScriptableObjects/Levels";
+    private const string BasePrefab = "Assets/Prefabs/Level/LevelBase.prefab";
+    private const string PiecesRoot = "Assets/Prefabs/Level/Pieces";
+    private const string DecorRoot = "Assets/Prefabs/Level/Decor";
+    private const float Cell = 5f;
+
+    private sealed class Rect { public float x0, z0, x1, z1; }
+    private sealed class Walk { public char dir; public float coord, a, b; public bool school; }
+    private sealed class SlotSpec
+    {
+        public string kind; public int count; public float x, z, yaw; public int target = 1;
+        public readonly HashSet<int> empty = new HashSet<int>();
+    }
+    private sealed class Item
+    {
+        public string kind; public float x, z, yaw, sx = 1f;
+        // Yalnızca barrier_moving: -1 = prefab varsayılanı
+        public float closed = -1f, open = -1f, move = -1f, offset;
+    }
+
+    private sealed class Spec
+    {
+        public int levelNo, minGears;
+        public float spawnX, spawnZ, spawnYaw;
+        public readonly List<Rect> areas = new List<Rect>();
+        public readonly List<Walk> walks = new List<Walk>();
+        public readonly List<SlotSpec> slots = new List<SlotSpec>();
+        public readonly List<Item> items = new List<Item>();
+        public readonly List<Item> decor = new List<Item>();
+    }
+
+    private struct Edge { public char dir; public float coord, mid; }
+
+    // ------------------------------------------------------------------ GİRİŞ NOKTALARI
+
+    /// <summary>Metin tanımındaki tüm seviyeleri üretir. register: LevelData ve katalog güncellenir. Rapor döndürür.</summary>
+    public static string Build(string specText, bool register, int onlyLevel = -1)
+    {
+        var report = new StringBuilder();
+        foreach (Spec spec in Parse(specText))
+        {
+            if (onlyLevel >= 0 && spec.levelNo != onlyLevel) continue;
+            string path = BuildPrefab(spec);
+            if (register) Register(spec, path);
+            report.AppendLine(System.IO.Path.GetFileNameWithoutExtension(path) + ": üretildi");
+        }
+        AssetDatabase.SaveAssets();
+        AssetDatabase.Refresh();
+        return report.ToString();
+    }
+
+    private static string PathFor(int levelNo)
+    {
+        return LevelsFolder + "/Level_1_" + levelNo.ToString("00") + ".prefab";
+    }
+
+    // ------------------------------------------------------------------ AYRIŞTIRMA
+
+    private static float F(string s) { return float.Parse(s, CultureInfo.InvariantCulture); }
+
+    private static List<Spec> Parse(string text)
+    {
+        var list = new List<Spec>();
+        Spec cur = null;
+        foreach (string raw in text.Split('\n'))
+        {
+            string line = raw.Trim();
+            if (line.Length == 0 || line.StartsWith("#")) continue;
+            string[] t = line.Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries);
+
+            if (t[0] == "level")
+            {
+                cur = new Spec { levelNo = int.Parse(t[1], CultureInfo.InvariantCulture) };
+                for (int i = 2; i < t.Length; i++)
+                {
+                    string[] kv = t[i].Split('=');
+                    if (kv.Length != 2) continue;
+                    if (kv[0] == "minGears") cur.minGears = int.Parse(kv[1], CultureInfo.InvariantCulture);
+                    else if (kv[0] == "spawn")
+                    {
+                        string[] s = kv[1].Split(',');
+                        cur.spawnX = F(s[0]); cur.spawnZ = F(s[1]); cur.spawnYaw = s.Length > 2 ? F(s[2]) : 0f;
+                    }
+                }
+                list.Add(cur);
+                continue;
+            }
+            if (cur == null) throw new InvalidOperationException("'level' satırından önce öğe: " + line);
+
+            switch (t[0])
+            {
+                case "area":
+                    cur.areas.Add(new Rect { x0 = F(t[1]), z0 = F(t[2]), x1 = F(t[3]), z1 = F(t[4]) });
+                    break;
+                case "walk":
+                {
+                    float a = F(t[3]), b = F(t[4]);
+                    if (a > b) { float tmp = a; a = b; b = tmp; }
+                    cur.walks.Add(new Walk { dir = t[1][0], coord = F(t[2]), a = a, b = b, school = t.Length > 5 && t[5] == "school" });
+                    break;
+                }
+                case "slot":
+                {
+                    var s = new SlotSpec { kind = t[1], count = int.Parse(t[2], CultureInfo.InvariantCulture), x = F(t[3]), z = F(t[4]), yaw = F(t[5]) };
+                    for (int i = 6; i < t.Length; i++)
+                    {
+                        string[] kv = t[i].Split('=');
+                        if (kv[0] == "target") s.target = int.Parse(kv[1], CultureInfo.InvariantCulture);
+                        else if (kv[0] == "empty") foreach (string e in kv[1].Split(',')) s.empty.Add(int.Parse(e, CultureInfo.InvariantCulture));
+                    }
+                    cur.slots.Add(s);
+                    break;
+                }
+                case "wallh": AddWallLine(cur, true, F(t[1]), F(t[2]), F(t[3])); break;
+                case "wallv": AddWallLine(cur, false, F(t[1]), F(t[2]), F(t[3])); break;
+                case "coneh": AddConeLine(cur, true, F(t[1]), F(t[2]), F(t[3]), t.Length > 4 ? F(t[4]) : 1.5f); break;
+                case "conev": AddConeLine(cur, false, F(t[1]), F(t[2]), F(t[3]), t.Length > 4 ? F(t[4]) : 1.5f); break;
+                case "decor":
+                    cur.decor.Add(new Item { kind = t[1], x = F(t[2]), z = F(t[3]), yaw = t.Length > 4 ? F(t[4]) : 0f });
+                    break;
+                default:
+                    var item = new Item { kind = t[0], x = F(t[1]), z = F(t[2]) };
+                    for (int i = 3; i < t.Length; i++)
+                    {
+                        string[] kv = t[i].Split('=');
+                        if (kv.Length == 2)
+                        {
+                            switch (kv[0])
+                            {
+                                case "closed": item.closed = F(kv[1]); break;
+                                case "open": item.open = F(kv[1]); break;
+                                case "move": item.move = F(kv[1]); break;
+                                case "offset": item.offset = F(kv[1]); break;
+                            }
+                        }
+                        else if (i == 3) item.yaw = F(t[i]);
+                    }
+                    cur.items.Add(item);
+                    break;
+            }
+        }
+        return list;
+    }
+
+    private static void AddWall(Spec spec, string kind, bool horizontal, float fixedCoord, float along, float scaleX)
+    {
+        spec.items.Add(new Item
+        {
+            kind = kind,
+            x = horizontal ? along : fixedCoord,
+            z = horizontal ? fixedCoord : along,
+            yaw = horizontal ? 0f : 90f,
+            sx = scaleX
+        });
+    }
+
+    private static void AddWallLine(Spec spec, bool horizontal, float fixedCoord, float a, float b)
+    {
+        if (a > b) { float tmp = a; a = b; b = tmp; }
+        float len = b - a;
+        if (len < 0.3f) return;
+
+        if (len <= 2.6f) AddWall(spec, "wall25", horizontal, fixedCoord, (a + b) * 0.5f, len / 2.6f);
+        else
+        {
+            int n = Mathf.CeilToInt(len / 5f - 0.001f);
+            float seg = len / n;
+            for (int i = 0; i < n; i++) AddWall(spec, "wall5", horizontal, fixedCoord, a + seg * (i + 0.5f), seg / 5f * 1.01f);
+        }
+        // Sütunlar BuildPrefab içinde (uç çite değiyor mu bilgisi orada).
+        spec.items.Add(new Item { kind = "pillar?", x = horizontal ? a : fixedCoord, z = horizontal ? fixedCoord : a });
+        spec.items.Add(new Item { kind = "pillar?", x = horizontal ? b : fixedCoord, z = horizontal ? fixedCoord : b });
+    }
+
+    private static void AddConeLine(Spec spec, bool horizontal, float fixedCoord, float a, float b, float step)
+    {
+        if (a > b) { float tmp = a; a = b; b = tmp; }
+        float len = b - a;
+        int n = Mathf.Max(1, Mathf.RoundToInt(len / Mathf.Max(0.5f, step)));
+        for (int i = 0; i <= n; i++)
+        {
+            float p = a + len * i / n;
+            spec.items.Add(new Item { kind = "cone", x = horizontal ? p : fixedCoord, z = horizontal ? fixedCoord : p });
+        }
+    }
+
+    // ------------------------------------------------------------------ PREFAB YOLLARI
+
+    private static string PrefabFor(string kind)
+    {
+        switch (kind)
+        {
+            case "cone": return PiecesRoot + "/Cones/Cone.prefab";
+            case "car": return "Assets/Prefabs/Level/ParkedCars/ParkedSpot_Random.prefab";
+            case "wall5": return PiecesRoot + "/Walls/Wall_Brick_5m.prefab";
+            case "wall25": return PiecesRoot + "/Walls/Wall_Brick_2_5m.prefab";
+            case "pillar": return PiecesRoot + "/Walls/Wall_Pillar.prefab";
+            case "barrier2": return PiecesRoot + "/Barriers/Barrier_Striped_2m.prefab";
+            case "barrier3": return PiecesRoot + "/Barriers/Barrier_Striped_3m.prefab";
+            case "barrier_construction": return PiecesRoot + "/Barriers/Barrier_Construction.prefab";
+            case "barrier_moving": return PiecesRoot + "/Barriers/Barrier_Moving_Striped_3m.prefab";
+            default: return null;
+        }
+    }
+
+    private static string DecorPath(string kind)
+    {
+        switch (kind)
+        {
+            case "school": return DecorRoot + "/Buildings/Decor_School.prefab";
+            case "tree_oak": return DecorRoot + "/Trees/Decor_Tree_Oak.prefab";
+            case "tree": return DecorRoot + "/Trees/Decor_Tree_Default.prefab";
+            case "tree_simple": return DecorRoot + "/Trees/Decor_Tree_Simple.prefab";
+            case "tree_small": return DecorRoot + "/Trees/Decor_Tree_Small.prefab";
+            case "bush": return DecorRoot + "/Bushes/Decor_Bush.prefab";
+            case "bush_large": return DecorRoot + "/Bushes/Decor_Bush_Large.prefab";
+            case "bush_small": return DecorRoot + "/Bushes/Decor_Bush_Small.prefab";
+            case "light_modern": return DecorRoot + "/Lights/Decor_LightPost_Modern.prefab";
+            case "light_square": return DecorRoot + "/Lights/Decor_LightPost_Square.prefab";
+            case "flag_red": return DecorRoot + "/Flags/Decor_FlagPole_Red.prefab";
+            case "flag_green": return DecorRoot + "/Flags/Decor_FlagPole_Green.prefab";
+            case "bench": return DecorRoot + "/Props/Decor_Bench.prefab";
+            case "dumpster": return DecorRoot + "/Props/Decor_Dumpster.prefab";
+            case "planter": return DecorRoot + "/Props/Decor_Planter.prefab";
+            case "container_red": return DecorRoot + "/Props/Decor_Container_Red.prefab";
+            case "container_blue": return DecorRoot + "/Props/Decor_Container_Blue.prefab";
+            case "container_green": return DecorRoot + "/Props/Decor_Container_Green.prefab";
+            case "sign_noparking": return DecorRoot + "/Signs/Decor_Sign_NoParking.prefab";
+            case "sign_stop": return DecorRoot + "/Signs/Decor_Sign_Stop.prefab";
+            case "sign_street": return DecorRoot + "/Signs/Decor_Sign_Street.prefab";
+            case "sign_warning": return DecorRoot + "/Signs/Decor_Sign_Warning.prefab";
+            default: return null;
+        }
+    }
+
+    private static GameObject Load(string path)
+    {
+        GameObject go = path != null ? AssetDatabase.LoadAssetAtPath<GameObject>(path) : null;
+        if (go == null) throw new InvalidOperationException("Prefab yok: " + path);
+        return go;
+    }
+
+    private static GameObject Place(string prefabPath, Transform parent, float x, float z, float yaw, float sx = 1f)
+    {
+        var inst = (GameObject)PrefabUtility.InstantiatePrefab(Load(prefabPath), parent);
+        inst.transform.localPosition = new Vector3(x, 0f, z);
+        inst.transform.localRotation = Quaternion.Euler(0f, yaw, 0f);
+        inst.transform.localScale = new Vector3(sx, 1f, 1f);
+        return inst;
+    }
+
+    private static void ClearChildren(Transform t)
+    {
+        for (int i = t.childCount - 1; i >= 0; i--) UnityEngine.Object.DestroyImmediate(t.GetChild(i).gameObject);
+    }
+
+    private static Transform Group(Transform root, string name)
+    {
+        Transform g = root.Find(name);
+        if (g == null)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(root, false);
+            g = go.transform;
+        }
+        return g;
+    }
+
+    // ------------------------------------------------------------------ ARENA
+
+    private static int Key(int ix, int iz) { return (ix + 500) * 1000 + (iz + 500); }
+
+    private static float OutX(char d) { return d == 'E' ? 1f : d == 'W' ? -1f : 0f; }
+    private static float OutZ(char d) { return d == 'N' ? 1f : d == 'S' ? -1f : 0f; }
+    private static float OutYaw(char d) { return d == 'N' ? 0f : d == 'E' ? 90f : d == 'S' ? 180f : 270f; }
+
+    private static HashSet<int> CellsOf(Spec spec)
+    {
+        var cells = new HashSet<int>();
+        foreach (Rect r in spec.areas)
+        {
+            int ix0 = Mathf.RoundToInt(r.x0 / Cell), ix1 = Mathf.RoundToInt(r.x1 / Cell);
+            int iz0 = Mathf.RoundToInt(r.z0 / Cell), iz1 = Mathf.RoundToInt(r.z1 / Cell);
+            if (Mathf.Abs(ix0 * Cell - r.x0) > 0.01f || Mathf.Abs(ix1 * Cell - r.x1) > 0.01f ||
+                Mathf.Abs(iz0 * Cell - r.z0) > 0.01f || Mathf.Abs(iz1 * Cell - r.z1) > 0.01f)
+                throw new InvalidOperationException("area 5 m ızgarasına oturmalı: " + r.x0 + " " + r.z0 + " " + r.x1 + " " + r.z1);
+            for (int ix = ix0; ix < ix1; ix++)
+                for (int iz = iz0; iz < iz1; iz++) cells.Add(Key(ix, iz));
+        }
+        return cells;
+    }
+
+    private static List<Edge> ExposedEdges(HashSet<int> cells)
+    {
+        var edges = new List<Edge>();
+        foreach (int k in cells)
+        {
+            int ix = k / 1000 - 500, iz = k % 1000 - 500;
+            float cx = (ix + 0.5f) * Cell, cz = (iz + 0.5f) * Cell;
+            if (!cells.Contains(Key(ix, iz + 1))) edges.Add(new Edge { dir = 'N', coord = (iz + 1) * Cell, mid = cx });
+            if (!cells.Contains(Key(ix, iz - 1))) edges.Add(new Edge { dir = 'S', coord = iz * Cell, mid = cx });
+            if (!cells.Contains(Key(ix + 1, iz))) edges.Add(new Edge { dir = 'E', coord = (ix + 1) * Cell, mid = cz });
+            if (!cells.Contains(Key(ix - 1, iz))) edges.Add(new Edge { dir = 'W', coord = ix * Cell, mid = cz });
+        }
+        return edges;
+    }
+
+    private static bool OnBoundary(List<Edge> edges, float x, float z)
+    {
+        foreach (Edge e in edges)
+        {
+            bool horizontal = e.dir == 'N' || e.dir == 'S';
+            float along = horizontal ? x : z, across = horizontal ? z : x;
+            if (Mathf.Abs(across - e.coord) < 0.3f && Mathf.Abs(along - e.mid) <= Cell * 0.5f + 0.05f) return true;
+        }
+        return false;
+    }
+
+    // ------------------------------------------------------------------ PREFAB ÜRETİMİ
+
+    private static string BuildPrefab(Spec spec)
+    {
+        string name = "Level_1_" + spec.levelNo.ToString("00");
+        string path = PathFor(spec.levelNo);
+
+        AssetDatabase.DeleteAsset(path);
+        if (!AssetDatabase.CopyAsset(BasePrefab, path)) throw new InvalidOperationException("Taban prefab kopyalanamadı: " + BasePrefab);
+
+        GameObject root = PrefabUtility.LoadPrefabContents(path);
+        try
+        {
+            root.name = name;
+
+            HashSet<int> cells = CellsOf(spec);
+            List<Edge> edges = ExposedEdges(cells);
+
+            // Zemin
+            Transform floor = Group(root.transform, "Floor"); ClearChildren(floor);
+            foreach (int k in cells)
+            {
+                int ix = k / 1000 - 500, iz = k % 1000 - 500;
+                Place(PiecesRoot + "/Floors/Floor_Asphalt_5x5.prefab", floor, (ix + 0.5f) * Cell, (iz + 0.5f) * Cell, 0f);
+            }
+
+            // Zemin çimi: arena büyüdükçe çim düzlemi de büyür (taban 120x120, merkez (0,8))
+            Transform grass = root.transform.Find("Ground_Grass");
+            if (grass != null && cells.Count > 0)
+            {
+                float gx0 = float.MaxValue, gx1 = float.MinValue, gz0 = float.MaxValue, gz1 = float.MinValue;
+                foreach (int k in cells)
+                {
+                    int ix = k / 1000 - 500, iz = k % 1000 - 500;
+                    gx0 = Mathf.Min(gx0, ix * Cell); gx1 = Mathf.Max(gx1, (ix + 1) * Cell);
+                    gz0 = Mathf.Min(gz0, iz * Cell); gz1 = Mathf.Max(gz1, (iz + 1) * Cell);
+                }
+                float span = Mathf.Max(gx1 - gx0, gz1 - gz0) + 100f; // her yana 50 m çim
+                float scale = Mathf.Max(12f, span / 10f);
+                grass.localPosition = new Vector3((gx0 + gx1) * 0.5f, grass.localPosition.y, (gz0 + gz1) * 0.5f);
+                grass.localScale = new Vector3(scale, 1f, scale);
+            }
+
+            // Kaldırım ve çit
+            Transform curb = Group(root.transform, "Curb_Sidewalk"); ClearChildren(curb);
+            Transform boundary = Group(root.transform, "Boundary"); ClearChildren(boundary);
+            Transform decor = Group(root.transform, "Decor"); ClearChildren(decor);
+
+            foreach (Edge e in edges)
+            {
+                bool horizontal = e.dir == 'N' || e.dir == 'S';
+                float ox = OutX(e.dir), oz = OutZ(e.dir);
+                Walk walk = null;
+                foreach (Walk w in spec.walks)
+                    if (w.dir == e.dir && Mathf.Abs(w.coord - e.coord) < 0.01f && e.mid >= w.a - 0.01f && e.mid <= w.b + 0.01f) { walk = w; break; }
+
+                float ex = horizontal ? e.mid : e.coord, ez = horizontal ? e.coord : e.mid;
+                float fenceYaw = horizontal ? 0f : 90f;
+                if (walk != null)
+                {
+                    float yaw = OutYaw(e.dir);
+                    Place(PiecesRoot + "/Curbs/Curb_Straight_5m.prefab", curb, ex - ox * 0.6f, ez - oz * 0.6f, yaw);
+                    Place(PiecesRoot + "/Curbs/Sidewalk_Slab_5x2.prefab", curb, ex + ox * 0.7f, ez + oz * 0.7f, yaw);
+                    Place(PiecesRoot + "/Fences/Fence_Metal_5m.prefab", boundary, ex + ox * 2.0f, ez + oz * 2.0f, fenceYaw);
+                }
+                else
+                {
+                    Place(PiecesRoot + "/Fences/Fence_Metal_5m.prefab", boundary, ex + ox * 0.1f, ez + oz * 0.1f, fenceYaw);
+                }
+            }
+
+            foreach (Walk w in spec.walks)
+            {
+                if (!w.school) continue;
+                bool horizontal = w.dir == 'N' || w.dir == 'S';
+                float mid = (w.a + w.b) * 0.5f;
+                float px = horizontal ? mid : w.coord + OutX(w.dir) * 3.2f;
+                float pz = horizontal ? w.coord + OutZ(w.dir) * 3.2f : mid;
+                Place(DecorPath("school"), decor, px, pz, OutYaw(w.dir));
+            }
+            foreach (Item d in spec.decor) Place(DecorPath(d.kind), decor, d.x, d.z, d.yaw);
+
+            // Park yerleri ve hedef
+            Transform slotGroup = root.transform.Find("ParkingSlot");
+            for (int i = slotGroup.childCount - 1; i >= 0; i--)
+            {
+                Transform c = slotGroup.GetChild(i);
+                if (c.GetComponent<ParkingTarget>() == null) UnityEngine.Object.DestroyImmediate(c.gameObject);
+            }
+
+            Transform obstacles = Group(root.transform, "Obstacles");
+            ClearChildren(obstacles);
+
+            ParkingTarget target = slotGroup.GetComponentInChildren<ParkingTarget>(true);
+            bool targetPlaced = false;
+            int slotNo = 0;
+            foreach (SlotSpec s in spec.slots)
+            {
+                slotNo++;
+                string prefabName = s.kind == "perp"
+                    ? "Slot_Perp_x" + s.count + "_Comfortable"
+                    : "Slot_Angled45_x" + s.count + "_Comfortable_" + (s.kind == "angL" ? "L" : "R");
+                GameObject slot = Place(PiecesRoot + "/Slots/" + prefabName + ".prefab", slotGroup, s.x, s.z, s.yaw);
+
+                for (int i = 1; i <= s.count; i++)
+                {
+                    Transform child = slot.transform.Find("Slot_" + i);
+                    if (child == null) throw new InvalidOperationException("Slot_" + i + " yok: " + prefabName);
+                    Vector3 p = root.transform.InverseTransformPoint(child.position);
+                    float yaw = child.eulerAngles.y;
+
+                    if (i == s.target && !targetPlaced)
+                    {
+                        target.transform.localPosition = new Vector3(p.x, 0f, p.z);
+                        target.transform.localRotation = Quaternion.Euler(0f, yaw, 0f);
+                        targetPlaced = true;
+                    }
+                    else if (i != s.target && !s.empty.Contains(i))
+                    {
+                        GameObject car = Place(PrefabFor("car"), obstacles, p.x, p.z, yaw);
+                        car.name = "ParkedSpot_Slot" + slotNo + "_" + i;
+                    }
+                }
+            }
+            if (!targetPlaced) throw new InvalidOperationException("Hedef park yeri tanımlanmadı (slot ... target=i)");
+
+            // Engeller
+            foreach (Item item in spec.items)
+            {
+                if (item.kind == "pillar?")
+                {
+                    if (OnBoundary(edges, item.x, item.z)) continue;
+                    var pil = Place(PrefabFor("pillar"), obstacles, item.x, item.z, 0f);
+                    pil.name = "Wall_Pillar";
+                    continue;
+                }
+                string p = PrefabFor(item.kind);
+                GameObject inst = Place(p, obstacles, item.x, item.z, item.yaw, item.sx);
+                inst.name = item.kind == "car"
+                    ? "ParkedSpot_" + item.x.ToString("0.0", CultureInfo.InvariantCulture) + "_" + item.z.ToString("0.0", CultureInfo.InvariantCulture)
+                    : Load(p).name;
+
+                if (item.kind == "barrier_moving")
+                {
+                    var mb = inst.GetComponent<MovingBarrier>();
+                    if (mb != null)
+                    {
+                        var mso = new SerializedObject(mb);
+                        if (item.closed >= 0f) mso.FindProperty("closedHold").floatValue = item.closed;
+                        if (item.open >= 0f) mso.FindProperty("openHold").floatValue = item.open;
+                        if (item.move > 0f) mso.FindProperty("moveTime").floatValue = item.move;
+                        mso.FindProperty("startOffset").floatValue = item.offset;
+                        mso.ApplyModifiedPropertiesWithoutUndo();
+                    }
+                }
+            }
+
+            // Doğma noktası
+            Transform spawn = root.transform.Find("CarSpawnPoint");
+            spawn.localPosition = new Vector3(spec.spawnX, 0f, spec.spawnZ);
+            spawn.localRotation = Quaternion.Euler(0f, spec.spawnYaw, 0f);
+
+            PrefabUtility.SaveAsPrefabAsset(root, path);
+        }
+        finally
+        {
+            PrefabUtility.UnloadPrefabContents(root);
+        }
+        return path;
+    }
+
+    // ------------------------------------------------------------------ KAYIT
+
+    private static void Register(Spec spec, string prefabPath)
+    {
+        string name = "Level_1_" + spec.levelNo.ToString("00");
+        string dataPath = DataFolder + "/" + name + ".asset";
+
+        LevelData data = AssetDatabase.LoadAssetAtPath<LevelData>(dataPath);
+        if (data == null)
+        {
+            data = ScriptableObject.CreateInstance<LevelData>();
+            AssetDatabase.CreateAsset(data, dataPath);
+        }
+
+        var so = new SerializedObject(data);
+        so.FindProperty("classNo").intValue = 1;
+        so.FindProperty("levelNo").intValue = spec.levelNo;
+        so.FindProperty("levelPrefab").objectReferenceValue = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
+        so.FindProperty("isTimed").boolValue = false;
+        so.FindProperty("isExam").boolValue = false;
+        so.ApplyModifiedPropertiesWithoutUndo();
+        EditorUtility.SetDirty(data);
+
+        LevelCatalog catalog = LevelCatalog.Load();
+        var cs = new SerializedObject(catalog);
+        SerializedProperty levels = cs.FindProperty("levels");
+        for (int i = 0; i < levels.arraySize; i++)
+            if (levels.GetArrayElementAtIndex(i).objectReferenceValue == data) return;
+        levels.arraySize++;
+        levels.GetArrayElementAtIndex(levels.arraySize - 1).objectReferenceValue = data;
+        cs.ApplyModifiedPropertiesWithoutUndo();
+        EditorUtility.SetDirty(catalog);
+    }
+}
+#endif

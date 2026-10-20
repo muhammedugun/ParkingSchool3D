@@ -163,3 +163,220 @@ MonoBehaviour:
     tr: "S\xFCre doldu!"
     en: Time's up!
     ru: "\u0412\u0440\u0435\u043C\u044F \u0432\u044B\u0448\u043B\u043E!"
+  - key: ui.title
+    tr: Parking School 3D
+    en: Parking School 3D
+    ru: Parking School 3D
+  - key: ui.main_menu
+    tr: "Ana Men\xFC"
+    en: Main Menu
+    ru: "\u0413\u043B\u0430\u0432\u043D\u043E\u0435 \u043C\u0435\u043D\u044E"
+  - key: ui.levels_done
+    tr: '{0}/{1} seviye'
+    en: '{0}/{1} levels'
+    ru: "{0}/{1} \u0443\u0440\u043E\u0432\u043D\u0435\u0439"
+  - key: ui.garage.select
+    tr: "Se\xE7"
+    en: Select
+    ru: "\u0412\u044B\u0431\u0440\u0430\u0442\u044C"
+  - key: ui.garage.equipped
+    tr: "Se\xE7ili"
+    en: Selected
+    ru: "\u0412\u044B\u0431\u0440\u0430\u043D\u043E"
+  - key: ui.garage.owned
+    tr: Sahip
+    en: Owned
+    ru: "\u041A\u0443\u043F\u043B\u0435\u043D\u043E"
+  - key: ui.garage.buy_price
+    tr: "Sat\u0131n Al  {0}"
+    en: Buy  {0}
+    ru: "\u041A\u0443\u043F\u0438\u0442\u044C  {0}"
+  - key: ui.garage.need_coins
+    tr: '{0} para daha gerekli'
+    en: '{0} more coins needed'
+    ru: "\u041D\u0435 \u0445\u0432\u0430\u0442\u0430\u0435\u0442 {0} \u043C\u043E\u043D\u0435\u0442"
+  - key: ui.garage.stat.speed
+    tr: "H\u0131z"
+    en: Speed
+    ru: "\u0421\u043A\u043E\u0440\u043E\u0441\u0442\u044C"
+  - key: ui.garage.stat.accel
+    tr: "\u0130vme"
+    en: Acceleration
+    ru: "\u0423\u0441\u043A\u043E\u0440\u0435\u043D\u0438\u0435"
+  - key: ui.garage.stat.steer
+    tr: Direksiyon
+    en: Steering
+    ru: "\u0420\u0443\u043B\u044C"
+  - key: ui.garage.stat.brake
+    tr: Fren
+    en: Braking
+    ru: "\u0422\u043E\u0440\u043C\u043E\u0436\u0435\u043D\u0438\u0435"
+  - key: ui.garage.stat.weight
+    tr: "A\u011F\u0131rl\u0131k"
+    en: Weight
+    ru: "\u041C\u0430\u0441\u0441\u0430"
+  - key: ui.garage.compare_hint
+    tr: "Beyaz \xE7izgi: se\xE7ili ara\xE7"
+    en: 'White line: selected car'
+    ru: "\u0411\u0435\u043B\u0430\u044F \u043B\u0438\u043D\u0438\u044F: \u0432\u044B\u0431\u0440\u0430\u043D\u043D\u0430\u044F
+      \u043C\u0430\u0448\u0438\u043D\u0430"
+  - key: ui.garage.drag_hint
+    tr: "D\xF6nd\xFCrmek i\xE7in s\xFCr\xFCkle"
+    en: Drag to rotate
+    ru: "\u041F\u043E\u0442\u044F\u043D\u0438\u0442\u0435, \u0447\u0442\u043E\u0431\u044B
+      \u043F\u043E\u0432\u0435\u0440\u043D\u0443\u0442\u044C"
+  - key: ui.achievements.unlocked_count
+    tr: "{0} / {1} ba\u015Far\u0131m a\xE7\u0131ld\u0131"
+    en: '{0} / {1} unlocked'
+    ru: "\u041E\u0442\u043A\u0440\u044B\u0442\u043E: {0} / {1}"
+  - key: ui.achievements.claim_reward
+    tr: Al  +{0}
+    en: Claim  +{0}
+    ru: "\u0417\u0430\u0431\u0440\u0430\u0442\u044C  +{0}"
+  - key: ui.achievements.claimed
+    tr: "Al\u0131nd\u0131"
+    en: Claimed
+    ru: "\u041F\u043E\u043B\u0443\u0447\u0435\u043D\u043E"
+  - key: ui.achievements.claim_all
+    tr: Hepsini Al
+    en: Claim All
+    ru: "\u0417\u0430\u0431\u0440\u0430\u0442\u044C \u0432\u0441\u0451"
+  - key: ui.achievements.claim_all_reward
+    tr: Hepsini Al  +{0}
+    en: Claim All  +{0}
+    ru: "\u0417\u0430\u0431\u0440\u0430\u0442\u044C \u0432\u0441\u0451  +{0}"
+  - key: ach.levels_1.name
+    tr: "\u0130lk Park"
+    en: First Park
+    ru: "\u041F\u0435\u0440\u0432\u0430\u044F \u043F\u0430\u0440\u043A\u043E\u0432\u043A\u0430"
+  - key: ach.levels_1.desc
+    tr: Bir seviyeyi tamamla
+    en: Complete a level
+    ru: "\u041F\u0440\u043E\u0439\u0434\u0438 \u043E\u0434\u0438\u043D \u0443\u0440\u043E\u0432\u0435\u043D\u044C"
+  - key: ach.levels_10.name
+    tr: "\xC7\u0131rak S\xFCr\xFCc\xFC"
+    en: Apprentice Driver
+    ru: "\u0423\u0447\u0435\u043D\u0438\u043A-\u0432\u043E\u0434\u0438\u0442\u0435\u043B\u044C"
+  - key: ach.levels_10.desc
+    tr: 10 seviye tamamla
+    en: Complete 10 levels
+    ru: "\u041F\u0440\u043E\u0439\u0434\u0438 10 \u0443\u0440\u043E\u0432\u043D\u0435\u0439"
+  - key: ach.levels_25.name
+    tr: "Deneyimli S\xFCr\xFCc\xFC"
+    en: Experienced Driver
+    ru: "\u041E\u043F\u044B\u0442\u043D\u044B\u0439 \u0432\u043E\u0434\u0438\u0442\u0435\u043B\u044C"
+  - key: ach.levels_25.desc
+    tr: 25 seviye tamamla
+    en: Complete 25 levels
+    ru: "\u041F\u0440\u043E\u0439\u0434\u0438 25 \u0443\u0440\u043E\u0432\u043D\u0435\u0439"
+  - key: ach.flawless_1.name
+    tr: Tertemiz Park
+    en: Spotless Park
+    ru: "\u0427\u0438\u0441\u0442\u0430\u044F \u043F\u0430\u0440\u043A\u043E\u0432\u043A\u0430"
+  - key: ach.flawless_1.desc
+    tr: "Bir seviyeyi hi\xE7 \xE7arpmadan bitir"
+    en: Finish a level without a single collision
+    ru: "\u041F\u0440\u043E\u0439\u0434\u0438 \u0443\u0440\u043E\u0432\u0435\u043D\u044C
+      \u0431\u0435\u0437 \u0435\u0434\u0438\u043D\u043E\u0433\u043E \u0441\u0442\u043E\u043B\u043A\u043D\u043E\u0432\u0435\u043D\u0438\u044F"
+  - key: ach.flawless_10.name
+    tr: "Kusursuz S\xFCr\xFCc\xFC"
+    en: Flawless Driver
+    ru: "\u0411\u0435\u0437\u0443\u043F\u0440\u0435\u0447\u043D\u044B\u0439 \u0432\u043E\u0434\u0438\u0442\u0435\u043B\u044C"
+  - key: ach.flawless_10.desc
+    tr: "10 seviyeyi hi\xE7 \xE7arpmadan bitir"
+    en: Finish 10 levels without a single collision
+    ru: "\u041F\u0440\u043E\u0439\u0434\u0438 10 \u0443\u0440\u043E\u0432\u043D\u0435\u0439
+      \u0431\u0435\u0437 \u0435\u0434\u0438\u043D\u043E\u0433\u043E \u0441\u0442\u043E\u043B\u043A\u043D\u043E\u0432\u0435\u043D\u0438\u044F"
+  - key: ach.flawless_25.name
+    tr: "Park Ustas\u0131"
+    en: Parking Master
+    ru: "\u041C\u0430\u0441\u0442\u0435\u0440 \u043F\u0430\u0440\u043A\u043E\u0432\u043A\u0438"
+  - key: ach.flawless_25.desc
+    tr: "25 seviyeyi hi\xE7 \xE7arpmadan bitir"
+    en: Finish 25 levels without a single collision
+    ru: "\u041F\u0440\u043E\u0439\u0434\u0438 25 \u0443\u0440\u043E\u0432\u043D\u0435\u0439
+      \u0431\u0435\u0437 \u0435\u0434\u0438\u043D\u043E\u0433\u043E \u0441\u0442\u043E\u043B\u043A\u043D\u043E\u0432\u0435\u043D\u0438\u044F"
+  - key: ach.stars_30.name
+    tr: "Y\u0131ld\u0131z Avc\u0131s\u0131"
+    en: Star Hunter
+    ru: "\u041E\u0445\u043E\u0442\u043D\u0438\u043A \u0437\u0430 \u0437\u0432\u0451\u0437\u0434\u0430\u043C\u0438"
+  - key: ach.stars_30.desc
+    tr: "Toplam 30 y\u0131ld\u0131z topla"
+    en: Collect 30 stars in total
+    ru: "\u0421\u043E\u0431\u0435\u0440\u0438 30 \u0437\u0432\u0451\u0437\u0434"
+  - key: ach.stars_75.name
+    tr: "Y\u0131ld\u0131z Koleksiyoncusu"
+    en: Star Collector
+    ru: "\u041A\u043E\u043B\u043B\u0435\u043A\u0446\u0438\u043E\u043D\u0435\u0440
+      \u0437\u0432\u0451\u0437\u0434"
+  - key: ach.stars_75.desc
+    tr: "Toplam 75 y\u0131ld\u0131z topla"
+    en: Collect 75 stars in total
+    ru: "\u0421\u043E\u0431\u0435\u0440\u0438 75 \u0437\u0432\u0451\u0437\u0434"
+  - key: ach.cars_2.name
+    tr: Garaj Sahibi
+    en: Garage Owner
+    ru: "\u0412\u043B\u0430\u0434\u0435\u043B\u0435\u0446 \u0433\u0430\u0440\u0430\u0436\u0430"
+  - key: ach.cars_2.desc
+    tr: 2 araca sahip ol
+    en: Own 2 cars
+    ru: "\u0412\u043B\u0430\u0434\u0435\u0439 \u0434\u0432\u0443\u043C\u044F \u043C\u0430\u0448\u0438\u043D\u0430\u043C\u0438"
+  - key: ach.cars_3.name
+    tr: "Ara\xE7 Koleksiyoncusu"
+    en: Car Collector
+    ru: "\u041A\u043E\u043B\u043B\u0435\u043A\u0446\u0438\u043E\u043D\u0435\u0440
+      \u043C\u0430\u0448\u0438\u043D"
+  - key: ach.cars_3.desc
+    tr: 3 araca sahip ol
+    en: Own 3 cars
+    ru: "\u0412\u043B\u0430\u0434\u0435\u0439 \u0442\u0440\u0435\u043C\u044F \u043C\u0430\u0448\u0438\u043D\u0430\u043C\u0438"
+  - key: ach.class_1.name
+    tr: "S\u0131n\u0131f 1 Rozeti"
+    en: Class 1 Badge
+    ru: "\u0417\u043D\u0430\u0447\u043E\u043A \u043A\u043B\u0430\u0441\u0441\u0430
+      1"
+  - key: ach.class_1.desc
+    tr: "S\u0131n\u0131f 1 s\u0131nav\u0131n\u0131 ge\xE7"
+    en: Pass the Class 1 exam
+    ru: "\u0421\u0434\u0430\u0439 \u044D\u043A\u0437\u0430\u043C\u0435\u043D \u043A\u043B\u0430\u0441\u0441\u0430
+      1"
+  - key: ach.class_2.name
+    tr: "S\u0131n\u0131f 2 Rozeti"
+    en: Class 2 Badge
+    ru: "\u0417\u043D\u0430\u0447\u043E\u043A \u043A\u043B\u0430\u0441\u0441\u0430
+      2"
+  - key: ach.class_2.desc
+    tr: "S\u0131n\u0131f 2 s\u0131nav\u0131n\u0131 ge\xE7"
+    en: Pass the Class 2 exam
+    ru: "\u0421\u0434\u0430\u0439 \u044D\u043A\u0437\u0430\u043C\u0435\u043D \u043A\u043B\u0430\u0441\u0441\u0430
+      2"
+  - key: ach.class_3.name
+    tr: "S\u0131n\u0131f 3 Rozeti"
+    en: Class 3 Badge
+    ru: "\u0417\u043D\u0430\u0447\u043E\u043A \u043A\u043B\u0430\u0441\u0441\u0430
+      3"
+  - key: ach.class_3.desc
+    tr: "S\u0131n\u0131f 3 s\u0131nav\u0131n\u0131 ge\xE7"
+    en: Pass the Class 3 exam
+    ru: "\u0421\u0434\u0430\u0439 \u044D\u043A\u0437\u0430\u043C\u0435\u043D \u043A\u043B\u0430\u0441\u0441\u0430
+      3"
+  - key: ach.class_4.name
+    tr: "S\u0131n\u0131f 4 Rozeti"
+    en: Class 4 Badge
+    ru: "\u0417\u043D\u0430\u0447\u043E\u043A \u043A\u043B\u0430\u0441\u0441\u0430
+      4"
+  - key: ach.class_4.desc
+    tr: "S\u0131n\u0131f 4 s\u0131nav\u0131n\u0131 ge\xE7"
+    en: Pass the Class 4 exam
+    ru: "\u0421\u0434\u0430\u0439 \u044D\u043A\u0437\u0430\u043C\u0435\u043D \u043A\u043B\u0430\u0441\u0441\u0430
+      4"
+  - key: ach.class_5.name
+    tr: "S\u0131n\u0131f 5 Rozeti"
+    en: Class 5 Badge
+    ru: "\u0417\u043D\u0430\u0447\u043E\u043A \u043A\u043B\u0430\u0441\u0441\u0430
+      5"
+  - key: ach.class_5.desc
+    tr: "S\u0131n\u0131f 5 s\u0131nav\u0131n\u0131 ge\xE7"
+    en: Pass the Class 5 exam
+    ru: "\u0421\u0434\u0430\u0439 \u044D\u043A\u0437\u0430\u043C\u0435\u043D \u043A\u043B\u0430\u0441\u0441\u0430
+      5"

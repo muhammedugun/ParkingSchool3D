@@ -147,6 +147,8 @@ public static class HudPrefabBuilder
         Transform content = panel.transform.Find("Content");
         Button resumeButton = AddTextButton(content, "ResumeButton", "Button_Green", "ui.resume");
         Button pauseRestartButton = AddTextButton(content, "RestartButton", "Button_Blue", "ui.restart");
+        Button pauseMenuButton = AddTextButton(content, "MenuButton", "Button_Red", "ui.main_menu");
+        pauseMenuButton.gameObject.AddComponent<LoadMenuButton>();
 
         // ── Referansları bağla ──
         var so = new SerializedObject(controller);

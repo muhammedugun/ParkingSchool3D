@@ -16,8 +16,8 @@ using UnityEngine.UI;
 /// "2x (video)" butonu <see cref="RewardedAds"/> üzerinden (şimdilik sahte) ödüllü reklam ister; reklam
 /// başarılıysa kazanılan para 2 katına çıkar. Reklam başarısızsa oyuncu cezalandırılmaz, buton yeniden açılır.
 ///
-/// Para henüz bir cüzdana yazılmaz (kayıt ve ekonomi Aşama 8-9'da gelecek). Bağlantı noktaları:
-/// <see cref="CoinsEarned"/> ve <see cref="BonusClaimed"/> olayları.
+/// Para cüzdana (<see cref="SaveManager"/>) yazılır (Yapılacaklar 9.1): ekran açılınca kazanılan para,
+/// 2x reklam başarılı olunca ek olarak aynı miktar. <see cref="CoinsEarned"/> ve <see cref="BonusClaimed"/> olayları bilgi amaçlıdır.
 ///
 /// Tüm animasyonlar gerçek zamanlıdır (unscaled).
 /// </summary>
@@ -160,6 +160,7 @@ public class LevelEndController : MonoBehaviour
 
         if (screenRoot != null) screenRoot.SetActive(true);
 
+        SaveManager.AddCoins(baseCoins);
         CoinsEarned?.Invoke(result, baseCoins);
         StartCoroutine(ShowRoutine(result.stars, session));
     }
@@ -284,12 +285,16 @@ public class LevelEndController : MonoBehaviour
         if (doubleButton != null) doubleButton.interactable = false;
 
         int mySession = session;
-        RewardedAds.ShowRewarded(success => OnDoubleAdFinished(success, mySession));
+        int bonusCoins = baseCoins;
+        RewardedAds.ShowRewarded(success => OnDoubleAdFinished(success, mySession, bonusCoins));
     }
 
-    private void OnDoubleAdFinished(bool success, int mySession)
+    private void OnDoubleAdFinished(bool success, int mySession, int bonusCoins)
     {
-        // Reklam sürerken seviye yeniden başlatıldıysa ya da ekran kapandıysa sonuç yok sayılır.
+        // Reklam izlendiyse ödül her durumda verilir (oyuncu reklam sürerken seviyeyi yeniden başlatmış olsa bile).
+        if (success) SaveManager.AddCoins(bonusCoins);
+
+        // Ekran kapandıysa ya da seviye yeniden başladıysa arayüz güncellenmez.
         if (this == null || mySession != session) return;
 
         adPending = false;

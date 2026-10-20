@@ -131,6 +131,7 @@ public static class LevelEndScreenBuilder
         Button doubleButton = AddTextButton(content, "DoubleButton", "Button_Yellow", "ui.double_reward", "video.png");
         Button nextButton = AddTextButton(content, "NextButton", "Button_Green", "ui.next_level", "next.png");
         Button restartButton = AddTextButton(content, "RestartButton", "Button_Blue", "ui.restart", "return.png");
+        AddMenuCornerButton(screen.transform);
 
         // ── Referansları bağla ──
         var so = new SerializedObject(controller);
@@ -168,6 +169,19 @@ public static class LevelEndScreenBuilder
         }
 
         return go.GetComponent<Button>();
+    }
+
+    private static void AddMenuCornerButton(Transform parent)
+    {
+        // Sol alt köşede "Ana Menü" ikon butonu (Yapılacaklar 8.2). Dim'in üstünde durması için panelden sonra eklenir.
+        GameObject go = Instantiate(UIDir + "IconButton_Red.prefab", parent);
+        go.name = "MenuButton";
+        var rt = Rect(go);
+        rt.anchorMin = rt.anchorMax = Vector2.zero;
+        rt.pivot = Vector2.zero;
+        rt.anchoredPosition = new Vector2(40f, 40f);
+        go.transform.Find("Icon").GetComponent<Image>().sprite = LoadSprite(Icons + "home.png");
+        go.AddComponent<LoadMenuButton>();
     }
 
     private static void SetKey(Transform labelTransform, string key)

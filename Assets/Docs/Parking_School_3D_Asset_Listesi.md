@@ -76,6 +76,14 @@ Tüm yollar `Assets/ThirdParty/` altındadır.
 
 ## 6. Açık Konular
 
-- Para ikonu belirlendi: `Kenney/GameIconsExpansion/PNG/White/2x/coin.png` (sarıya boyanır). `BoardGameIcons` içindeki `dollar` alternatif olarak değerlendirildi, kullanılmadı.
 - Okul binası için görsel önizleme ve seçim.
 - ParticlePack içinden kullanılacak dosyaların seçimi.
+
+## 7. Yeni Prefab Eklerken Güncellenecek Scriptler
+
+Scriptler `Assets/Scripts/Level/Editor/` altındadır. `LevelSpecWindow.cs` yalnızca arayüzdür, güncellenmez.
+
+- **Decor prefab:** `ClassOneEnvBuilder.cs` içindeki `DecorPath`'e `case` ekle. Dosya başındaki `decor tür x z [yaw]` yorumuna kısa adı yaz.
+- **Level piece prefab (bariyer, duvar, koni vb.):** `ClassOneEnvBuilder.cs` ve `ClassOneLevelBuilder.cs` içindeki `PrefabFor`'a aynı `case`'i ekle. İki dosyanın başındaki komut yorumunu da güncelle.
+- **BlobShadow:** Prefab yeni bir klasöre ya da ön eke giriyorsa `BlobShadowBuilder.cs` içindeki `Rules` listesine kural ekle.
+- **Builder menüleri:** Prefab elle üretildiyse menüler onu silmez. Menüyle yeniden üretilebilmesi isteniyorsa `LevelDecorBuilder.cs` ya da `LevelPieceBuilder.cs`'e de ekle.

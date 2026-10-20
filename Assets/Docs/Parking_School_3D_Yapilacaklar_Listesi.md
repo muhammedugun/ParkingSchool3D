@@ -23,7 +23,7 @@
 ## AŞAMA 3: Seviye ölçüleri ve park mantığı
 
 - [X] **3.1** Referans ölçüleri belirle: en büyük araç (Vanto) boyutları, dönüş yarıçapı, minimum geçiş genişliği, manevra payı. Değerleri bir `LevelMetrics` ScriptableObject'ine yaz. Tüm seviye parçaları buna göre yapılacak.
-- [X] **3.2** Park alanı hedef objesi: yeşil parlayan alan, trigger. Araç içinde mi, ne kadar hizalı (açı toleransı), durdu mu (hız eşiği) kontrol edilsin. Bu şartlar yaklaşık 1 sn tutunca park tamamlanır.
+- [X] **3.2** Park alanı hedef objesi: yeşil parlayan alan, trigger. Araç içinde mi, durdu mu ya da yeterince yavaşladı mı kontrol edilsin. Bu şartlar yaklaşık 1 sn tutunca park tamamlanır.
 - [X] **3.3** Çarpma sistemi: şiddet eşiği, yaklaşık 1 sn bekleme süresi, çarpma sayacı. 0 çarpma 3 yıldız, 1 çarpma 2 yıldız, 2 çarpma 1 yıldız, 3. çarpmada başarısız.
 - [X] **3.4** Çarpma geri bildirimi: çarpılan nesnenin yanıp sönmesi, kamera sarsıntısı. Ses ve parçacık için yer tutucu olay (event) bırak.
 
@@ -65,28 +65,25 @@
 
 ## AŞAMA 8: Menü, ilerleme ve kayıt
 
-- [ ] **8.1** Kayıt sistemi: yerel kayıt (seviye yıldızları, kilitler, para, açık araçlar, ayarlar, kamera seçimi). Sonradan bulut kaydı eklenebilecek soyut bir yapı kur.
-- [ ] **8.2** Ana menü: Oyna, Sınıflar, Garaj, Başarımlar, Liderlik, Ayarlar. Yeni oyuncu doğrudan Seviye 1'e girsin.
-- [ ] **8.3** Sınıf ve seviye seçim ekranı: kilit durumu, yıldızlar, sınav seviyesi vurgusu, sınıf rozeti. Seviyeler sırayla açılsın, bir sınıfı bitirmek sonrakini açsın.
-- [ ] **8.4** Ayarlar ekranı: müzik/efekt aç-kapat, dil, kamera tercihi.
+- [X] **8.1** Kayıt sistemi: yerel kayıt (seviye yıldızları, kilitler, para, açık araçlar, ayarlar, kamera seçimi). Sonradan bulut kaydı eklenebilecek soyut bir yapı kur.
+- [X] **8.2** Ana menü: Oyna, Sınıflar, Garaj, Başarımlar, Liderlik, Ayarlar. Yeni oyuncu doğrudan Seviye 1'e girsin.
+- [X] **8.3** Sınıf ve seviye seçim ekranı: kilit durumu, yıldızlar, sınav seviyesi vurgusu, sınıf rozeti. Seviyeler sırayla açılsın, bir sınıfı bitirmek sonrakini açsın.
+- [X] **8.4** Ayarlar ekranı: müzik/efekt aç-kapat, dil, kamera tercihi.
 
 ## AŞAMA 9: Ekonomi, garaj, başarımlar
 
-- [ ] **9.1** Para kazanımı: yıldız sayısına göre. 2x ödül bağlantısı.
-- [ ] **9.2** Garaj ekranı: araç önizleme (döndürülebilir model), özellik karşılaştırma, satın alma, seçme. Üç araçla başla, kilitli Vanto/Flash "yakında" olarak görünsün.
-- [ ] **9.3** Başarımlar sistemi ve rozet sayfası (örn. hiç çarpmadan 10 seviye, sınıf bitirme rozetleri) ve küçük para ödülleri.
+- [X] **9.1** Para kazanımı: yıldız sayısına göre. 2x ödül bağlantısı.
+- [X] **9.2** Garaj ekranı: araç önizleme (döndürülebilir model), özellik karşılaştırma, satın alma, seçme. Üç araçla başla, kilitli Vanto/Flash "yakında" olarak görünsün.
+- [X] **9.3** Başarımlar sistemi ve rozet sayfası (örn. hiç çarpmadan 10 seviye, sınıf bitirme rozetleri) ve küçük para ödülleri.
 
 ## AŞAMA 10: İçerik üretimi
 
-Seviyeleri 5'er 5'er ürettirmek en verimlisidir. Her partiden sonra test edin.
-
-- [ ] **10.1** Sınıf 1, Seviye 4-10: düz ve dik park, koni ve duvar engelleri, giderek zorlaşan yerleşim.
-- [ ] **10.2** Sınıf 1, Seviye 11-19: çapraz park ve daha dar alanlar, karışık engeller.
-- [ ] **10.3** Sınıf 1, Seviye 20: sınav seviyesi (bitiş bayrağı ve sınıf rozeti).
-- [ ] **10.4** Sınıf 2, Seviye 1-10: çapraz park ve dar alan konularının tanıtımı ve gelişimi.
-- [ ] **10.5** Sınıf 2, Seviye 11-19: önceki tüm konular karışık.
-- [ ] **10.6** Sınıf 2, Seviye 20: sınav seviyesi.
-- [ ] **10.7** Tüm 40 seviyeyi 3 araçla ve iki kamerayla test et. Takılan, imkânsız ya da çok kolay seviyeleri düzelt.
+- [ ] **10.1** Sınıf 1, Seviye 4-10
+- [ ] **10.2** Sınıf 1, Seviye 11-19
+- [ ] **10.3** Sınıf 1, Seviye 20
+- [ ] **10.4** Sınıf 2, Seviye 1-10
+- [ ] **10.5** Sınıf 2, Seviye 11-19
+- [ ] **10.6** Sınıf 2, Seviye 20
 
 ## AŞAMA 11: Yandex Games entegrasyonu
 

@@ -11,7 +11,7 @@ public struct ParkingEvaluation
     /// <summary>Araç yönü park alanı yönüyle yeterince hizalı mı?</summary>
     public bool aligned;
 
-    /// <summary>Araç yeterince yavaş mı (durmuş sayılır mı)?</summary>
+    /// <summary>Araç yeterince yavaşladı ya da durdu mu?</summary>
     public bool stopped;
 
     /// <summary>Park alanı ekseni ile araç ekseni arasındaki açı farkı (derece, 0..90 ya da 0..180).</summary>
@@ -23,16 +23,17 @@ public struct ParkingEvaluation
     /// <summary>Alanın dışına taşan en büyük mesafe (m). 0 = tamamen içeride.</summary>
     public float overflow;
 
-    public bool AllMet => inside && aligned && stopped;
+    // Hizalama artık park şartı değil (bilgi amaçlı hesaplanır).
+    public bool AllMet => inside && stopped;
 }
 
 /// <summary>
 /// Park alanı hedefi: yeşil parlayan alan + trigger.
 ///
-/// Park tamamlanma şartları (hepsi birlikte holdSeconds boyunca sürerse tamamlanır):
+/// Park tamamlanma şartları (ikisi birlikte holdSeconds boyunca sürerse tamamlanır):
 ///  1) İçeride: aracın gövde ayak izinin dört köşesi alanın içinde (edgeTolerance kadar taşmaya izin).
-///  2) Hizalı: araç ekseni alan eksenine maxAngleDegrees içinde (allowReverseParking açıksa geri park da geçerli).
-///  3) Durmuş: aracın hızı stopSpeedKmh'in altında.
+///  2) Yavaş/durmuş: aracın hızı parkSpeedKmh'in altında.
+///  Hizalama park şartı değildir; açı farkı yalnızca bilgi amaçlı hesaplanır.
 ///
 /// Yerel eksenler: X = alan genişliği, Z = alan derinliği (aracın park yönü), Y = yukarı.
 /// Boyutlar LevelMetrics'ten (Vanto'ya göre) alınabilir ya da elle girilebilir.
@@ -65,10 +66,10 @@ public class ParkingTarget : MonoBehaviour
     [Tooltip("Araç gövdesinin alan çizgisinin dışına taşabileceği en fazla mesafe (m).")]
     [Min(0f)] [SerializeField] private float edgeTolerance = 0.15f;
 
-    [Tooltip("Bu hızın (km/h) altı 'durdu' sayılır.")]
-    [Min(0.05f)] [SerializeField] private float stopSpeedKmh = 1f;
+    [Tooltip("Araç alanın içindeyken bu hızın (km/h) altına inerse sayaç başlar.")]
+    [Min(0.05f)] [SerializeField] private float parkSpeedKmh = 3f;
 
-    [Tooltip("Tüm şartlar kesintisiz bu kadar saniye sürerse park tamamlanır.")]
+    [Tooltip("Şartlar (içeride + yavaş/durmuş) kesintisiz bu kadar saniye sürerse park tamamlanır.")]
     [Min(0.1f)] [SerializeField] private float holdSeconds = 1f;
 
     [Header("Görünüm")]
@@ -318,7 +319,7 @@ public class ParkingTarget : MonoBehaviour
         result.overflow = Mathf.Max(0f, worst);
         result.inside = worst <= edgeTolerance;
 
-        result.stopped = speedKmh <= stopSpeedKmh;
+        result.stopped = speedKmh <= parkSpeedKmh;
         return result;
     }
 

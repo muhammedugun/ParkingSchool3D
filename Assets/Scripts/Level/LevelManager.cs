@@ -59,7 +59,10 @@ public struct LevelResult
 public class LevelManager : MonoBehaviour
 {
     [Header("Seviyeler")]
-    [Tooltip("Oyundaki tüm seviyeler, oynanma sırasıyla.")]
+    [Tooltip("Tüm seviyelerin tek kaynağı (menüler de bunu kullanır). Atanmışsa ve doluysa aşağıdaki liste yerine bu kullanılır.")]
+    [SerializeField] private LevelCatalog catalog;
+
+    [Tooltip("Katalog yoksa ya da boşsa kullanılan seviye listesi, oynanma sırasıyla.")]
     [SerializeField] private LevelData[] levels = new LevelData[0];
 
     [Tooltip("Sahne başlayınca başlangıç seviyesini otomatik yükle. Ana menü/kayıt sistemi gelince kapatılır.")]
@@ -120,6 +123,9 @@ public class LevelManager : MonoBehaviour
     public bool HasNextLevel => levels != null && CurrentIndex >= 0 && CurrentIndex + 1 < levels.Length;
     public GameObject PlayerCarPrefab => playerCarPrefab;
 
+    /// <summary>Seviyeler, oynanma sırasıyla (katalogdan ya da yedek listeden).</summary>
+    public System.Collections.Generic.IReadOnlyList<LevelData> Levels => levels;
+
     /// <summary>Bu seviyede şimdiye kadar kullanılan "devam et" sayısı.</summary>
     public int ContinuesUsed => continuesUsed;
 
@@ -178,8 +184,26 @@ public class LevelManager : MonoBehaviour
         if (Current == this) Current = null;
     }
 
+    private void Awake()
+    {
+        // Seviye listesinin tek kaynağı katalogdur; menü sahnesi de aynı listeyi kullanır.
+        if (catalog != null && catalog.Count > 0) levels = catalog.ToArray();
+    }
+
     private void Start()
     {
+        ApplySavedCar();
+
+        // Menüden gelindiyse istenen seviye açılır; yoksa (sahne doğrudan başlatıldı) başlangıç seviyesi.
+        if (SceneFlow.TryConsumeRequestedLevel(out int requestedIndex))
+        {
+            if (levels != null && levels.Length > 0)
+            {
+                LoadLevel(Mathf.Clamp(requestedIndex, 0, levels.Length - 1));
+                return;
+            }
+        }
+
         if (!autoStart) return;
 
         if (levels == null || levels.Length == 0)
@@ -189,6 +213,14 @@ public class LevelManager : MonoBehaviour
         }
 
         LoadLevel(Mathf.Clamp(startLevelIndex, 0, levels.Length - 1));
+    }
+
+    /// <summary>Oyuncu aracı olarak kayıttaki seçili aracı kullanır (Garaj seçimi). Katalog ya da araç yoksa sahnedeki prefab kalır.</summary>
+    private void ApplySavedCar()
+    {
+        CarCatalog carCatalog = CarCatalog.Load();
+        CarData saved = carCatalog != null ? carCatalog.GetSelected() : null;
+        if (saved != null && saved.Model != null) playerCarPrefab = saved.Model;
     }
 
     private void OnDestroy()
@@ -471,6 +503,9 @@ public class LevelManager : MonoBehaviour
             failedAtTime = Time.time;
             failedAtPosition = carObject != null ? carObject.transform.position : Vector3.zero;
         }
+
+        // Kayıt: en iyi yıldız saklanır (8.1). Olaydan önce yazılır, böylece dinleyen UI güncel kaydı görür.
+        if (success) SaveManager.RecordLevelResult(result);
 
         if (success) LevelCompleted?.Invoke(result);
         else LevelFailed?.Invoke(result);

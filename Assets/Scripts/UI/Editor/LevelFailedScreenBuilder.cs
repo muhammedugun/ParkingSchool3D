@@ -69,6 +69,7 @@ public static class LevelFailedScreenBuilder
         Transform content = panel.transform.Find("Content");
         Button continueButton = AddTextButton(content, "ContinueButton", "Button_Yellow", "ui.continue_video", "video.png");
         Button retryButton = AddTextButton(content, "RetryButton", "Button_Blue", "ui.retry", "return.png");
+        AddMenuCornerButton(screen.transform);
 
         // ── Referansları bağla ──
         var so = new SerializedObject(controller);
@@ -101,6 +102,19 @@ public static class LevelFailedScreenBuilder
         }
 
         return go.GetComponent<Button>();
+    }
+
+    private static void AddMenuCornerButton(Transform parent)
+    {
+        // Sol alt köşede "Ana Menü" ikon butonu (Yapılacaklar 8.2). Dim'in üstünde durması için panelden sonra eklenir.
+        GameObject go = Instantiate(UIDir + "IconButton_Red.prefab", parent);
+        go.name = "MenuButton";
+        var rt = Rect(go);
+        rt.anchorMin = rt.anchorMax = Vector2.zero;
+        rt.pivot = Vector2.zero;
+        rt.anchoredPosition = new Vector2(40f, 40f);
+        go.transform.Find("Icon").GetComponent<Image>().sprite = LoadSprite(Icons + "home.png");
+        go.AddComponent<LoadMenuButton>();
     }
 
     private static void SetKey(Transform labelTransform, string key)
