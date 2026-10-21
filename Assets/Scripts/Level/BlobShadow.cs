@@ -56,12 +56,31 @@ public class BlobShadow : MonoBehaviour
     private Vector3 localCenter;
     private Vector2 worldSize;
     private Vector3 shift;
+    private bool hiddenByOwner;
 
     /// <summary>Editör üretici aracı ayarlar.</summary>
     public void Configure(BlobShadowShape newShape, float newSizeScale)
     {
         shape = newShape;
         sizeScale = Mathf.Max(0.1f, newSizeScale);
+    }
+
+    /// <summary>Rigidbody'si olmayan ya da kinematik olan ama çalışma anında hareket eden nesneler (ör. MovingCarPath) için:
+    /// gölge her karede nesneyi takip eder.</summary>
+    public void SetFollowing(bool value)
+    {
+        follows = value;
+        if (value) body = null;
+        if (follows && shadow != null) Place();
+    }
+
+    /// <summary>Nesne görünmez olduğunda (renderer'lar kapalıyken) gölgeyi de gizler ya da gösterir.</summary>
+    public void SetShadowVisible(bool visible)
+    {
+        hiddenByOwner = !visible;
+        if (shadow == null) return;
+        if (visible && follows) Place();
+        shadow.gameObject.SetActive(visible && isActiveAndEnabled);
     }
 
     private void Awake()
@@ -72,7 +91,7 @@ public class BlobShadow : MonoBehaviour
     private void OnEnable()
     {
         if (shadow == null) return;
-        shadow.gameObject.SetActive(true);
+        shadow.gameObject.SetActive(!hiddenByOwner);
         if (follows) Place();
     }
 
@@ -141,7 +160,7 @@ public class BlobShadow : MonoBehaviour
 
         shadow = go.transform;
         Place();
-        shadow.gameObject.SetActive(isActiveAndEnabled);
+        shadow.gameObject.SetActive(isActiveAndEnabled && !hiddenByOwner);
     }
 
     private void Place()

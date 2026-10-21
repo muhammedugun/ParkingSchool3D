@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 8311436941447687384}
   - component: {fileID: 4099801464057268880}
   - component: {fileID: 618748876540341173}
-  - component: {fileID: 4818177396135081113}
+  - component: {fileID: 957528210054718787}
   m_Layer: 0
   m_Name: Decor_Planter
   m_TagString: Untagged
@@ -73,7 +73,7 @@ MonoBehaviour:
   footprintCenter: {x: 0, y: 0.3099417, z: -0.002006784}
   usesMetrics: 0
   tolerance: 0
---- !u!114 &4818177396135081113
+--- !u!114 &957528210054718787
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}

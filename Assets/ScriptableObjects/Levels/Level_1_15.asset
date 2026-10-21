@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4d32124be795fa648baf842671001948, type: 3}
+  m_Name: Level_1_15
+  m_EditorClassIdentifier: Assembly-CSharp::LevelData
+  classNo: 1
+  levelNo: 15
+  levelPrefab: {fileID: 3604581369088559214, guid: a84e65d3d9a8c734d853ae6fd4bb63b5, type: 3}
+  isTimed: 0
+  timeLimitSeconds: 60
+  isExam: 0

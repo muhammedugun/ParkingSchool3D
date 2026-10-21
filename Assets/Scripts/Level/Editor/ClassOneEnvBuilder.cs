@@ -29,7 +29,9 @@ using UnityEngine;
 ///   barrier_moving x z yaw [closed=2 open=2 move=0.8 offset=0]
 ///                                     hareketli bariyer (süreler sn; offset = döngü başlangıç kayması)
 
-///   decor tür x z [yaw]               school tree_oak tree tree_simple tree_small bush bush_large bush_small
+///   decor slab|curb x z yaw          kaldırım plakası / bordür parçası (5 m, walk ile aynı prefab)
+///   laneline x0 z0 x1 z1 [adım]     kesik şerit çizgisi (yatay ya da dikey hat, adım varsayılan 4 m)
+///   decor tür x z [yaw]               school gate crosswalk tree_oak tree tree_simple tree_small bush bush_large bush_small
 ///                                     light_modern light_square flag_red flag_green bench dumpster planter container_red container_blue container_green
 ///                                     sign_noparking sign_stop sign_street sign_warning
 /// '#' ile başlayan satırlar yorumdur.
@@ -154,6 +156,9 @@ public static class ClassOneEnvBuilder
                 case "wallv": AddWallLine(cur, false, F(t[1]), F(t[2]), F(t[3])); break;
                 case "coneh": AddConeLine(cur, true, F(t[1]), F(t[2]), F(t[3]), t.Length > 4 ? F(t[4]) : 1.5f); break;
                 case "conev": AddConeLine(cur, false, F(t[1]), F(t[2]), F(t[3]), t.Length > 4 ? F(t[4]) : 1.5f); break;
+                case "laneline":
+                    AddLaneLine(cur, F(t[1]), F(t[2]), F(t[3]), F(t[4]), t.Length > 5 ? F(t[5]) : 4f);
+                    break;
                 case "decor":
                     cur.decor.Add(new Item { kind = t[1], x = F(t[2]), z = F(t[3]), yaw = t.Length > 4 ? F(t[4]) : 0f });
                     break;
@@ -211,6 +216,23 @@ public static class ClassOneEnvBuilder
         spec.items.Add(new Item { kind = "pillar?", x = horizontal ? b : fixedCoord, z = horizontal ? fixedCoord : b });
     }
 
+    private static void AddLaneLine(Spec spec, float x0, float z0, float x1, float z1, float step)
+    {
+        bool horizontal = Mathf.Abs(z0 - z1) < 0.001f;
+        bool vertical = Mathf.Abs(x0 - x1) < 0.001f;
+        if (horizontal == vertical) throw new InvalidOperationException("laneline yatay (z0=z1) ya da dikey (x0=x1) olmalı: " + x0 + " " + z0 + " " + x1 + " " + z1);
+        if (step < 2.5f) throw new InvalidOperationException("laneline adım en az 2.5 m olmalı");
+        float a = horizontal ? Mathf.Min(x0, x1) : Mathf.Min(z0, z1);
+        float b = horizontal ? Mathf.Max(x0, x1) : Mathf.Max(z0, z1);
+        int n = Mathf.FloorToInt((b - a) / step + 0.001f);
+        float start = a + ((b - a) - n * step) * 0.5f + step * 0.5f;
+        for (int i = 0; i < n; i++)
+        {
+            float p = start + i * step;
+            spec.decor.Add(new Item { kind = "lanedash", x = horizontal ? p : x0, z = horizontal ? z0 : p, yaw = horizontal ? 90f : 0f });
+        }
+    }
+
     private static void AddConeLine(Spec spec, bool horizontal, float fixedCoord, float a, float b, float step)
     {
         if (a > b) { float tmp = a; a = b; b = tmp; }
@@ -261,6 +283,11 @@ public static class ClassOneEnvBuilder
             case "bench": return DecorRoot + "/Props/Decor_Bench.prefab";
             case "dumpster": return DecorRoot + "/Props/Decor_Dumpster.prefab";
             case "planter": return DecorRoot + "/Props/Decor_Planter.prefab";
+            case "gate": return DecorRoot + "/Gates/Decor_Gate.prefab";
+            case "crosswalk": return DecorRoot + "/Markings/Decor_Crosswalk.prefab";
+            case "lanedash": return DecorRoot + "/Markings/Decor_LaneDash.prefab";
+            case "slab": return PiecesRoot + "/Curbs/Sidewalk_Slab_5x2.prefab";
+            case "curb": return PiecesRoot + "/Curbs/Curb_Straight_5m.prefab";
             case "container_red": return DecorRoot + "/Props/Decor_Container_Red.prefab";
             case "container_blue": return DecorRoot + "/Props/Decor_Container_Blue.prefab";
             case "container_green": return DecorRoot + "/Props/Decor_Container_Green.prefab";

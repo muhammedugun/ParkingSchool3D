@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 8375707060462652086}
   - component: {fileID: 1374902510343570074}
   - component: {fileID: 7354497369522803754}
-  - component: {fileID: 4059811904662507087}
+  - component: {fileID: 5826597965563958819}
   m_Layer: 0
   m_Name: Decor_Tree_Small
   m_TagString: Untagged
@@ -75,7 +75,7 @@ MonoBehaviour:
   footprintCenter: {x: 0, y: 1.9980665, z: 0}
   usesMetrics: 0
   tolerance: 0
---- !u!114 &4059811904662507087
+--- !u!114 &5826597965563958819
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}

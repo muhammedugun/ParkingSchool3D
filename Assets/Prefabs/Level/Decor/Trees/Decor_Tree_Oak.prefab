@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 5147775076588673534}
   - component: {fileID: 1618910313395709812}
   - component: {fileID: 723071469243271101}
-  - component: {fileID: 5574288542802445011}
+  - component: {fileID: 3154796573525832279}
   m_Layer: 0
   m_Name: Decor_Tree_Oak
   m_TagString: Untagged
@@ -75,7 +75,7 @@ MonoBehaviour:
   footprintCenter: {x: -0.00000020116568, y: 2.7590399, z: 0}
   usesMetrics: 0
   tolerance: 0
---- !u!114 &5574288542802445011
+--- !u!114 &3154796573525832279
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}

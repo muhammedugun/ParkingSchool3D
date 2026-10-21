@@ -89,6 +89,15 @@ public static class LevelDecorBuilder
             new Dictionary<string, Material> { { "metal", mats.metal }, { "planks", mats.wood } }));
         created.Add(BuildBoxProp(mats, "Decor_Planter", SuburbanDir + "planter.fbx", 3.5f, null));
 
+        // --- Kapı (demir çit kapısı)
+        created.Add(BuildGate(mats));
+
+        // --- Yaya geçidi (zemine yatık beyaz şeritler)
+        created.Add(BuildCrosswalk(mats));
+
+        // --- Kesik şerit çizgisi (yolu iki şeride ayıran tek çizgi parçası)
+        created.Add(BuildLaneDash(mats));
+
         BlobShadowBuilder.Apply(); // 4.5: yeniden uretilen prefab'lara sahte golge ekle
 
         AssetDatabase.SaveAssets();
@@ -492,5 +501,105 @@ public static class LevelDecorBuilder
         Bounds b = RendererBounds(root);
         AddBox(root, b.center, b.size);
         return SaveDecor(root, "Props", false);
+    }
+
+    // ============================================================================================ KAPI
+
+    /// <summary>
+    /// NatureKit fence_gate modeli koyu demir renge boyanır (kit ahşap geliyor). Model X/Z'de ortalanır, tabanı Y = 0'a oturur.
+    /// Tek parça kutu collider: kapıdan geçilmez. Gölge kuralı olmadığı için (Gates klasörü) BlobShadow eklenmez.
+    /// </summary>
+    private static string BuildGate(Mats mats)
+    {
+        const float scale = 4.5f;
+        GameObject root = CreateModelRoot("Decor_Gate", NatureDir + "fence_gate.fbx", scale, out GameObject model);
+        Remap(model, new Dictionary<string, Material> { { "wood", mats.metal }, { "woodDark", mats.metal }, { "stone", mats.poleGrey } });
+
+        Bounds mb = RendererBounds(root);
+        model.transform.localPosition = new Vector3(-mb.center.x, -mb.min.y, -mb.center.z);
+
+        Bounds b = RendererBounds(root);
+        AddBox(root, b.center, new Vector3(b.size.x, b.size.y, Mathf.Max(b.size.z, 0.3f)));
+        return SaveDecor(root, "Gates", false);
+    }
+
+    // ============================================================================================ YAYA GEÇİDİ
+
+    /// <summary>
+    /// Zebra yaya geçidi: zemine yatık, yukarı bakan 7 beyaz şerit (0.5 m şerit, 0.5 m boşluk) tek mesh'te.
+    /// Toplam 6.5 m (X) x 3 m (Z). Şeritler Z boyunca uzanır; yaya X yönünde geçer, yaw 0'da trafik Z yönünde akar.
+    /// Y = 0.025 (Slot çizgileri 0.02'de). Collider yok, BlobShadow yok (Markings klasörü), gölge düşürmez.
+    /// </summary>
+    private static string BuildCrosswalk(Mats mats)
+    {
+        const int stripes = 7;
+        const float stripeWidth = 0.5f;
+        const float gap = 0.5f;
+        const float length = 3f;
+        const float y = 0.025f;
+
+        float totalWidth = stripes * stripeWidth + (stripes - 1) * gap;
+        var verts = new List<Vector3>();
+        var normals = new List<Vector3>();
+        var indices = new List<int>();
+
+        for (int i = 0; i < stripes; i++)
+        {
+            float x0 = -totalWidth * 0.5f + i * (stripeWidth + gap);
+            float x1 = x0 + stripeWidth;
+            int s = verts.Count;
+            verts.Add(new Vector3(x0, y, -length * 0.5f));
+            verts.Add(new Vector3(x0, y, length * 0.5f));
+            verts.Add(new Vector3(x1, y, length * 0.5f));
+            verts.Add(new Vector3(x1, y, -length * 0.5f));
+            for (int k = 0; k < 4; k++) normals.Add(Vector3.up);
+            indices.AddRange(new[] { s, s + 1, s + 2, s, s + 2, s + 3 });
+        }
+
+        var mesh = new Mesh { name = "Decor_Crosswalk" };
+        mesh.SetVertices(verts);
+        mesh.SetNormals(normals);
+        mesh.SetTriangles(indices, 0);
+        mesh.RecalculateBounds();
+        mesh = SaveMesh(mesh);
+
+        var root = new GameObject("Decor_Crosswalk");
+        var visual = new GameObject("Model");
+        visual.transform.SetParent(root.transform, false);
+        visual.AddComponent<MeshFilter>().sharedMesh = mesh;
+        var mr = visual.AddComponent<MeshRenderer>();
+        mr.sharedMaterial = mats.white;
+        mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+
+        return SaveDecor(root, "Markings", false);
+    }
+
+    // ============================================================================================ ŞERİT ÇİZGİSİ
+
+    /// <summary>
+    /// Tek kesik şerit çizgisi: zemine yatık beyaz dikdörtgen, 0.2 m (X) x 2 m (Z). Y = 0.025. Collider yok, gölge yok.
+    /// 'laneline' komutu bu parçayı bir hat boyunca dizer. yaw 0'da Z yönünde uzanır.
+    /// </summary>
+    private static string BuildLaneDash(Mats mats)
+    {
+        const float w = 0.2f, l = 2f, y = 0.025f;
+        var mesh = new Mesh { name = "Decor_LaneDash" };
+        mesh.SetVertices(new List<Vector3> {
+            new Vector3(-w * 0.5f, y, -l * 0.5f), new Vector3(-w * 0.5f, y, l * 0.5f),
+            new Vector3(w * 0.5f, y, l * 0.5f), new Vector3(w * 0.5f, y, -l * 0.5f) });
+        mesh.SetNormals(new List<Vector3> { Vector3.up, Vector3.up, Vector3.up, Vector3.up });
+        mesh.SetTriangles(new[] { 0, 1, 2, 0, 2, 3 }, 0);
+        mesh.RecalculateBounds();
+        mesh = SaveMesh(mesh);
+
+        var root = new GameObject("Decor_LaneDash");
+        var visual = new GameObject("Model");
+        visual.transform.SetParent(root.transform, false);
+        visual.AddComponent<MeshFilter>().sharedMesh = mesh;
+        var mr = visual.AddComponent<MeshRenderer>();
+        mr.sharedMaterial = mats.white;
+        mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+
+        return SaveDecor(root, "Markings", false);
     }
 }

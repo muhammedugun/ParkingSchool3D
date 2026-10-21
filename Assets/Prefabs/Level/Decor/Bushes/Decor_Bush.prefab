@@ -102,7 +102,7 @@ GameObject:
   - component: {fileID: 5169877758200110157}
   - component: {fileID: 6080733889431093769}
   - component: {fileID: 7132397412098744846}
-  - component: {fileID: 6316216999901304045}
+  - component: {fileID: 8446728441757831851}
   m_Layer: 0
   m_Name: Decor_Bush
   m_TagString: Untagged
@@ -176,7 +176,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e262a4cc27e651e489b6badaad439c0b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IgnoreCollisionPenalty
---- !u!114 &6316216999901304045
+--- !u!114 &8446728441757831851
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}

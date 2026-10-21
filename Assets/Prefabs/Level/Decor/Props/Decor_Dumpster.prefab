@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 8738623577836947354}
   - component: {fileID: 987028586451301056}
   - component: {fileID: 4690842994212341943}
-  - component: {fileID: 2955242183683385408}
+  - component: {fileID: 8402263581794505040}
   m_Layer: 0
   m_Name: Decor_Dumpster
   m_TagString: Untagged
@@ -73,7 +73,7 @@ MonoBehaviour:
   footprintCenter: {x: -0.04124999, y: 0.57596487, z: 0.00000059604645}
   usesMetrics: 0
   tolerance: 0
---- !u!114 &2955242183683385408
+--- !u!114 &8402263581794505040
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}

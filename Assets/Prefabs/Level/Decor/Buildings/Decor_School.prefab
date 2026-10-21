@@ -13,7 +13,7 @@ GameObject:
   - component: {fileID: 598442482724676215}
   - component: {fileID: 2401135384202558603}
   - component: {fileID: 8752474124576510100}
-  - component: {fileID: 1148916846056215776}
+  - component: {fileID: 7294861949100116609}
   m_Layer: 0
   m_Name: Decor_School
   m_TagString: Untagged
@@ -119,7 +119,7 @@ MonoBehaviour:
   footprintCenter: {x: 0, y: 3.3075, z: 2.267756}
   usesMetrics: 0
   tolerance: 0
---- !u!114 &1148916846056215776
+--- !u!114 &7294861949100116609
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
