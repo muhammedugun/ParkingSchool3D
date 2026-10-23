@@ -111,7 +111,9 @@ public static class ProceduralLevelGenerator
 private int minGears;
         private bool hasGate;
         private int bonusMoving;   // meydandaki dairelerin ek hakkı
+        private int pairCount;   // karşılıklı hareketli çift sayısı (seviye başına en fazla 1)
         private int movCount, movLine;   // hareketli araba sayaçları (toplam, çizgi)
+        private int lastCircleBehavior = -1;   // daire arabasının son davranışı (art arda aynısı gelmesin)
         private int lastMoveBehavior = -1;   // hareketli arabanın son davranışı (art arda aynısı gelmesin)
         private readonly Options opt;
         private readonly int layoutLevel;
@@ -435,11 +437,28 @@ private bool BuildLayout()
             return true;
         }
 
+        /// <summary>
+        /// Daire üzerindeki arabanın davranışı. 0 sabit dönen, 1 aralıklı duran (12. seviyeden), 2 hızlanıp yavaşlayan (16. seviyeden).
+        /// Art arda aynı davranış gelmez. Havuzda tek seçenek varken rastgele sayı harcanmaz, eski seviyeler aynı kalır.
+        /// </summary>
+        private string PickCircleBehavior()
+        {
+            var pool = new List<int> { 0 };
+            if (designNo >= 12) pool.Add(1);
+            if (designNo >= 16) pool.Add(2);
+            if (pool.Count > 1) pool.Remove(lastCircleBehavior);
+            int pick = pool.Count == 1 ? pool[0] : pool[Ri(0, pool.Count - 1)];
+            lastCircleBehavior = pick;
+            if (pick == 1) return " mode=stopgo move=" + F(Rf(2.5f, 3.5f)) + " stop=" + F(Rf(1.2f, 2.0f));
+            if (pick == 2) return " mode=surge min=" + F(Rf(0.3f, 0.45f)) + " max=" + F(Rf(1.5f, 1.8f)) + " period=" + F(Rf(3.5f, 5.0f));
+            return "";
+        }
+
         private void PlazaCircle(Vector2 c, float r, List<Vector3> list)
         {
             bool cw = Chance(0.5f);
             body.Add("car_moving_circle " + F(c.x) + " " + F(c.y) + " " + F(r)
-                     + " speed=" + F(MovingSpeed(5)) + " dir=" + (cw ? "cw" : "ccw"));
+                     + " speed=" + F(MovingSpeed(5)) + " dir=" + (cw ? "cw" : "ccw") + PickCircleBehavior());
             AddCircle(c.x, c.y, r + 1.2f);
             list.Add(new Vector3(c.x, c.y, r + 1.2f));
             movCount++;
@@ -788,6 +807,9 @@ private bool BuildLayout()
         {
             int target = 2 + d / 2;
             int placed = 0;
+            // Karşılıklı çift: yalnızca yüksek seviyelerde, seviye başına en fazla bir tane; slot dolmadan önce denenir.
+            if (opt.movingLine && designNo >= 20 && Chance(0.5f))
+                for (int g = 0; g < 20 && pairCount == 0; g++) TryPlace("movingPair");
             for (int guard = 0; guard < 120 && placed < target; guard++)
                 if (TryPlace(PickFeature())) placed++;
             if (d >= 8 && !hasGate)
@@ -806,6 +828,7 @@ private bool BuildLayout()
         private bool TryPlace(string t)
         {
             if (t == "movingLine" && movCount >= MaxMoving()) return false;
+            if (t == "movingPair" && (pairCount > 0 || movCount + 2 > MaxMoving())) return false;
             int n = segs.Count;
             int count = 1;
             float pre = 3f, post = 3f;
@@ -815,6 +838,7 @@ private bool BuildLayout()
                 case "coneChicane":
                 case "wallChicane": post = 13f; break;
                 case "barriers": post = 9f; break;
+                case "movingPair": post = 8f; break;
                 case "doubleGate": post = 15f; break;
             }
             for (int attempt = 0; attempt < 14; attempt++)
@@ -839,6 +863,7 @@ private bool BuildLayout()
                     case "barriers": ApplyBarriers(s, a); name = "bariyer"; break;
                     case "gate": ApplyGate(s, a, 0); hasGate = true; name = "hareketli bariyer kapısı"; break;
                     case "movingLine": ApplyMovingLine(s, a); name = "çizgi üzerinde hareketli araba"; break;
+                    case "movingPair": ApplyMovingPair(s, a); name = "karşılıklı hareketli araba çifti"; break;
                     default: ApplyGate(s, a, 0); ApplyGate(s, a + 12f, 1); hasGate = true; name = "çift hareketli bariyer kapısı"; break;
                 }
                 featNames.Add(name);
@@ -938,14 +963,16 @@ private float MovingSpeed(int fromDifficulty)
 
 /// <summary>
         /// Çizgi üzerindeki arabanın davranışı. 0 sabit tempolu, 1 bekleyen (uzun bekleyip hızlı geçer),
-        /// 2 ani atak (çok hızlı), 3 sık trafik (yavaş ama sık). Seviye ilerledikçe yeni davranışlar açılır,
+        /// 2 ani atak (çok hızlı), 3 sık trafik (yavaş ama sık), 4 düzensiz (bekleme süresi turdan tura değişir, 16. seviyeden). Seviye ilerledikçe yeni davranışlar açılır,
         /// art arda aynı davranış gelmez.
         /// </summary>
-        private void PickLineBehavior(out float speed, out float delay)
+private void PickLineBehavior(out float speed, out float delay, out string extra)
         {
             float baseSpeed = MovingSpeed(5);
+            extra = "";
             var pool = new List<int> { 0 };
             if (designNo >= 12) pool.Add(1);
+            if (designNo >= 16) pool.Add(4);   // düzensiz ritim
             if (designNo >= 20) pool.Add(2);
             if (designNo >= 28) pool.Add(3);
             if (pool.Count > 1) pool.Remove(lastMoveBehavior);
@@ -956,6 +983,12 @@ private float MovingSpeed(int fromDifficulty)
                 case 1:  speed = baseSpeed * 1.2f; delay = Rf(3.6f, 4.4f); break;
                 case 2:  speed = Mathf.Min(baseSpeed * 1.45f, 6.5f); delay = Rf(2.8f, 3.4f); break;
                 case 3:  speed = baseSpeed * 0.85f; delay = Rf(1.0f, 1.4f); break;
+                case 4:
+                    // Düzensiz: her uçta bekleme [delay, delaymax] aralığında turdan tura değişir (tohumlu, seviye her açıldığında aynı).
+                    speed = baseSpeed * 1.1f;
+                    delay = Rf(0.8f, 1.2f);
+                    extra = " delaymax=" + F(Rf(4.2f, 5.0f)) + " seed=" + Ri(1, 9999);
+                    break;
                 default: speed = baseSpeed; delay = Rf(2.0f, 2.6f); break;
             }
         }
@@ -972,12 +1005,41 @@ private void ApplyMovingLine(Seg s, float a)
             Vector2 p = s.Pt(a, from * (len / 2f));
             float yaw = YawOf(from < 0 ? (s.dir + 1) % 4 : (s.dir + 3) % 4);   // karşı yana doğru
             float speed, delay;
-            PickLineBehavior(out speed, out delay);
+            string extra;
+            PickLineBehavior(out speed, out delay, out extra);
             body.Add("car_moving " + F(p.x) + " " + F(p.y) + " " + F(yaw) + " " + F(len)
-                     + " speed=" + F(speed) + " delay=" + F(delay));
+                     + " speed=" + F(speed) + " delay=" + F(delay) + extra);
             movCount++;
             movLine++;
         }
+
+/// <summary>
+        /// Karşılıklı çift: aynı koridorda 5 m arayla iki araba, zıt yanlardan doğar (zıt yönlerde gider).
+        /// İkisi aynı anda başlar ve ayna hareket eder: biri koridoru soldan sağa keserken diğeri sağdan sola keser (zıt yönler).
+        /// Aynı hız ve aynı bekleme kullanıldığı için iki araba da aynı anda uçlarda bekler: güvenli geçiş penceresi tek arabadakiyle aynı kalır, Solvable() değişmez.
+        /// </summary>
+        private void ApplyMovingPair(Seg s, float a)
+        {
+            const float len = 6.4f;
+            const float gap = 5f;
+
+            float speed = MovingSpeed(5);
+            float delay = Rf(1.2f, 2.0f);
+
+            int from = Chance(0.5f) ? -1 : 1;
+            for (int k = 0; k < 2; k++)
+            {
+                int side = k == 0 ? from : -from;
+                Vector2 p = s.Pt(a + k * gap, side * (len / 2f));
+                float yaw = YawOf(side < 0 ? (s.dir + 1) % 4 : (s.dir + 3) % 4);
+                body.Add("car_moving " + F(p.x) + " " + F(p.y) + " " + F(yaw) + " " + F(len)
+                         + " speed=" + F(speed) + " delay=" + F(delay) );
+            }
+            movCount += 2;
+            movLine++;
+            pairCount++;
+        }
+
 
         /// <summary>
         /// Salonun (HALL) bir yanında dönen araba. Dairenin kapladığı alan (yarıçap + 1,2 m araç payı) sabit engel sayılır,
@@ -989,7 +1051,7 @@ private void ApplyMovingLine(Seg s, float a)
             Vector2 c = L.Pt(L.len - 6.5f, side * 6f);
             bool cw = Chance(0.5f);
             body.Add("car_moving_circle " + F(c.x) + " " + F(c.y) + " " + F(r)
-                     + " speed=" + F(MovingSpeed(8)) + " dir=" + (cw ? "cw" : "ccw"));
+                     + " speed=" + F(MovingSpeed(8)) + " dir=" + (cw ? "cw" : "ccw") + PickCircleBehavior());
             AddCircle(c.x, c.y, r + 1.2f);
             movCount++;
             featNames.Add("daire üzerinde hareketli araba");

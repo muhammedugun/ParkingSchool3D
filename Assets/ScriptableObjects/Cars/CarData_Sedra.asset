@@ -24,6 +24,7 @@ MonoBehaviour:
   engineLoop: {fileID: 8300000, guid: 83ea6bf25755ecc42b84a8000f84aadb, type: 3}
   engineStartClip: {fileID: 0}
   engineStopClip: {fileID: 8300000, guid: 91cf14867fde0e34e87d22cdcec5c741, type: 3}
+  engineRevClip: {fileID: 8300000, guid: 8ec62874fe92fda468c209a9f8f40781, type: 3}
   engineIdlePitch: 0.95
   engineMaxPitch: 1.8
   engineIdleVolume: 0.4

@@ -7,6 +7,9 @@ using UnityEngine;
 ///  - Seviye başında motor çalıştırma sesi çalar; marş motoru tutunca motor döngüsü (loop) yumuşakça girer.
 ///  - Döngünün pitch ve volume değeri araç hızına göre değişir. Gaza basınca (duruyorken bile) devir biraz yükselir,
 ///    gaz bırakılınca yavaşça düşer.
+///  - Ara gaz: ileri ve geri tuşlarına aynı anda basılınca (araç duruyorken) ayrı bir klip çalınmaz; aynı motor döngüsünün
+///    devri kısa süre yükseltilip rölantiye indirilir. Böylece ara gaz sesi her zaman motor sesiyle aynı tonda olur.
+///    Süre ve seviye "Ara gaz sesi" başlığından ayarlanır. "useRevClip" açılırsa CarData'daki eski klip yöntemi kullanılır.
 ///  - Park tamamlanınca (LevelCompleted) döngü kararır ve motor kapatma sesi çalar.
 ///  - Seviye başarısız olunca döngü kararır; ödüllü "devam et" ile (LevelContinued) motor yeniden çalışır.
 ///  - Duraklatınca (Time.timeScale = 0) motor önce kısılır, sonra kaynaklar Pause edilir; devam edince geri gelir.
@@ -55,6 +58,38 @@ public class CarEngineAudio : MonoBehaviour
     [Tooltip("Duraklatınca motorun susma/geri gelme süresi (sn).")]
     [Min(0.01f)] [SerializeField] private float pauseFadeSeconds = 0.1f;
 
+    [Header("Ara gaz sesi")]
+    [Tooltip("Ara gaz sesinin ses seviyesi (0-1).")]
+    [Range(0f, 1f)] [SerializeField] private float revBlipVolume = 1f;
+
+    [Tooltip("Ara gaz sesi yalnızca araç bu hızın (m/s) altındayken tetiklenir.")]
+    [Min(0f)] [SerializeField] private float revBlipMaxSpeed = 1f;
+
+    [Tooltip("Ara gaz sesi çalarken motor döngüsünün alacağı çarpan (0-1). Küçük değer = döngü daha çok kısılır.")]
+    [Range(0f, 1f)] [SerializeField] private float revBlipLoopDuck = 0.4f;
+
+    [Tooltip("Kapalıyken (varsayılan) ara gaz motor döngüsünün devrinden türetilir. Açıkken CarData'daki EngineRevClip klibi çalınır (eski yöntem).")]
+    [SerializeField] private bool useRevClip;
+
+    [Tooltip("Pitch tabanlı ara gazda devrin çıkacağı seviye (0-1). 1 = azami devir pitch'i.")]
+    [Range(0.1f, 1f)] [SerializeField] private float revBlipPeakRev = 0.85f;
+
+    [Tooltip("Ara gazda devrin tepeye çıkış süresi (sn). Tuşlar basılı kaldıkça devir tepede tutulur. Küçük değer = daha sert gaz.")]
+    [Min(0.01f)] [SerializeField] private float revBlipRiseSeconds = 0.12f;
+
+    [Tooltip("Tuşlar bırakılınca devrin rölantiye inme süresi (sn). Önce hızlı düşer, sonra yavaşça oturur.")]
+    [Min(0.01f)] [SerializeField] private float revBlipFallSeconds = 0.5f;
+
+    [Tooltip("Ara gazın tepesinde motor sesine eklenen ses artışı (0-0.5).")]
+    [Range(0f, 0.5f)] [SerializeField] private float revBlipVolumeBoost = 0.2f;
+
+    [Tooltip("Ara gazın tepesinde pitch'e eklenen titreşim miktarı (pitch'in oranı olarak). 0 = titreşim yok. Motorun 'zorlandığı' hissini verir.")]
+    [Range(0f, 0.1f)] [SerializeField] private float revBlipWobble = 0.02f;
+
+    [Tooltip("Titreşimin hızı (yaklaşık Hz). Küçük değer = yavaş dalgalanma, büyük değer = hızlı titreme.")]
+    [Range(1f, 30f)] [SerializeField] private float revBlipWobbleSpeed = 9f;
+
+
     private CarController car;
     private readonly AudioSource[] sources = new AudioSource[2];
     private int active;            // şu an baş kaynağın sırası
@@ -74,6 +109,18 @@ public class CarEngineAudio : MonoBehaviour
     private float runFade;         // döngü seviyesi 0-1
     private float pauseFade = 1f;
     private bool sourcesPaused;    // duraklatma sırasında AudioSource'lar Pause edildi mi
+    private AudioClip lastRevClip;
+    private float revBlipClipEnd;   // ara gaz klibinin biteceği an (Time.unscaledTime)
+    
+    private float revBlipDuck;      // 0-1, döngünün kısılma oranı
+    private bool throttleHeld;      // gaz basılı mı (kenar algılama için)
+    private bool revBlipActive;     // pitch tabanlı ara gaz sürüyor mu
+    private float revBlipRiseT;     // 0-1, yükseliş ilerlemesi
+    private float revBlipFallT;     // 0-1, düşüş ilerlemesi
+    private float revBlipFallFrom;  // düşüşün başladığı devir seviyesi
+    private bool revBlipFalling;    // ara gaz düşüş evresinde mi
+    private float revBlipEnvelope;  // 0-1, ara gazın anlık şiddeti
+
     private float rev;             // 0 (rölanti) - 1 (azami devir)
 
     private void Awake()
@@ -112,6 +159,13 @@ public class CarEngineAudio : MonoBehaviour
         // Araç yok edilirken (yeniden başlatma, sonraki seviye) yarım kalan çalıştırma sesi yenisiyle üst üste binmesin.
         if (lastStartClip != null) AudioManager.StopSfx(lastStartClip);
         lastStartClip = null;
+
+        if (lastRevClip != null) AudioManager.StopSfx(lastRevClip);
+        lastRevClip = null;
+        revBlipClipEnd = 0f;
+        revBlipDuck = 0f;
+        throttleHeld = false;
+
     }
 
     // ---------------------------------------------------------------- DURUM
@@ -247,6 +301,90 @@ public class CarEngineAudio : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Araç duruyorken ileri ve geri tuşlarına aynı anda basılınca ara gaz tetiklenir.
+    /// Varsayılan: motor döngüsünün devri kısa süre yükseltilir (pitch tabanlı). <c>useRevClip</c> açıksa eski klip çalınır ve klip sürerken döngü kısılır.
+    /// </summary>
+private void UpdateRevBlip(CarData data, float dt)
+    {
+        bool held = running && GameInput.ForwardAndBackwardHeld; // İleri + geri aynı anda
+        bool pressedNow = held && !throttleHeld;
+        throttleHeld = held;
+
+        float now = Time.unscaledTime;
+        AudioClip clip = data.EngineRevClip;
+        bool clipMode = useRevClip && clip != null;
+
+        bool slowEnough = Mathf.Abs(car.ForwardSpeed) <= revBlipMaxSpeed;
+        bool canBlip = pressedNow && Time.timeScale > 0f && runFade > 0.5f && slowEnough;
+
+        if (canBlip)
+        {
+            if (clipMode)
+            {
+                // Eski yöntem: hazır ara gaz klibini çal.
+                lastRevClip = clip;
+                AudioManager.PlaySfx(clip, revBlipVolume);
+                revBlipClipEnd = Mathf.Max(revBlipClipEnd, now + clip.length); // Önceki klip bitmeden de yeniden çalabilir; üst üste binerler.
+            }
+            else
+            {
+                // Yeni yöntem: motor döngüsünün devrini yükselt (klip yok, ton her zaman motorla aynı).
+                // Zaten sürüyorsa mevcut seviyeden devam eder, devir aniden düşmez.
+                revBlipRiseT = 1f - Mathf.Sqrt(1f - Mathf.Clamp01(revBlipEnvelope));
+                revBlipFalling = false;
+                revBlipActive = true;
+            }
+        }
+
+        if (!running || clipMode) revBlipActive = false;
+
+        if (revBlipActive)
+        {
+            float rise = Mathf.Max(0.01f, revBlipRiseSeconds);
+            float fall = Mathf.Max(0.01f, revBlipFallSeconds);
+
+            // Tuşlar basılıyken devir tepede kalır. Kısa dokunuşta da en az tepeye kadar çıkar.
+            bool holding = (held && slowEnough && Time.timeScale > 0f) || (!revBlipFalling && revBlipRiseT < 1f);
+
+            if (holding)
+            {
+                // Yükseliş: gazda ilk anda sert, tepeye yaklaştıkça yumuşar (ease-out).
+                revBlipRiseT = Mathf.Clamp01(revBlipRiseT + dt / rise);
+                float inv = 1f - revBlipRiseT;
+                revBlipEnvelope = 1f - inv * inv;
+                revBlipFalling = false;
+            }
+            else
+            {
+                // Düşüş: önce hızlı iner, sonra rölantiye yavaşça oturur.
+                if (!revBlipFalling)
+                {
+                    revBlipFalling = true;
+                    revBlipFallFrom = revBlipEnvelope;
+                    revBlipFallT = 0f;
+                }
+                revBlipFallT = Mathf.Clamp01(revBlipFallT + dt / fall);
+                float inv = 1f - revBlipFallT;
+                revBlipEnvelope = revBlipFallFrom * inv * inv;
+                if (revBlipFallT >= 1f)
+                {
+                    revBlipActive = false;
+                    revBlipEnvelope = 0f;
+                }
+            }
+        }
+        else
+        {
+            revBlipEnvelope = 0f;
+            revBlipFalling = false;
+        }
+
+        bool playing = now < revBlipClipEnd;
+        revBlipDuck = Mathf.MoveTowards(revBlipDuck, playing ? 1f : 0f, dt / 0.1f);
+    }
+
+
     // ---------------------------------------------------------------- SEVİYE OLAYLARI
 
     private void Subscribe()
@@ -326,10 +464,23 @@ public class CarEngineAudio : MonoBehaviour
         float rate = rpmTarget > rev ? revRiseRate : revFallRate;
         rev += (rpmTarget - rev) * (1f - Mathf.Exp(-rate * dt));
 
-        float pitch = Mathf.Lerp(data.EngineIdlePitch, data.EngineMaxPitch, rev);
+        UpdateRevBlip(data, dt);
+
+        
+        float blipRev = Mathf.Max(rev, revBlipEnvelope * revBlipPeakRev); // ara gaz devri, normal devrin üstüne biner
+        float pitch = Mathf.Lerp(data.EngineIdlePitch, data.EngineMaxPitch, blipRev);
+
+        // Tepe titreşimi: ara gaz tepeye yaklaştıkça yumuşakça devreye girer, düşüşte kaybolur.
+        float wobbleWeight = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.85f, 1f, revBlipEnvelope));
+        if (revBlipWobble > 0f && wobbleWeight > 0f)
+        {
+            float noise = (Mathf.PerlinNoise(Time.unscaledTime * revBlipWobbleSpeed, 0.37f) - 0.5f) * 2f;
+            pitch *= 1f + noise * revBlipWobble * wobbleWeight;
+        }
         float load = Mathf.Lerp(0.85f, 1f, car.DriveAmount); // gazdayken biraz daha dolgun
-        float volume = Mathf.Lerp(data.EngineIdleVolume, data.EngineMaxVolume, rev) * load
-                       * runFade * pauseFade * AudioManager.GetChannelGain(AudioChannel.Sfx);
+        float volume = Mathf.Lerp(data.EngineIdleVolume, data.EngineMaxVolume, blipRev) * load * (1f + revBlipVolumeBoost * revBlipEnvelope)
+                       * runFade * pauseFade * Mathf.Lerp(1f, revBlipLoopDuck, revBlipDuck)
+                       * AudioManager.GetChannelGain(AudioChannel.Sfx);
 
         UpdateLoopCycle(dt, pitch);
 

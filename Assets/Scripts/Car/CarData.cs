@@ -53,6 +53,10 @@ public class CarData : ScriptableObject
     [Tooltip("Park tamamlanınca çalan motor kapatma sesi.")]
     [SerializeField] private AudioClip engineStopClip;
 
+    [Tooltip("Araç duruyorken gaza basılınca bir kez çalan ara gaz (rev) sesi. Boş bırakılırsa çalmaz.")]
+    [SerializeField] private AudioClip engineRevClip;
+
+
     [Tooltip("Rölantideki (duran araç) döngü pitch değeri.")]
     [Range(0.3f, 2f)] [SerializeField] private float engineIdlePitch = 0.9f;
 
@@ -87,6 +91,8 @@ public class CarData : ScriptableObject
     public AudioClip EngineLoop => engineLoop;
     public AudioClip EngineStartClip => engineStartClip;
     public AudioClip EngineStopClip => engineStopClip;
+    public AudioClip EngineRevClip => engineRevClip;
+
     public float EngineIdlePitch => engineIdlePitch;
     public float EngineMaxPitch => engineMaxPitch;
     public float EngineIdleVolume => engineIdleVolume;

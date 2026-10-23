@@ -43,6 +43,8 @@ public static class GameInput
 
     private static InputAction move;
     private static InputAction handbrake;
+    private static InputAction forwardHeld;
+    private static InputAction backwardHeld;
     private static InputAction restart;
     private static InputAction cameraToggle;
     private static int users;
@@ -51,6 +53,12 @@ public static class GameInput
     public static Vector2 Move
     {
         get { EnsureCreated(); return move.ReadValue<Vector2>(); }
+    }
+
+    /// <summary>İleri (W / ↑) ve geri (S / ↓) tuşlarına AYNI ANDA basılı mı? (Ara gaz sesi için; Move bu durumda y = 0 verir.)</summary>
+    public static bool ForwardAndBackwardHeld
+    {
+        get { EnsureCreated(); return forwardHeld.IsPressed() && backwardHeld.IsPressed(); }
     }
 
     /// <summary>Space basılı mı (el freni).</summary>
@@ -94,6 +102,14 @@ public static class GameInput
 
         handbrake = new InputAction("Handbrake", InputActionType.Button, Keys.Handbrake);
 
+        forwardHeld = new InputAction("ForwardHeld", InputActionType.Button);
+        forwardHeld.AddBinding(Keys.Forward);
+        forwardHeld.AddBinding(Keys.ForwardAlt);
+
+        backwardHeld = new InputAction("BackwardHeld", InputActionType.Button);
+        backwardHeld.AddBinding(Keys.Backward);
+        backwardHeld.AddBinding(Keys.BackwardAlt);
+
         restart = new InputAction("Restart", InputActionType.Button, Keys.Restart);
         restart.performed += OnRestart;
 
@@ -111,6 +127,8 @@ public static class GameInput
         {
             move.Enable();
             handbrake.Enable();
+            forwardHeld.Enable();
+            backwardHeld.Enable();
             restart.Enable();
             cameraToggle.Enable();
         }
@@ -118,6 +136,8 @@ public static class GameInput
         {
             move.Disable();
             handbrake.Disable();
+            forwardHeld.Disable();
+            backwardHeld.Disable();
             restart.Disable();
             cameraToggle.Disable();
         }
@@ -129,9 +149,11 @@ public static class GameInput
     {
         move?.Dispose();
         handbrake?.Dispose();
+        forwardHeld?.Dispose();
+        backwardHeld?.Dispose();
         restart?.Dispose();
         cameraToggle?.Dispose();
-        move = handbrake = restart = cameraToggle = null;
+        move = handbrake = restart = cameraToggle = forwardHeld = backwardHeld = null;
         users = 0;
         RestartPressed = null;
         CameraTogglePressed = null;

@@ -57,6 +57,49 @@ public class MovingCarPath : MonoBehaviour
     [Tooltip("Çizginin ucunda araba yerinde 180 derece dönerken geçen süre (sn). 0 = anında döner.")]
     [Min(0f)] [SerializeField] private float turnDuration = 0.8f;
 
+    [Header("Düzensiz ritim (yalnızca düz çizgi)")]
+    [Tooltip("İşaretliyse her uçta bekleme süresi [endWait, endWaitMax] aralığında rastgele seçilir. Kapalıysa eski sabit bekleme (endWait) korunur.")]
+    [SerializeField] private bool irregularWait;
+
+    [Tooltip("Rastgele bekleme süresinin üst sınırı (sn). Alt sınır endWait'tir.")]
+    [Min(0f)] [SerializeField] private float endWaitMax = 2f;
+
+    [Tooltip("Doluysa rastgele yerine bu liste sırayla kullanılır (sn), sona gelince başa döner.")]
+    [SerializeField] private float[] waitSequence;
+
+    [Tooltip("Rastgele bekleme için tohum. Aynı tohum her seviye başlangıcında aynı ritmi üretir.")]
+    [SerializeField] private int waitSeed = 1;
+
+    // Düz çizgi: ilk harekete başlamadan önce beklenen süre (sn). 0 = eski davranış. Karşılıklı çiftte ters faz için kullanılır.
+    private float startDelay;       // Configure ile verilen başlangıç gecikmesi (sn)
+    private float startDelayLeft;   // kalan gecikme; ResetCycle her seferinde startDelay'e geri döndürür
+
+    public enum CircleMode
+    {
+        Constant,   // sabit hızla dönen (eski davranış)
+        StopAndGo,  // belli süre döner, belli süre durur
+        Surge       // hızlanıp yavaşlayarak döner
+    }
+
+    [Header("Daire davranışı (yalnızca daire)")]
+    [Tooltip("Constant: sabit hız (eski davranış). StopAndGo: aralıklı durur. Surge: hızlanıp yavaşlar.")]
+    [SerializeField] private CircleMode circleMode = CircleMode.Constant;
+
+    [Tooltip("StopAndGo: her turda hareket süresi (sn).")]
+    [Min(0.1f)] [SerializeField] private float circleMoveTime = 3f;
+
+    [Tooltip("StopAndGo: her turda durma süresi (sn).")]
+    [Min(0f)] [SerializeField] private float circleStopTime = 1.5f;
+
+    [Tooltip("Surge: en yavaş an, hızın çarpanı.")]
+    [Min(0.05f)] [SerializeField] private float surgeMin = 0.35f;
+
+    [Tooltip("Surge: en hızlı an, hızın çarpanı.")]
+    [Min(0.1f)] [SerializeField] private float surgeMax = 1.6f;
+
+    [Tooltip("Surge: yavaştan hızlıya ve geri dönen tam döngünün süresi (sn).")]
+    [Min(0.5f)] [SerializeField] private float surgePeriod = 4f;
+
     [Header("Çarpma")]
     [Tooltip("Oyuncu aracına çarpınca durma süresi (sn). 0 = durmaz.")]
     [Min(0f)] [SerializeField] private float pauseAfterHit = 1f;
@@ -79,6 +122,9 @@ public class MovingCarPath : MonoBehaviour
     private bool returning;
     private float resumeTime = -999f;
     private bool hidden;
+    private int waitIndex;
+    private System.Random waitRng;
+    private float circleTimer;
     
 
 
@@ -103,6 +149,23 @@ public class MovingCarPath : MonoBehaviour
         clockwise = isClockwise;
     }
 
+    /// <summary>Daire arabasının davranışını ayarlar. mode: 0 sabit, 1 aralıklı durur (p1 hareket sn, p2 durma sn), 2 hızlanıp yavaşlar (p1 en düşük çarpan, p2 en yüksek çarpan, p3 döngü sn). Negatif ya da 0 değerler varsayılanı korur.</summary>
+    public void ConfigureCircleBehavior(int mode, float p1, float p2, float p3)
+    {
+        circleMode = mode == 1 ? CircleMode.StopAndGo : (mode == 2 ? CircleMode.Surge : CircleMode.Constant);
+        if (circleMode == CircleMode.StopAndGo)
+        {
+            if (p1 > 0f) circleMoveTime = p1;
+            if (p2 >= 0f) circleStopTime = p2;
+        }
+        else if (circleMode == CircleMode.Surge)
+        {
+            if (p1 > 0f) surgeMin = p1;
+            if (p2 > 0f) surgeMax = Mathf.Max(surgeMin, p2);
+            if (p3 > 0f) surgePeriod = p3;
+        }
+    }
+
     /// <summary>Editör aracı ya da seviye kurucu düz çizgi rotası ayarlar.</summary>
     public void ConfigureLine(Vector2 start, Vector2 end, float newSpeed, float newRespawnDelay)
     {
@@ -112,6 +175,43 @@ public class MovingCarPath : MonoBehaviour
         speed = Mathf.Max(0.1f, newSpeed);
         endWait = Mathf.Max(0f, newRespawnDelay);
     }
+
+/// <summary>Düz çizgi için turdan tura değişen bekleme ayarlar. seq doluysa sırayla kullanılır, değilse [minWait, maxWait] aralığında rastgele.</summary>
+    public void ConfigureIrregularWait(float minWait, float maxWait, int seed, float[] seq = null)
+    {
+        irregularWait = true;
+        endWait = Mathf.Max(0f, minWait);
+        endWaitMax = Mathf.Max(endWait, maxWait);
+        waitSeed = seed;
+        waitSequence = seq;
+    }
+
+/// <summary>Düz çizgi arabasının ilk hareketini geciktirir (ters faz için). 0 ya da negatif: gecikme yok.</summary>
+    public void ConfigureStartDelay(float seconds)
+    {
+        startDelay = Mathf.Max(0f, seconds);
+        startDelayLeft = startDelay;
+    }
+
+
+    /// <summary>Sıradaki uç bekleme süresi. Düzensiz ritim kapalıysa endWait döner (eski davranış).</summary>
+    private float NextWait()
+    {
+        if (waitSequence != null && waitSequence.Length > 0)
+        {
+            float w = waitSequence[waitIndex % waitSequence.Length];
+            waitIndex++;
+            return Mathf.Max(0f, w);
+        }
+
+        if (!irregularWait) return endWait;
+
+        if (waitRng == null) waitRng = new System.Random(waitSeed);
+        float lo = endWait;
+        float hi = Mathf.Max(endWait, endWaitMax);
+        return lo + (float)waitRng.NextDouble() * (hi - lo);
+    }
+
 
 private void Start()
     {
@@ -157,6 +257,10 @@ public void ResetCycle()
         turnProgress = 0f;
         returning = false;
         resumeTime = -999f;
+        waitIndex = 0;
+        circleTimer = 0f;
+        startDelayLeft = startDelay;
+        waitRng = new System.Random(waitSeed);
         SetHidden(false);
         Place(true);
     }
@@ -180,8 +284,14 @@ private void FixedUpdate()
 
         if (pathType == PathType.Circle)
         {
-            travelled = Mathf.Repeat(travelled + speed * dt, PathLength);
+            travelled = Mathf.Repeat(travelled + CircleStep(dt), PathLength);
             Place(false);
+            return;
+        }
+
+        if (startDelayLeft > 0f)
+        {
+            startDelayLeft -= dt;
             return;
         }
 
@@ -213,15 +323,34 @@ private void FixedUpdate()
         if (!returning && travelled >= length)
         {
             travelled = length;
-            holdLeft = Mathf.Max(endWait, 0.02f);
+            holdLeft = Mathf.Max(NextWait(), 0.02f);
         }
         else if (returning && travelled <= 0f)
         {
             travelled = 0f;
-            holdLeft = Mathf.Max(endWait, 0.02f);
+            holdLeft = Mathf.Max(NextWait(), 0.02f);
         }
 
         Place(false);
+    }
+
+    /// <summary>Dairede bu fizik adımında alınacak yol (m). Sabit modda eski hesapla aynıdır.</summary>
+    private float CircleStep(float dt)
+    {
+        if (circleMode == CircleMode.Constant) return speed * dt;
+
+        circleTimer += dt;
+        if (circleMode == CircleMode.StopAndGo)
+        {
+            float moveT = Mathf.Max(0.1f, circleMoveTime);
+            float stopT = Mathf.Max(0f, circleStopTime);
+            float t = Mathf.Repeat(circleTimer, moveT + stopT);
+            return t < moveT ? speed * dt : 0f;
+        }
+
+        float period = Mathf.Max(0.5f, surgePeriod);
+        float k = 0.5f + 0.5f * Mathf.Sin(circleTimer / period * 2f * Mathf.PI);
+        return speed * Mathf.Lerp(surgeMin, Mathf.Max(surgeMin, surgeMax), k) * dt;
     }
 
     private void FinishTurn()

@@ -28,9 +28,9 @@ using UnityEngine;
 ///   cone x z | car x z [yaw] | pillar x z | barrier2/barrier3/barrier_construction x z yaw
 ///   barrier_moving x z yaw [closed=2 open=2 move=0.8 offset=0]
 ///                                     hareketli bariyer (süreler sn; offset = döngü başlangıç kayması)
-///   car_moving x z yaw length [speed=3] [delay=2]
+///   car_moving x z yaw length [speed=3] [delay=2] [delaymax=N seed=N | waits=a;b;c]   (delaymax/waits: düzensiz bekleme)
 ///                                     düz çizgide gidip gelen hareketli araba (x z = çizginin başı, yaw = gidiş yönü, length m)
-///   car_moving_circle x z radius [speed=3] [dir=cw|ccw]
+///   car_moving_circle x z radius [speed=3] [dir=cw|ccw] [mode=stopgo move=N stop=N | mode=surge min=N max=N period=N]
 ///                                     daire üzerinde dönen hareketli araba (x z = daire merkezi, radius m)
 
 ///   decor slab|curb x z yaw          kaldırım plakası / bordür parçası (5 m, walk ile aynı prefab)
@@ -62,7 +62,7 @@ public static class ClassOneEnvBuilder
         // Yalnızca barrier_moving: -1 = prefab varsayılanı
         public float closed = -1f, open = -1f, move = -1f, offset;
         // Yalnızca hareketli araba: 0 = yok, 1 = çizgi, 2 = daire. movSize: çizgi uzunluğu ya da daire yarıçapı (m)
-        public int movType; public float movSize, movSpeed = 3f, movDelay = 2f; public bool movCw = true;
+        public int movType; public float movSize, movSpeed = 3f, movDelay = 2f; public bool movCw = true; public float movDelayMax = -1f; public int movSeed = 1; public float[] movWaits; public int movMode; public float movP1 = -1f, movP2 = -1f, movP3 = -1f; public float movStartDelay;
     }
 
     // Seviye temasi: 0 cim (varsayilan, dokunulmaz), 1 asfalt, 2 kum, 3 kar. Zemin icin tema materyali uretilir ve atanir.
@@ -218,6 +218,20 @@ private sealed class Spec
                             case "speed": mv.movSpeed = F(mkv[1]); break;
                             case "delay": mv.movDelay = F(mkv[1]); break;
                             case "dir": mv.movCw = mkv[1] != "ccw"; break;
+                            case "delaymax": mv.movDelayMax = F(mkv[1]); break;
+                            case "seed": mv.movSeed = (int)F(mkv[1]); break;
+                            case "startdelay": mv.movStartDelay = F(mkv[1]); break;
+                            case "mode": mv.movMode = mkv[1] == "stopgo" ? 1 : (mkv[1] == "surge" ? 2 : 0); break;
+                            case "move": case "min": mv.movP1 = F(mkv[1]); break;
+                            case "stop": case "max": mv.movP2 = F(mkv[1]); break;
+                            case "period": mv.movP3 = F(mkv[1]); break;
+                            case "waits":
+                            {
+                                string[] ws = mkv[1].Split(';');
+                                mv.movWaits = new float[ws.Length];
+                                for (int wi = 0; wi < ws.Length; wi++) mv.movWaits[wi] = F(ws[wi]);
+                                break;
+                            }
                         }
                     }
                     cur.items.Add(mv);
@@ -595,8 +609,18 @@ private sealed class Spec
                         + item.x.ToString("0.0", CultureInfo.InvariantCulture) + "_" + item.z.ToString("0.0", CultureInfo.InvariantCulture);
                     var mcp = inst.GetComponent<MovingCarPath>();
                     if (mcp == null) mcp = inst.AddComponent<MovingCarPath>();
-                    if (item.movType == 2) mcp.ConfigureCircle(Vector2.zero, item.movSize, 180f, item.movSpeed, item.movCw);
-                    else mcp.ConfigureLine(Vector2.zero, new Vector2(0f, item.movSize), item.movSpeed, item.movDelay);
+                    if (item.movType == 2)
+                    {
+                        mcp.ConfigureCircle(Vector2.zero, item.movSize, 180f, item.movSpeed, item.movCw);
+                        if (item.movMode != 0) mcp.ConfigureCircleBehavior(item.movMode, item.movP1, item.movP2, item.movP3);
+                    }
+                    else
+                    {
+                        mcp.ConfigureLine(Vector2.zero, new Vector2(0f, item.movSize), item.movSpeed, item.movDelay);
+                        if (item.movDelayMax >= 0f || (item.movWaits != null && item.movWaits.Length > 0))
+                            mcp.ConfigureIrregularWait(item.movDelay, item.movDelayMax >= 0f ? item.movDelayMax : item.movDelay, item.movSeed, item.movWaits);
+                        if (item.movStartDelay > 0f) mcp.ConfigureStartDelay(item.movStartDelay);
+                    }
                 }
 
                 if (item.kind == "barrier_moving")
