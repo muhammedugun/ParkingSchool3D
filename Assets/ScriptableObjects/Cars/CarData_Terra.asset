@@ -16,10 +16,10 @@ MonoBehaviour:
   displayName: Terra
   model: {fileID: 5228178099912384755, guid: 6fe1b679450814940af9cedddd7c7774, type: 3}
   releaseStage: 0
-  maxSpeedKmh: 36
+  maxSpeedKmh: 54
   acceleration: 3.2
-  maxSteerAngle: 22
-  brakeDeceleration: 8
+  maxSteerAngle: 28
+  brakeDeceleration: 10.5
   mass: 1500
   engineLoop: {fileID: 8300000, guid: 038376599ecbf7e43a45061fd1ef21ad, type: 3}
   engineStartClip: {fileID: 0}

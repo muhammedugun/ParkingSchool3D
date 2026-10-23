@@ -104,7 +104,12 @@ public class ParkedCarSpawner : MonoBehaviour
     {
         Gizmos.color = new Color(1f, 0.55f, 0.1f, 0.9f);
         Gizmos.matrix = transform.localToWorldMatrix;
-        Gizmos.DrawWireCube(new Vector3(0f, 0.65f, 0f), new Vector3(1.5f, 1.3f, 2.8f));
+        // Neredeyse saydam dolu küp: sahne görünümünde tıklayıp seçmeyi sağlar.
+        Gizmos.color = new Color(1f, 0.55f, 0.1f, 0.03f);
+        Gizmos.DrawCube(new Vector3(0f, 0.65f, 0f), new Vector3(1.5f, 1.3f, 2.8f));
+        Gizmos.color = new Color(1f, 0.55f, 0.1f, 0.9f);
+        
+Gizmos.DrawWireCube(new Vector3(0f, 0.65f, 0f), new Vector3(1.5f, 1.3f, 2.8f));
         Gizmos.DrawLine(new Vector3(0f, 0.65f, 0f), new Vector3(0f, 0.65f, 2.2f));
     }
 }

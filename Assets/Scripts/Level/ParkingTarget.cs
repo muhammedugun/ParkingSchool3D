@@ -10,6 +10,9 @@ public struct ParkingEvaluation
 
     /// <summary>Araç yönü park alanı yönüyle yeterince hizalı mı?</summary>
     public bool aligned;
+    /// <summary>Araç yönü, park yönü kuralına uygun mu? (Any ise her zaman true.)</summary>
+    public bool directionOk;
+
 
     /// <summary>Araç yeterince yavaşladı ya da durdu mu?</summary>
     public bool stopped;
@@ -24,8 +27,19 @@ public struct ParkingEvaluation
     public float overflow;
 
     // Hizalama artık park şartı değil (bilgi amaçlı hesaplanır).
-    public bool AllMet => inside && stopped;
+    public bool AllMet => inside && stopped && directionOk;
 }
+/// <summary>Seviyede park etme yönü kuralı.</summary>
+public enum ParkingDirectionRule
+{
+    /// <summary>İleri ya da geri geri park edilebilir.</summary>
+    Any,
+    /// <summary>Yalnızca ileri park (araç burnu alan yönüne bakar).</summary>
+    ForwardOnly,
+    /// <summary>Yalnızca geri geri park (araç burnu alan yönünün tersine bakar).</summary>
+    ReverseOnly
+}
+
 
 /// <summary>
 /// Park alanı hedefi: yeşil parlayan alan + trigger.
@@ -60,8 +74,9 @@ public class ParkingTarget : MonoBehaviour
     [Tooltip("Alan ekseni ile araç ekseni arasında izin verilen en büyük açı farkı (derece).")]
     [Range(1f, 45f)] [SerializeField] private float maxAngleDegrees = 12f;
 
-    [Tooltip("Açıksa araç alana geri geri de park edebilir (araç yönü 180° ters olabilir).")]
-    [SerializeField] private bool allowReverseParking = true;
+    [Tooltip("Any: ileri/geri serbest. ForwardOnly: araç burnu alan yönüne (+Z) bakarak ileri park etmeli. ReverseOnly: araç geri geri park etmeli (burnu alan yönünün tersine bakar).")]
+    [SerializeField] private ParkingDirectionRule directionRule = ParkingDirectionRule.Any;
+
 
     [Tooltip("Araç gövdesinin alan çizgisinin dışına taşabileceği en fazla mesafe (m).")]
     [Min(0f)] [SerializeField] private float edgeTolerance = 0.15f;
@@ -92,9 +107,22 @@ public class ParkingTarget : MonoBehaviour
     [Tooltip("Trigger kutusunun yüksekliği (m). Araç yüksekliğini kapsamalı.")]
     [Min(0.5f)] [SerializeField] private float triggerHeight = 2.5f;
 
+    [Header("Yön oku")]
+    [Tooltip("Yön serbest değilse alanın üstünde aracın burnunun bakması gereken yönü gösteren ok çizilir.")]
+    [SerializeField] private bool showDirectionArrow = true;
+
+    [SerializeField] private Color arrowColor = new Color(1f, 1f, 1f, 0.9f);
+
     /// <summary>Park tamamlandığında bir kez tetiklenir.</summary>
     public event Action<ParkingTarget> Parked;
 
+    /// <summary>Oyuncu alana yanlış yönde park etmeye çalıştığında tetiklenir.</summary>
+    public event Action<ParkingTarget> WrongDirection;
+
+    private float wrongTimer;
+    private float nextWarningTime;
+    private float warningUntil;
+    private SpriteRenderer arrowRenderer;
     private BoxCollider box;
     private readonly HashSet<Collider> insideColliders = new HashSet<Collider>();
     private readonly List<Collider> pruneBuffer = new List<Collider>();
@@ -172,6 +200,16 @@ public class ParkingTarget : MonoBehaviour
         ApplyLayout();
     }
 
+    /// <summary>Park yönü kuralı (ileri/geri serbest, yalnız ileri, yalnız geri geri).</summary>
+    public ParkingDirectionRule DirectionRule => directionRule;
+
+    /// <summary>Park yönü kuralını koddan ayarlar (seviye kurulumunda kullanılır).</summary>
+    public void SetDirectionRule(ParkingDirectionRule rule)
+    {
+        directionRule = rule;
+        UpdateArrow();
+    }
+
     private void ApplyLayout()
     {
         if (sizeFromMetrics && metrics != null)
@@ -196,6 +234,8 @@ public class ParkingTarget : MonoBehaviour
             t.localRotation = Quaternion.Euler(90f, 0f, 0f);
             t.localScale = Vector3.one;
         }
+
+        UpdateArrow();
     }
 
     // ------------------------------------------------------------------ ALGILAMA
@@ -231,6 +271,7 @@ public class ParkingTarget : MonoBehaviour
     {
         trackedCar = null;
         holdTimer = 0f;
+        wrongTimer = 0f;
         lastEvaluation = default(ParkingEvaluation);
     }
 
@@ -251,6 +292,22 @@ public class ParkingTarget : MonoBehaviour
         if (completed || trackedCar == null) return;
 
         lastEvaluation = Evaluate(trackedCar);
+        // Yanlış yönde park girişimi: alanın içinde durmuş ama yön kuralına uymuyor.
+        if (lastEvaluation.inside && lastEvaluation.stopped && !lastEvaluation.directionOk)
+        {
+            wrongTimer += Time.fixedDeltaTime;
+            if (wrongTimer >= 0.6f && Time.unscaledTime >= nextWarningTime)
+            {
+                warningUntil = Time.unscaledTime + 3f;
+                nextWarningTime = Time.unscaledTime + 5f;
+                WrongDirection?.Invoke(this);
+            }
+        }
+        else
+        {
+            wrongTimer = 0f;
+        }
+
         if (lastEvaluation.AllMet)
         {
             holdTimer += Time.fixedDeltaTime;
@@ -274,6 +331,9 @@ public class ParkingTarget : MonoBehaviour
     {
         completed = false;
         holdTimer = 0f;
+        wrongTimer = 0f;
+        warningUntil = 0f;
+        nextWarningTime = 0f;
         lastEvaluation = default(ParkingEvaluation);
         hasFootprint = false;
         footprintCar = null;
@@ -297,9 +357,19 @@ public class ParkingTarget : MonoBehaviour
         // Açı: iki yönün yatay düzlemdeki farkı.
         Vector3 carForward = Vector3.ProjectOnPlane(carTransform.forward, transform.up);
         float angle = Vector3.Angle(transform.forward, carForward);
-        if (allowReverseParking) angle = Mathf.Min(angle, 180f - angle);
+        if (directionRule == ParkingDirectionRule.Any) angle = Mathf.Min(angle, 180f - angle);
+        else if (directionRule == ParkingDirectionRule.ReverseOnly) angle = 180f - angle;
         result.angleError = angle;
         result.aligned = angle <= maxAngleDegrees;
+        // Yön kuralı: aracın burnu alanın +Z yönüne mi (ileri) yoksa tersine mi (geri geri) bakıyor?
+        float facing = Vector3.Dot(transform.forward, carForward.normalized);
+        switch (directionRule)
+        {
+            case ParkingDirectionRule.ForwardOnly: result.directionOk = facing > 0f; break;
+            case ParkingDirectionRule.ReverseOnly: result.directionOk = facing < 0f; break;
+            default: result.directionOk = true; break;
+        }
+
 
         // Ayak izinin dört köşesi alanın yerelinde.
         Vector3 c = carLocalFootprint.center;
@@ -379,7 +449,85 @@ public class ParkingTarget : MonoBehaviour
         return any;
     }
 
-    // ------------------------------------------------------------------ GÖRÜNÜM
+    // Yanlış yön uyarısı TutorialHints üzerinden gösterilir (olay: WrongDirection).
+
+    // ------------------------------------------------------------------ YÖN OKU
+
+    private static Sprite arrowSprite;
+
+    /// <summary>Ok görselini koddan üretir, ekstra asset gerekmez. Ok görselde yukarı bakar.</summary>
+    private static Sprite GetArrowSprite()
+    {
+        if (arrowSprite != null) return arrowSprite;
+        const int n = 64;
+        var tex = new Texture2D(n, n, TextureFormat.RGBA32, false)
+        {
+            wrapMode = TextureWrapMode.Clamp,
+            filterMode = FilterMode.Bilinear,
+            hideFlags = HideFlags.HideAndDontSave
+        };
+        var px = new Color32[n * n];
+        for (int y = 0; y < n; y++)
+        {
+            float v = (y + 0.5f) / n;
+            for (int x = 0; x < n; x++)
+            {
+                float dx = Mathf.Abs((x + 0.5f) / n - 0.5f);
+                bool head = v >= 0.5f && dx <= (1f - v);
+                bool shaft = v < 0.5f && v >= 0.02f && dx <= 0.17f;
+                px[y * n + x] = (head || shaft) ? new Color32(255, 255, 255, 255) : new Color32(255, 255, 255, 0);
+            }
+        }
+        tex.SetPixels32(px);
+        tex.Apply();
+        arrowSprite = Sprite.Create(tex, new Rect(0f, 0f, n, n), new Vector2(0.5f, 0.5f), n);
+        arrowSprite.hideFlags = HideFlags.HideAndDontSave;
+        return arrowSprite;
+    }
+
+    /// <summary>Yön serbest değilse alanın üstünde aracın burnunun bakması gereken yönü gösteren oku çizer.</summary>
+    private void UpdateArrow()
+    {
+        // Prefab asset'lerinde (sahne dışı) çocuk nesne oluşturulamaz; yalnızca sahnedeki örneklerde çalış.
+        if (!Application.isPlaying || !gameObject.scene.IsValid()) return;
+
+        bool want = showDirectionArrow && directionRule != ParkingDirectionRule.Any && glow != null;
+        if (!want)
+        {
+            if (arrowRenderer != null) arrowRenderer.gameObject.SetActive(false);
+            return;
+        }
+
+        if (arrowRenderer == null)
+        {
+            Transform existing = transform.Find("DirectionArrow");
+            if (existing != null) arrowRenderer = existing.GetComponent<SpriteRenderer>();
+            if (arrowRenderer == null)
+            {
+                var go = new GameObject("DirectionArrow");
+                go.transform.SetParent(transform, false);
+                arrowRenderer = go.AddComponent<SpriteRenderer>();
+            }
+        }
+
+        arrowRenderer.gameObject.SetActive(true);
+        arrowRenderer.sprite = GetArrowSprite();
+        arrowRenderer.sharedMaterial = glow.sharedMaterial;
+        arrowRenderer.sortingLayerID = glow.sortingLayerID;
+        arrowRenderer.sortingOrder = glow.sortingOrder + 1;
+        arrowRenderer.color = arrowColor;
+        arrowRenderer.enabled = !completed;
+
+        float len = Mathf.Min(slotLength * 0.6f, 3f);
+        float wid = Mathf.Min(slotWidth * 0.7f, len * 0.6f);
+        Transform t = arrowRenderer.transform;
+        t.localPosition = new Vector3(0f, glowHeight + 0.02f, 0f);
+        // Ok aracın burnunun bakacağı yönü gösterir: ileri = +Z, geri geri = -Z.
+        t.localRotation = Quaternion.Euler(90f, directionRule == ParkingDirectionRule.ReverseOnly ? 180f : 0f, 0f);
+        t.localScale = new Vector3(wid, len, 1f);
+    }
+
+        // ------------------------------------------------------------------ GÖRÜNÜM
 
     private void Update()
     {
@@ -403,6 +551,15 @@ public class ParkingTarget : MonoBehaviour
 
         baseColor.a = alpha;
         glow.color = baseColor;
+
+        if (arrowRenderer != null)
+        {
+            arrowRenderer.enabled = !completed;
+            // Uyarı sırasında ok kırmızıya doğru yanıp söner.
+            arrowRenderer.color = Time.unscaledTime < warningUntil
+                ? Color.Lerp(arrowColor, new Color(1f, 0.15f, 0.1f, 1f), 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 14f))
+                : arrowColor;
+        }
     }
 
     private void OnDrawGizmosSelected()

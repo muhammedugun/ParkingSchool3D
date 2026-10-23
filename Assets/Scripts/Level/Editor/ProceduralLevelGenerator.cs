@@ -10,7 +10,7 @@ using UnityEngine;
 ///
 /// Mantık:
 ///  1) 10 m genişliğinde koridorlardan oluşan bir yol (2..5 segment, 90 derece dönüşler) çizilir, kendine yaklaşmaz.
-///  2) Park düzeni seçilir: END3 (uçta dik 3 yer), BAY (yan cepte dik 3/5 yer), HALL (geniş uçta çapraz 3 yer).
+///  2) Park düzeni seçilir: END3 (uçta dik 3 yer), BAY (yan cepte dik 3/5 yer), HALL (geniş uçta çapraz 3 yer), LOT (açık sahanın ortasında yan dönük 3 yer).
 ///  3) Zorluğa göre engeller yerleştirilir: park halinde araçlar, koni kolları, şikanlar, bariyerler, hareketli bariyer kapıları.
 ///  4) Basit bir erişilebilirlik testi (0,5 m ızgara, 1,5 m araç yarıçapı) başlangıçtan park yerinin önüne ulaşılabilirliği doğrular.
 ///  5) Kaldırım, okul, lamba/bank/saksı ve ağaç dekoru eklenir.
@@ -27,14 +27,31 @@ public static class ProceduralLevelGenerator
         public int difficulty;
         public Bounds bounds;
         public int attempts;
+        public string layout = "";
+    }
+
+    /// <summary>Üreteç seçenekleri. Hepsi kapalıyken çıktı eski seed'lerle birebir aynıdır.</summary>
+    public sealed class Options
+    {
+        /// <summary>Düz çizgi üzerinde gidip gelen hareketli araba engeli (zorluk 5+).</summary>
+        public bool movingLine;
+        /// <summary>Daire üzerinde dönen hareketli araba engeli (zorluk 8+).</summary>
+        public bool movingCircle;
+        /// <summary>Gerçek seviye numarası. 1-40 için sabit düzen tablosunu seçer; 0 ise eski davranış.</summary>
+        public int layoutLevel;
     }
 
     public static Result Generate(int levelNo, int difficulty, int seed)
     {
+        return Generate(levelNo, difficulty, seed, null);
+    }
+
+    public static Result Generate(int levelNo, int difficulty, int seed, Options options)
+    {
         difficulty = Mathf.Clamp(difficulty, 1, 10);
         for (int i = 0; i < 400; i++)
         {
-            var g = new Gen(levelNo, difficulty, unchecked(seed * 7919 + i * 104729 + 13));
+            var g = new Gen(levelNo, difficulty, unchecked(seed * 7919 + i * 104729 + 13), options ?? new Options());
             if (!g.TryBuild()) continue;
             Result r = g.Finish();
             r.seed = seed;
@@ -75,6 +92,7 @@ public static class ProceduralLevelGenerator
 
         private readonly System.Random rng;
         private readonly int levelNo, d;
+        private readonly int designNo;   // tempo, hız, davranış ve tema için gerçek seviye numarası (önizlemede levelNo 99 olur)
         private readonly List<Seg> segs = new List<Seg>();
         private readonly HashSet<int> cells = new HashSet<int>();
         private readonly List<int[]> areas = new List<int[]>();
@@ -87,14 +105,35 @@ public static class ProceduralLevelGenerator
         private string parkDesc = "";
         private Vector2 spawn, approach;
         private float spawnYaw;
-        private int minGears;
+        // Seviye araligina gore zemin temasi: 1-10 cim, 11-20 asfalt, 21-30 kum, 31-40 kar.
+    private static int ThemeFor(int level) { return Mathf.Clamp((level - 1) / 10, 0, 3); }
+    
+private int minGears;
         private bool hasGate;
+        private int bonusMoving;   // meydandaki dairelerin ek hakkı
+        private int movCount, movLine;   // hareketli araba sayaçları (toplam, çizgi)
+        private int lastMoveBehavior = -1;   // hareketli arabanın son davranışı (art arda aynısı gelmesin)
+        private readonly Options opt;
+        private readonly int layoutLevel;
+        private readonly int tempo;   // 0 normal, 1 dinlenme, 2 patron
+        private Layout layout;
         private Bounds bounds;
 
-        public Gen(int levelNo, int d, int seed)
+        public Gen(int levelNo, int d, int seed, Options options)
         {
             this.levelNo = levelNo;
-            this.d = d;
+            designNo = (options != null && options.layoutLevel >= 1) ? options.layoutLevel : levelNo;
+            // Tempo (testere dişi): her 10. seviye patron (+2 zorluk), 8. seviyeden sonra 4, 9, 14, 19... dinlenme (-3 zorluk).
+            int tempoKind = 0;
+            if (options != null && options.layoutLevel >= 1)
+            {
+                if (designNo % 10 == 0) tempoKind = 2;
+                else if (designNo >= 8 && designNo % 5 == 4) tempoKind = 1;
+            }
+            tempo = tempoKind;
+            this.d = tempoKind == 2 ? Mathf.Min(10, d + 2) : (tempoKind == 1 ? Mathf.Max(1, d - 3) : d);
+            opt = options;
+            layoutLevel = options.layoutLevel;
             rng = new System.Random(seed);
         }
 
@@ -144,9 +183,11 @@ public static class ProceduralLevelGenerator
 
         public bool TryBuild()
         {
+            layout = ChooseLayout();
             string park = ChoosePark();
             if (!BuildPath(park)) return false;
             if (!BuildParking(park)) return false;
+            if (!BuildLayout()) return false;
             ComputeBounds();
             if (cells.Count * 25 < 450 + 150 * d) return false;   // alan zorlukla büyür
             PlaceFeatures();
@@ -155,9 +196,39 @@ public static class ProceduralLevelGenerator
             return true;
         }
 
+                private enum Layout { Snake, Plaza, Open, Branch, Ring, Cross, Hook }
+
+        // Seviye 1-40 için sabit düzen tablosu (indeks = seviye - 1). Aynı düzen arka arda en fazla 2 kez gelir.
+        // 19-40 arası girişler önceki sürümle aynıdır.
+        private static readonly Layout[] LayoutTable =
+        {
+            Layout.Snake,  Layout.Snake,  Layout.Open,   Layout.Cross,  Layout.Plaza,  Layout.Branch,   // 1-6
+            Layout.Hook,   Layout.Cross,  Layout.Ring,   Layout.Plaza,  Layout.Hook,    Layout.Branch,   // 7-12
+            Layout.Cross,  Layout.Ring,   Layout.Plaza,  Layout.Hook,   Layout.Cross,   Layout.Open,     // 13-18
+            Layout.Branch, Layout.Hook,   Layout.Plaza,  Layout.Ring,   Layout.Branch,  Layout.Hook,     // 19-24
+            Layout.Ring,   Layout.Plaza,  Layout.Open,   Layout.Hook,   Layout.Ring,                     // 25-29
+            Layout.Branch, Layout.Plaza,  Layout.Cross,  Layout.Hook,                                    // 30-33
+            Layout.Open,   Layout.Cross,  Layout.Ring,   Layout.Plaza,                                   // 34-37
+            Layout.Hook,   Layout.Open,   Layout.Ring                                                    // 38-40
+        };
+
+        // Hedefin açık sahanın ortasında olduğu (LOT) seviyeler. Hook düzenleriyle çakışmaz.
+        private static readonly int[] LotLevels = { 5, 10, 15, 18, 21, 26, 31, 35, 39 };
+
+        /// <summary>Rastgele sayı tüketmez; layoutLevel 0 (veya 40 üstü) eski (yılan) davranışta kalır.</summary>
+        private Layout ChooseLayout()
+        {
+            int i = layoutLevel - 1;
+            if (i < 0 || i >= LayoutTable.Length) return Layout.Snake;
+            return LayoutTable[i];
+        }
+
         private string ChoosePark()
         {
             double r = rng.NextDouble();
+            if (layoutLevel >= 1 && System.Array.IndexOf(LotLevels, layoutLevel) >= 0) return "LOT";
+            if ((layout == Layout.Ring || layout == Layout.Branch) && opt.movingCircle && d >= 8) return "HALL";   // halka ve dalli duzende daire garantisi
+            if (opt.movingCircle && d >= 8) return r < 0.1 ? "END3" : (r < 0.3 ? "BAY" : "HALL");
             if (d <= 2) return "END3";
             if (d <= 5) return r < 0.5 ? "END3" : "BAY";
             if (d <= 8) return r < 0.2 ? "END3" : (r < 0.6 ? "BAY" : "HALL");
@@ -169,14 +240,34 @@ public static class ProceduralLevelGenerator
         private bool BuildPath(string park)
         {
             int n = 2 + (d + 1) / 3;                // 2..5 segment
+            if (layoutLevel >= 1 && layout != Layout.Snake && n < 4) n = 4;   // yılan dışı düzenler en az 4 segment ister
+            if (tempo == 2 && n < 5) n++;           // patron: bir segment daha
+            bool hook = layout == Layout.Hook;
+            if (hook) n = 4;
             int dir = rng.Next(4);
+            int hookTurn = 1;
+            int[] hookLen = null;
+            if (hook)
+            {
+                // Spiral: hedef başlangıcın 30 m gerisinde biter, ama oraya tüm halka dolaşılarak varılır.
+                hookTurn = Chance(0.5f) ? 1 : 3;
+                int l0 = 5 * Ri(6, 8), l1 = 5 * Ri(6, 9);
+                hookLen = new[] { l0, l1, l0 + 30, l1 };
+            }
             Vector2 p = Vector2.zero;
             int minLen = 20 + (d / 3) * 5;
-            int maxLen = minLen + 10 + d;
+            int maxLen = Mathf.Min(minLen + 10 + d, 45);   // uzun koridorlar kısaltıldı (en fazla 45 m)
+            if (tempo == 1) { minLen = Mathf.Min(minLen, 20); maxLen = Mathf.Min(maxLen, 30); }   // dinlenme: kısa koridorlar
             for (int i = 0; i < n; i++)
             {
-                int len = 5 * Ri(minLen / 5, maxLen / 5);
+                int len = hook ? hookLen[i] : 5 * Ri(minLen / 5, maxLen / 5);
                 if (i == 0) len = Mathf.Max(len, 30);
+                if (layoutLevel >= 1)   // Open/Ring/Cross düzenleri kısa koridora (dinlenme, düşük zorluk) sığmaz: gerekli taban uzunluk
+                {
+                    if (layout == Layout.Open && (i == 1 || i == 2)) len = Mathf.Max(len, 45);
+                    else if (layout == Layout.Ring && i == 0) len = Mathf.Max(len, 45);
+                    else if (layout == Layout.Cross && i >= 1 && i <= n - 2) len = Mathf.Max(len, 35);
+                }
                 if (i == n - 1) len = Mathf.Max(len, park == "END3" ? 25 : 30);
                 var s = new Seg { dir = dir, len = len, start = p };
                 Vector2 e = p + s.D * len;
@@ -191,7 +282,7 @@ public static class ProceduralLevelGenerator
                 areas.Add(new[] { x0, z0, x1, z1 });
                 foreach (int k in s.cells) cells.Add(k);
                 p = e;
-                dir = (dir + (rng.Next(2) == 0 ? 1 : 3)) % 4;
+                dir = (dir + (hook ? hookTurn : (rng.Next(2) == 0 ? 1 : 3))) % 4;
             }
             segs[0].reserved.Add(new[] { -6f, 9f });
             spawn = segs[0].start - segs[0].D * 1f;
@@ -261,6 +352,39 @@ public static class ProceduralLevelGenerator
                 return true;
             }
 
+            if (park == "LOT")
+            {
+                // 30x30 m açık otopark sahası: hedef sahanın ortasında, yana dönük. Oyuncu girişten sonra dönüp park eder.
+                Vector2 lA = L.Pt(L.len - 5f, -15f), lB = L.Pt(L.len + 25f, 15f);
+                int lx0 = Mathf.RoundToInt(Mathf.Min(lA.x, lB.x)), lx1 = Mathf.RoundToInt(Mathf.Max(lA.x, lB.x));
+                int lz0 = Mathf.RoundToInt(Mathf.Min(lA.y, lB.y)), lz1 = Mathf.RoundToInt(Mathf.Max(lA.y, lB.y));
+                var lc = new HashSet<int>();
+                AddRect(lc, lx0, lz0, lx1, lz1);
+                for (int j = 0; j < segs.Count - 1; j++)
+                    if (Near(lc, segs[j].cells, 2)) return false;
+                areas.Add(new[] { lx0, lz0, lx1, lz1 });
+                foreach (int k in lc) cells.Add(k);
+
+                int sd = Chance(0.5f) ? 1 : -1;
+                int outIdx = sd > 0 ? (f + 1) % 4 : (f + 3) % 4;
+                Vector2 c = L.Pt(L.len + 12f, sd * 3f);
+                int target = d <= 3 ? 2 : Ri(1, 3);
+                slotLine = "slot perp 3 " + F(c.x) + " " + F(c.y) + " " + F(YawOf(outIdx)) + " target=" + target;
+                PerpObstacles(c, outIdx, 3, target);
+                approach = c - Dir(outIdx) * 5f;
+                minGears = 1;
+                L.reserved.Add(new[] { L.len - 12f, L.len + 5f });
+                if (d >= 3)
+                {
+                    ParkedCar(L.Pt(L.len + 19f, sd * 11f), YawOf(f));
+                    ParkedCar(L.Pt(L.len + 4f, -sd * 11f), YawOf(f));
+                    featNames.Add("park halinde araç");
+                    featNames.Add("park halinde araç");
+                }
+                parkDesc = "açık sahanın ortasında yan dönük dik park (3 yer, hedef " + target + ")";
+                return true;
+            }
+
             // HALL: 20 m genişliğinde uç salonu, çapraz park
             {
                 Vector2 pA = L.Pt(L.len - 10f, -10f), pB = L.Pt(L.len + 5f, 10f);
@@ -287,15 +411,347 @@ public static class ProceduralLevelGenerator
                 approach = c - Dir(f) * 5.5f;
                 minGears = 2;
                 L.reserved.Add(new[] { L.len - 18f, L.len + 5f });
+                int circleSide = (opt.movingCircle && d >= 8 && layout != Layout.Plaza && layout != Layout.Open) ? (Chance(0.5f) ? 1 : -1) : 0;
                 if (d >= 5)
                 {
-                    ParkedCar(L.Pt(L.len - 8f, -7.5f), YawOf(f));
-                    ParkedCar(L.Pt(L.len - 8f, 7.5f), YawOf(f));
+                    if (circleSide != -1) ParkedCar(L.Pt(L.len - 8f, -7.5f), YawOf(f));
+                    if (circleSide != 1) ParkedCar(L.Pt(L.len - 8f, 7.5f), YawOf(f));
                 }
+                if (circleSide != 0) AddMovingCircle(L, circleSide);
                 parkDesc = "salonda çapraz park (" + kind + ", hedef " + target + ")";
                 return true;
             }
         }
+
+        // ------------------------------------------------------------ düzen: meydan
+
+private bool BuildLayout()
+        {
+            if (layout == Layout.Plaza) return BuildPlaza();
+            if (layout == Layout.Open) return BuildOpen();
+            if (layout == Layout.Branch) return BuildBranch();
+            if (layout == Layout.Ring) return BuildRing();
+            if (layout == Layout.Cross) return BuildCross();
+            return true;
+        }
+
+        private void PlazaCircle(Vector2 c, float r, List<Vector3> list)
+        {
+            bool cw = Chance(0.5f);
+            body.Add("car_moving_circle " + F(c.x) + " " + F(c.y) + " " + F(r)
+                     + " speed=" + F(MovingSpeed(5)) + " dir=" + (cw ? "cw" : "ccw"));
+            AddCircle(c.x, c.y, r + 1.2f);
+            list.Add(new Vector3(c.x, c.y, r + 1.2f));
+            movCount++;
+            bonusMoving++;
+            featNames.Add("daire üzerinde hareketli araba");
+        }
+
+        /// <summary>
+        /// Orta segmentin bir bölümü 30x30 m'lik açık meydana dönüşür. Meydanda daire üzerinde hareketli araba
+        /// (zorluk 8+ için iki tane) ve park halinde araç adaları bulunur. Daire alanı sabit engel sayıldığı için
+        /// çözülebilirlik testi yan geçidin var olduğunu doğrular.
+        /// </summary>
+        private bool BuildPlaza()
+        {
+            int n = segs.Count;
+            if (n < 4) return true;                          // yol çok kısa: meydan sığmaz, düz yolla devam
+            int si = Ri(1, n - 3);                           // ilk ve son segment ile komşusu dışında
+            Seg s = segs[si];
+            int aMaxI = (Mathf.RoundToInt(s.len) - 25) / 5;
+            if (aMaxI < 1) return false;
+            float a0 = 5f * Ri(1, aMaxI);
+
+            Vector2 pA = s.Pt(a0, -15f), pB = s.Pt(a0 + 30f, 15f);
+            int x0 = Mathf.RoundToInt(Mathf.Min(pA.x, pB.x)), x1 = Mathf.RoundToInt(Mathf.Max(pA.x, pB.x));
+            int z0 = Mathf.RoundToInt(Mathf.Min(pA.y, pB.y)), z1 = Mathf.RoundToInt(Mathf.Max(pA.y, pB.y));
+            var pc = new HashSet<int>();
+            AddRect(pc, x0, z0, x1, z1);
+            for (int j = 0; j < n; j++)
+                if (Mathf.Abs(j - si) > 1 && Near(pc, segs[j].cells, 2)) return false;   // diğer yollardan en az 10 m
+            areas.Add(new[] { x0, z0, x1, z1 });
+            foreach (int k in pc) cells.Add(k);
+            s.reserved.Add(new[] { a0 - 3f, a0 + 33f });      // rastgele engeller meydana girmesin
+
+            var cs = new List<Vector3>();
+            if (opt.movingCircle)
+            {
+                if (d >= 8)
+                {
+                    int sd = Chance(0.5f) ? 1 : -1;
+                    PlazaCircle(s.Pt(a0 + 9f, sd * 5f), Rf(3f, 3.6f), cs);
+                    PlazaCircle(s.Pt(a0 + 21f, -sd * 5f), Rf(3f, 3.6f), cs);
+                }
+                else
+                {
+                    PlazaCircle(s.Pt(a0 + 15f, Rf(-3f, 3f)), Rf(3f, 4f), cs);
+                }
+            }
+
+            var cars = new List<Vector2>();
+            for (int k = 0; k < 2; k++)
+            {
+                float a = a0 + Mathf.Round(Rf(5f, 25f));
+                float t = (Chance(0.5f) ? 1 : -1) * Rf(8f, 11f);
+                Vector2 p = s.Pt(a, t);
+                bool clash = false;
+                foreach (Vector3 c in cs)
+                    if (Vector2.Distance(p, new Vector2(c.x, c.y)) < c.z + 3.2f) { clash = true; break; }
+                foreach (Vector2 o in cars)
+                    if (Vector2.Distance(p, o) < 5f) { clash = true; break; }
+                if (clash) continue;
+                cars.Add(p);
+                ParkedCar(p, YawOf(s.dir));
+                featNames.Add("park halinde araç");
+            }
+            return true;
+        }
+
+/// <summary>
+        /// Orta segmentin bir bölümü 40x40 m'lik geniş otopark sahasına dönüşür. İçinde dönüşümlü iki koni kolu (slalom),
+        /// iki daire üzerinde hareketli araba ve köşelerde park halinde araçlar bulunur.
+        /// </summary>
+        private bool BuildOpen()
+        {
+            int n = segs.Count;
+            if (n < 4) return true;
+            int si = Ri(1, n - 3);
+            Seg s = segs[si];
+            int aMaxI = (Mathf.RoundToInt(s.len) - 35) / 5;
+            if (aMaxI < 1) return false;
+            float a0 = 5f * Ri(1, aMaxI);
+
+            Vector2 pA = s.Pt(a0, -20f), pB = s.Pt(a0 + 40f, 20f);
+            int x0 = Mathf.RoundToInt(Mathf.Min(pA.x, pB.x)), x1 = Mathf.RoundToInt(Mathf.Max(pA.x, pB.x));
+            int z0 = Mathf.RoundToInt(Mathf.Min(pA.y, pB.y)), z1 = Mathf.RoundToInt(Mathf.Max(pA.y, pB.y));
+            var pc = new HashSet<int>();
+            AddRect(pc, x0, z0, x1, z1);
+            for (int j = 0; j < n; j++)
+                if (Mathf.Abs(j - si) > 1 && Near(pc, segs[j].cells, 2)) return false;
+            areas.Add(new[] { x0, z0, x1, z1 });
+            foreach (int k in pc) cells.Add(k);
+            s.reserved.Add(new[] { a0 - 3f, a0 + 43f });
+
+            int sd = Chance(0.5f) ? 1 : -1;
+            ConeArm(s, a0 + 8f, sd * 3f, sd * 13f);
+            ConeArm(s, a0 + 26f, -sd * 3f, -sd * 13f);
+            featNames.Add("koni kolu");
+            featNames.Add("koni kolu");
+
+            var cs = new List<Vector3>();
+            if (opt.movingCircle)
+            {
+                PlazaCircle(s.Pt(a0 + 17f, -sd * 7f), Rf(3f, 3.6f), cs);
+                PlazaCircle(s.Pt(a0 + 34f, sd * 7f), Rf(3f, 3.6f), cs);
+            }
+
+            var cars = new List<Vector2>();
+            for (int k = 0; k < 3; k++)
+            {
+                float a = a0 + Mathf.Round(Rf(4f, 36f));
+                float t = (Chance(0.5f) ? 1 : -1) * Rf(15f, 17.5f);
+                Vector2 p = s.Pt(a, t);
+                bool clash = false;
+                foreach (Vector3 c in cs)
+                    if (Vector2.Distance(p, new Vector2(c.x, c.y)) < c.z + 3.2f) { clash = true; break; }
+                foreach (Vector2 o in cars)
+                    if (Vector2.Distance(p, o) < 5f) { clash = true; break; }
+                if (clash) continue;
+                cars.Add(p);
+                ParkedCar(p, YawOf(s.dir));
+                featNames.Add("park halinde araç");
+            }
+            return true;
+        }
+
+/// <summary>
+        /// Ana yoldan çıkan 20-30 m'lik çıkmaz yan kollar (zorluk 8+ için iki tane). Kolun ucunda park halinde iki araç
+        /// ve ortasında bir bariyer durur; oyuncuyu yanlış yöne çeken yem görevi görür.
+        /// </summary>
+        private bool BuildBranch()
+        {
+            int n = segs.Count;
+            if (n < 4) return true;
+            int want = d >= 8 ? 2 : 1;
+            var used = new List<int>();
+            var all = new HashSet<int>();
+            int built = 0;
+            string[] kinds = { "barrier2", "barrier3", "barrier_construction" };
+            for (int attempt = 0; attempt < 10 && built < want; attempt++)
+            {
+                int si = Ri(1, n - 2);
+                if (used.Contains(si)) continue;
+                Seg s = segs[si];
+                int aMaxI = (Mathf.RoundToInt(s.len) - 15) / 5;
+                if (aMaxI < 2) continue;
+                float a0 = 5f * Ri(2, aMaxI);
+                int sd = Chance(0.5f) ? 1 : -1;
+                int L = 5 * Ri(4, 6);
+
+                Vector2 pA = s.Pt(a0 - 5f, sd * 5f), pB = s.Pt(a0 + 5f, sd * (5f + L));
+                int x0 = Mathf.RoundToInt(Mathf.Min(pA.x, pB.x)), x1 = Mathf.RoundToInt(Mathf.Max(pA.x, pB.x));
+                int z0 = Mathf.RoundToInt(Mathf.Min(pA.y, pB.y)), z1 = Mathf.RoundToInt(Mathf.Max(pA.y, pB.y));
+                var pc = new HashSet<int>();
+                AddRect(pc, x0, z0, x1, z1);
+                bool bad = false;
+                for (int j = 0; j < n; j++)
+                    if (j != si && Near(pc, segs[j].cells, Mathf.Abs(j - si) == 1 ? 1 : 2)) { bad = true; break; }
+                if (bad || Near(pc, all, 2)) continue;
+
+                areas.Add(new[] { x0, z0, x1, z1 });
+                foreach (int k in pc) { cells.Add(k); all.Add(k); }
+                s.reserved.Add(new[] { a0 - 8f, a0 + 8f });
+                used.Add(si);
+                built++;
+
+                float yaw = YawOf(sd > 0 ? (s.dir + 1) % 4 : (s.dir + 3) % 4);
+                Vector2 c1 = s.Pt(a0 - 2.6f, sd * (L + 0.5f)), c2 = s.Pt(a0 + 2.6f, sd * (L + 0.5f));
+                ParkedCar(c1, yaw);
+                ParkedCar(c2, yaw);
+                featNames.Add("park halinde araç");
+                featNames.Add("park halinde araç");
+
+                string kind = kinds[rng.Next(kinds.Length)];
+                float r = kind == "barrier2" ? 1.3f : (kind == "barrier3" ? 1.8f : 1.4f);
+                Vector2 bp = s.Pt(a0 + (Chance(0.5f) ? 2.5f : -2.5f), sd * (5f + L * 0.5f));
+                body.Add(kind + " " + F(bp.x) + " " + F(bp.y) + " " + F(yaw));
+                AddCircle(bp.x, bp.y, r);
+                featNames.Add("bariyer");
+            }
+            return built > 0;
+        }
+        /// <summary>
+        /// Halka: yolun iki paralel segmenti (i ve i+2, U bicimi) kisa bir koprüyle baglanir. Oyuncu ya koprüdeki
+        /// engelleri (park halinde arac + bariyer) asip kisa yoldan gider ya da uzun yoldan dolasir.
+        /// </summary>
+        private bool BuildRing()
+        {
+            int n = segs.Count;
+            if (n < 4) return true;
+            var cand = new List<int>();
+            for (int i = 0; i + 2 < n; i++)
+                if ((segs[i].dir + 2) % 4 == segs[i + 2].dir) cand.Add(i);
+            if (cand.Count == 0) return false;
+
+            var segCells = new HashSet<int>();
+            foreach (Seg q in segs) foreach (int k in q.cells) segCells.Add(k);
+            var others = new HashSet<int>();
+            foreach (int k in cells) if (!segCells.Contains(k)) others.Add(k);
+
+            for (int attempt = 0; attempt < 8; attempt++)
+            {
+                int i = cand[rng.Next(cand.Count)];
+                Seg s = segs[i], u = segs[i + 1], w = segs[i + 2];
+                float lo = Mathf.Max(s.len - w.len + 5f + (i + 2 == n - 1 ? 25f : 0f), 15f);
+                float hi = s.len - 25f;
+                int loI = Mathf.CeilToInt(lo / 5f), hiI = Mathf.FloorToInt(hi / 5f);
+                if (hiI < loI) continue;
+                float ab = 5f * Ri(loI, hiI);
+                int sd = u.dir == (s.dir + 1) % 4 ? 1 : -1;
+                float M = u.len;
+
+                Vector2 pA = s.Pt(ab - 5f, 0f), pB = s.Pt(ab + 5f, sd * M);
+                int x0 = Mathf.RoundToInt(Mathf.Min(pA.x, pB.x)), x1 = Mathf.RoundToInt(Mathf.Max(pA.x, pB.x));
+                int z0 = Mathf.RoundToInt(Mathf.Min(pA.y, pB.y)), z1 = Mathf.RoundToInt(Mathf.Max(pA.y, pB.y));
+                var pc = new HashSet<int>();
+                AddRect(pc, x0, z0, x1, z1);
+                bool bad = false;
+                for (int j = 0; j < n; j++)
+                    if ((j < i || j > i + 2) && Near(pc, segs[j].cells, 2)) { bad = true; break; }
+                if (bad || Near(pc, others, 1)) continue;
+
+                areas.Add(new[] { x0, z0, x1, z1 });
+                foreach (int k in pc) cells.Add(k);
+                s.reserved.Add(new[] { ab - 8f, ab + 8f });
+                Vector2 pm = s.Pt(ab, 0f);
+                float aw = Vector2.Dot(pm - w.start, w.D);
+                w.reserved.Add(new[] { aw - 8f, aw + 8f });
+
+                float yaw = YawOf(u.dir);
+                float side = Chance(0.5f) ? 1f : -1f;
+                ParkedCar(s.Pt(ab - side * 3f, sd * M * 0.35f), yaw);
+                featNames.Add("park halinde araç");
+
+                string[] kinds = { "barrier2", "barrier3", "barrier_construction" };
+                string kind = kinds[rng.Next(kinds.Length)];
+                float r = kind == "barrier2" ? 1.3f : (kind == "barrier3" ? 1.8f : 1.4f);
+                Vector2 bp = s.Pt(ab + side * 2.5f, sd * M * 0.65f);
+                body.Add(kind + " " + F(bp.x) + " " + F(bp.y) + " " + F(yaw));
+                AddCircle(bp.x, bp.y, r);
+                featNames.Add("bariyer");
+                featNames.Add("halka köprü (kısa yol)");
+                return true;
+            }
+            return false;
+        }
+
+/// <summary>
+        /// Çapraz kavşak: orta bir segmenti iki yandan kesen 10 m genişliğinde çapraz yol. İki kolun da ucu çıkmazdır, ucunda park halinde iki araç durur,
+        /// kollardan birinin ortasında bariyer vardır. Oyuncuyu yanlış yöne çeken yem görevi görür.
+        /// </summary>
+        private bool BuildCross()
+        {
+            int n = segs.Count;
+            if (n < 3) return true;
+
+            var segCells = new HashSet<int>();
+            foreach (Seg q in segs) foreach (int k in q.cells) segCells.Add(k);
+            var others = new HashSet<int>();
+            foreach (int k in cells) if (!segCells.Contains(k)) others.Add(k);
+
+            string[] kinds = { "barrier2", "barrier3", "barrier_construction" };
+            for (int attempt = 0; attempt < 10; attempt++)
+            {
+                int si = Ri(1, n - 2);
+                Seg s = segs[si];
+                int aMaxI = (Mathf.RoundToInt(s.len) - 15) / 5;
+                if (aMaxI < 2) continue;
+                float a0 = 5f * Ri(2, aMaxI);
+                int L1 = 5 * Ri(3, 5), L2 = 5 * Ri(3, 5);
+
+                Vector2 pA = s.Pt(a0 - 5f, -(5f + L1)), pB = s.Pt(a0 + 5f, 5f + L2);
+                int x0 = Mathf.RoundToInt(Mathf.Min(pA.x, pB.x)), x1 = Mathf.RoundToInt(Mathf.Max(pA.x, pB.x));
+                int z0 = Mathf.RoundToInt(Mathf.Min(pA.y, pB.y)), z1 = Mathf.RoundToInt(Mathf.Max(pA.y, pB.y));
+                var pc = new HashSet<int>();
+                AddRect(pc, x0, z0, x1, z1);
+                bool bad = false;
+                for (int j = 0; j < n; j++)
+                    if (j != si && Near(pc, segs[j].cells, Mathf.Abs(j - si) == 1 ? 1 : 2)) { bad = true; break; }
+                if (bad || Near(pc, others, 1)) continue;
+
+                areas.Add(new[] { x0, z0, x1, z1 });
+                foreach (int k in pc) cells.Add(k);
+                s.reserved.Add(new[] { a0 - 8f, a0 + 8f });
+
+                int barrierSide = Chance(0.5f) ? 1 : -1;
+                for (int arm = 0; arm < 2; arm++)
+                {
+                    int sd = arm == 0 ? 1 : -1;
+                    int L = sd > 0 ? L2 : L1;
+                    float yaw = YawOf(sd > 0 ? (s.dir + 1) % 4 : (s.dir + 3) % 4);
+                    ParkedCar(s.Pt(a0 - 2.6f, sd * (L + 0.5f)), yaw);
+                    ParkedCar(s.Pt(a0 + 2.6f, sd * (L + 0.5f)), yaw);
+                    featNames.Add("park halinde araç");
+                    featNames.Add("park halinde araç");
+                    if (sd == barrierSide)
+                    {
+                        string kind = kinds[rng.Next(kinds.Length)];
+                        float r = kind == "barrier2" ? 1.3f : (kind == "barrier3" ? 1.8f : 1.4f);
+                        Vector2 bp = s.Pt(a0 + (Chance(0.5f) ? 2.5f : -2.5f), sd * (5f + L * 0.5f));
+                        body.Add(kind + " " + F(bp.x) + " " + F(bp.y) + " " + F(yaw));
+                        AddCircle(bp.x, bp.y, r);
+                        featNames.Add("bariyer");
+                    }
+                }
+                featNames.Add("çapraz kavşak");
+                return true;
+            }
+            return false;
+        }
+
+
+
+
 
         private void ComputeBounds()
         {
@@ -324,6 +780,7 @@ public static class ProceduralLevelGenerator
             if (d >= 3) { w.Add("wallChicane"); w.Add("wallChicane"); w.Add("wallChicane"); }
             if (d >= 4) { w.Add("gate"); w.Add("gate"); w.Add("gate"); }
             if (d >= 7) { w.Add("doubleGate"); w.Add("doubleGate"); }
+            if (opt.movingLine && d >= 5 && movCount < MaxMoving()) { w.Add("movingLine"); w.Add("movingLine"); w.Add("movingLine"); }
             return w[rng.Next(w.Count)];
         }
 
@@ -335,6 +792,8 @@ public static class ProceduralLevelGenerator
                 if (TryPlace(PickFeature())) placed++;
             if (d >= 8 && !hasGate)
                 for (int g = 0; g < 20 && !hasGate; g++) TryPlace(d >= 9 ? "doubleGate" : "gate");
+            if (opt.movingLine && d >= 5 && movLine == 0)
+                for (int g = 0; g < 20 && movLine == 0; g++) TryPlace("movingLine");
         }
 
         private static bool Free(Seg s, float a0, float a1)
@@ -346,6 +805,7 @@ public static class ProceduralLevelGenerator
 
         private bool TryPlace(string t)
         {
+            if (t == "movingLine" && movCount >= MaxMoving()) return false;
             int n = segs.Count;
             int count = 1;
             float pre = 3f, post = 3f;
@@ -378,6 +838,7 @@ public static class ProceduralLevelGenerator
                     case "wallChicane": ApplyChicane(s, a, false); name = "duvar şikanı"; break;
                     case "barriers": ApplyBarriers(s, a); name = "bariyer"; break;
                     case "gate": ApplyGate(s, a, 0); hasGate = true; name = "hareketli bariyer kapısı"; break;
+                    case "movingLine": ApplyMovingLine(s, a); name = "çizgi üzerinde hareketli araba"; break;
                     default: ApplyGate(s, a, 0); ApplyGate(s, a + 12f, 1); hasGate = true; name = "çift hareketli bariyer kapısı"; break;
                 }
                 featNames.Add(name);
@@ -461,6 +922,77 @@ public static class ProceduralLevelGenerator
                 body.Add(kind + " " + F(p.x) + " " + F(p.y) + " " + F(YawOf(s.dir)));
                 AddCircle(p.x, p.y, r);
             }
+        }
+
+        /// <summary>Toplam hareketli araba üst sınırı: zorluk 5-7'de 1, 8 ve üstünde 2.</summary>
+        private int MaxMoving() { return (d >= 8 ? 2 : 1) + bonusMoving; }
+
+private float MovingSpeed(int fromDifficulty)
+        {
+            // Seviye numarasına bağlı eğri (zorluk 5-10 aralığına sıkışmasın diye): 2,0 m/s'den 40. seviyede 5,6 m/s'ye.
+            // fromDifficulty 5 = çizgi ve meydan arabaları (6. seviyeden), 8 = salon arabaları (10. seviyeden).
+            float startLevel = fromDifficulty <= 5 ? 6f : 10f;
+            float t = Mathf.Clamp01((designNo - startLevel) / (40f - startLevel));
+            return Mathf.Lerp(2.0f, 5.6f, t) * Rf(0.92f, 1.08f);   // her araba biraz farklı hızda
+        }
+
+/// <summary>
+        /// Çizgi üzerindeki arabanın davranışı. 0 sabit tempolu, 1 bekleyen (uzun bekleyip hızlı geçer),
+        /// 2 ani atak (çok hızlı), 3 sık trafik (yavaş ama sık). Seviye ilerledikçe yeni davranışlar açılır,
+        /// art arda aynı davranış gelmez.
+        /// </summary>
+        private void PickLineBehavior(out float speed, out float delay)
+        {
+            float baseSpeed = MovingSpeed(5);
+            var pool = new List<int> { 0 };
+            if (designNo >= 12) pool.Add(1);
+            if (designNo >= 20) pool.Add(2);
+            if (designNo >= 28) pool.Add(3);
+            if (pool.Count > 1) pool.Remove(lastMoveBehavior);
+            int pick = pool[Ri(0, pool.Count - 1)];
+            lastMoveBehavior = pick;
+            switch (pick)
+            {
+                case 1:  speed = baseSpeed * 1.2f; delay = Rf(3.6f, 4.4f); break;
+                case 2:  speed = Mathf.Min(baseSpeed * 1.45f, 6.5f); delay = Rf(2.8f, 3.4f); break;
+                case 3:  speed = baseSpeed * 0.85f; delay = Rf(1.0f, 1.4f); break;
+                default: speed = baseSpeed; delay = Rf(2.0f, 2.6f); break;
+            }
+        }
+
+
+        /// <summary>
+        /// Koridoru enine kesen çizgide ilerleyen araba. Çizgi sonunda yok olur, 2 sn sonra başlangıçta yeniden doğar.
+        /// Çözülebilirlik testine sabit engel olarak eklenmez (hareketli bariyer kapısıyla aynı mantık): yol zaten engelsiz kalır.
+        /// </summary>
+private void ApplyMovingLine(Seg s, float a)
+        {
+            const float len = 6.4f;                       // başlangıç ve bitiş koridor eksenine ±3,2 m
+            int from = Chance(0.5f) ? -1 : 1;             // doğduğu yan
+            Vector2 p = s.Pt(a, from * (len / 2f));
+            float yaw = YawOf(from < 0 ? (s.dir + 1) % 4 : (s.dir + 3) % 4);   // karşı yana doğru
+            float speed, delay;
+            PickLineBehavior(out speed, out delay);
+            body.Add("car_moving " + F(p.x) + " " + F(p.y) + " " + F(yaw) + " " + F(len)
+                     + " speed=" + F(speed) + " delay=" + F(delay));
+            movCount++;
+            movLine++;
+        }
+
+        /// <summary>
+        /// Salonun (HALL) bir yanında dönen araba. Dairenin kapladığı alan (yarıçap + 1,2 m araç payı) sabit engel sayılır,
+        /// böylece oyuncunun yanından geçen güvenli bir yol her zaman vardır.
+        /// </summary>
+        private void AddMovingCircle(Seg L, int side)
+        {
+            float r = Rf(2.0f, 2.5f);
+            Vector2 c = L.Pt(L.len - 6.5f, side * 6f);
+            bool cw = Chance(0.5f);
+            body.Add("car_moving_circle " + F(c.x) + " " + F(c.y) + " " + F(r)
+                     + " speed=" + F(MovingSpeed(8)) + " dir=" + (cw ? "cw" : "ccw"));
+            AddCircle(c.x, c.y, r + 1.2f);
+            movCount++;
+            featNames.Add("daire üzerinde hareketli araba");
         }
 
         private string GateTiming(int idx)
@@ -748,6 +1280,7 @@ public static class ProceduralLevelGenerator
             if (d >= 6) minGears += 1;
             var sb = new StringBuilder();
             sb.Append("level " + levelNo + " spawn=" + F(spawn.x) + "," + F(spawn.y) + "," + F(spawnYaw) + " minGears=" + minGears + "\n");
+        sb.Append("theme " + ThemeFor(designNo) + "\n");
             foreach (int[] a in areas) sb.Append("area " + a[0] + " " + a[1] + " " + a[2] + " " + a[3] + "\n");
             foreach (string w in walks) sb.Append(w + "\n");
             sb.Append(slotLine + "\n");
@@ -767,7 +1300,9 @@ public static class ProceduralLevelGenerator
             r.ok = true;
             r.spec = sb.ToString();
             r.bounds = bounds;
-            r.info = "Zorluk " + d + " | " + segs.Count + " segment | alan " + (cells.Count * 25) + " m² | " + parkDesc
+            r.layout = layout.ToString();
+            r.info = "Zorluk " + d + (tempo == 2 ? " (patron)" : (tempo == 1 ? " (dinlenme)" : "")) + " | " + segs.Count + " segment | alan " + (cells.Count * 25) + " m² | " + parkDesc
+                   + (layoutLevel >= 1 ? " | düzen " + layout : "")
                    + "\nEngeller: " + (feat.Length > 0 ? feat.ToString() : "yok");
             return r;
         }

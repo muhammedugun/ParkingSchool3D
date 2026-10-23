@@ -16,10 +16,10 @@ MonoBehaviour:
   displayName: Pixi
   model: {fileID: 5846830105769141571, guid: a32089a7e9cbfba4eb1faf3e9ce96533, type: 3}
   releaseStage: 0
-  maxSpeedKmh: 35
+  maxSpeedKmh: 52
   acceleration: 4
-  maxSteerAngle: 38
-  brakeDeceleration: 9
+  maxSteerAngle: 47
+  brakeDeceleration: 12
   mass: 900
   engineLoop: {fileID: 8300000, guid: 22b6c9d8187ef2940835ba3ccc2a584d, type: 3}
   engineStartClip: {fileID: 0}

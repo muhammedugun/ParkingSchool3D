@@ -109,7 +109,7 @@ public class GarageScreen : MonoBehaviour
         for (int s = 0; s < StatCount; s++) statMax[s] = 0f;
         for (int i = 0; i < cars.Count; i++)
         {
-            if (cars[i] == null) continue;
+            if (cars[i] == null || !cars[i].IsAvailableInCurrentRelease) continue;
             for (int s = 0; s < StatCount; s++) statMax[s] = Mathf.Max(statMax[s], StatValue(cars[i], s));
         }
 
@@ -119,7 +119,7 @@ public class GarageScreen : MonoBehaviour
         {
             GarageCarCard card = Instantiate(cardTemplate, cardContainer);
             card.gameObject.name = "Card_" + (cars[i] != null ? cars[i].Id : i.ToString());
-            card.gameObject.SetActive(cars[i] != null);
+            card.gameObject.SetActive(cars[i] != null && cars[i].IsAvailableInCurrentRelease);
             card.Index = i;
             card.Clicked += OnCardClicked;
             cards.Add(card);

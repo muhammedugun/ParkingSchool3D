@@ -30,7 +30,12 @@ public class LevelRoot : MonoBehaviour
         Transform p = CarSpawnPoint;
         Gizmos.color = new Color(0.2f, 0.6f, 1f, 1f);
         Gizmos.matrix = Matrix4x4.TRS(p.position, p.rotation, Vector3.one);
-        Gizmos.DrawWireCube(new Vector3(0f, 0.6f, 0f), new Vector3(1.6f, 1.2f, 3f));
+        // Neredeyse saydam dolu küp: sahne görünümünde tıklayıp seçmeyi sağlar.
+        Gizmos.color = new Color(0.2f, 0.6f, 1f, 0.03f);
+        Gizmos.DrawCube(new Vector3(0f, 0.6f, 0f), new Vector3(1.6f, 1.2f, 3f));
+        Gizmos.color = new Color(0.2f, 0.6f, 1f, 1f);
+        
+Gizmos.DrawWireCube(new Vector3(0f, 0.6f, 0f), new Vector3(1.6f, 1.2f, 3f));
         Gizmos.DrawLine(new Vector3(0f, 0.6f, 0f), new Vector3(0f, 0.6f, 2.2f));
     }
 }

@@ -7,7 +7,7 @@ using UnityEngine;
 ///
 ///  Alt orta (birer birer):
 ///   1) Sür (WASD / ok tuşları): seviye başında. Oyuncu yaklaşık 1,5 sn sürünce kapanır.
-///   2) Park et + ekranda park alanını gösteren ok: sürüş öğrenilince. Araç park alanına girince kapanır.
+///   2) Park et: sürüş öğrenilince. Araç park alanına girince kapanır. (Park oku artık tutorial'dan bağımsızdır, her seviyede görünür.)
 ///   3) El freni (Space): araç park alanına yaklaşırken hâlâ hızlıysa. Space'e basılınca ya da yavaşlayınca kapanır.
 ///
 ///  Alt sol (birer birer, Yeniden başlat öncelikli):
@@ -61,6 +61,19 @@ public class TutorialHints : MonoBehaviour
     [SerializeField] private float arrowTopReserve = 190f;
     [Tooltip("Alttaki ipuçlarının üstünde kalması için alttan ayrılan alan (1080p'ye göre piksel).")]
     [SerializeField] private float arrowBottomReserve = 200f;
+    [Tooltip("Okun boyut çarpanı (1 = tutorial'daki ilk boyut).")]
+    [Range(0.3f, 1.5f)] [SerializeField] private float arrowScale = 0.85f;
+    [Tooltip("Okun yukarı aşağı sallanma hızı. Küçük değer = daha yavaş.")]
+    [Min(0.1f)] [SerializeField] private float arrowBobSpeed = 2.2f;
+    [Tooltip("Okun yukarı aşağı sallanma mesafesi (piksel).")]
+    [Min(0f)] [SerializeField] private float arrowBobAmount = 10f;
+
+
+    [Header("Yanlış yön uyarısı (park yönü kuralı olan her seviyede)")]
+    [SerializeField] private CanvasGroup wrongForwardHint;
+    [SerializeField] private CanvasGroup wrongReverseHint;
+    [Tooltip("Uyarı ipucunun ekranda kalma süresi (sn).")]
+    [SerializeField] private float wrongDirectionSeconds = 3f;
 
     [Header("Zamanlama ve eşikler")]
     [Tooltip("Sür ipucu, oyuncu bu kadar saniye sürünce kapanır.")]
@@ -96,6 +109,9 @@ public class TutorialHints : MonoBehaviour
 
     private Primary primary = Primary.None;
     private Secondary secondary = Secondary.None;
+    private float wrongTimer;
+    private ParkingDirectionRule wrongRule;
+    private ParkingTarget wrongTarget;
 
     // ---------------------------------------------------------------- YAŞAM DÖNGÜSÜ
 
@@ -140,13 +156,21 @@ public class TutorialHints : MonoBehaviour
         primary = wantedPrimary;
         secondary = wantedSecondary;
 
+        // Yanlış yön ipucu: tutorial seviyesi fark etmeksizin, süre dolana kadar görünür.
+        bool wrongActive = manager != null && manager.State == LevelState.Playing && wrongTimer > 0f;
+        if (wrongActive) wrongTimer -= Time.deltaTime; else wrongTimer = 0f;
+
         float step = fadeSpeed * Time.unscaledDeltaTime;
         Fade(driveHint, primary == Primary.Drive, step);
         Fade(parkHint, primary == Primary.Park, step);
         Fade(brakeHint, primary == Primary.Brake, step);
-        Fade(arrowGroup, primary == Primary.Park, step);
+        // Park oku tutorial'dan bağımsızdır: her seviyede, seviye sürerken ve araç park alanına girene kadar görünür.
+        bool arrowWanted = manager != null && manager.State == LevelState.Playing && target != null && !target.HasCar;
+        Fade(arrowGroup, arrowWanted, step);
         Fade(restartHint, secondary == Secondary.Restart, step);
         Fade(cameraHint, secondary == Secondary.Camera, step);
+        Fade(wrongForwardHint, wrongActive && wrongRule == ParkingDirectionRule.ForwardOnly, step);
+        Fade(wrongReverseHint, wrongActive && wrongRule == ParkingDirectionRule.ReverseOnly, step);
     }
 
     private void LateUpdate()
@@ -173,6 +197,7 @@ public class TutorialHints : MonoBehaviour
 
     private void Unbind()
     {
+        UnbindWrongDirection();
         if (manager != null) manager.LevelStarted -= OnLevelStarted;
         manager = null;
         car = null;
@@ -185,6 +210,7 @@ public class TutorialHints : MonoBehaviour
         car = manager != null && manager.Car != null ? manager.Car.GetComponent<CarController>() : null;
         target = manager != null ? manager.Target : null;
         tracker = manager != null ? manager.Tracker : null;
+        BindWrongDirection();
 
         tutorialActive = level != null && level.ClassNo == tutorialClassNo && level.LevelNo == tutorialLevelNo;
 
@@ -324,7 +350,30 @@ public class TutorialHints : MonoBehaviour
         restartTimer = 0f;
     }
 
-    // ---------------------------------------------------------------- GÖRÜNÜM
+// ---------------------------------------------------------------- YANLIŞ YÖN
+
+    private void BindWrongDirection()
+    {
+        UnbindWrongDirection();
+        wrongTarget = target;
+        if (wrongTarget != null) wrongTarget.WrongDirection += OnWrongDirection;
+    }
+
+    private void UnbindWrongDirection()
+    {
+        if (wrongTarget != null) wrongTarget.WrongDirection -= OnWrongDirection;
+        wrongTarget = null;
+        wrongTimer = 0f;
+    }
+
+    /// <summary>Oyuncu yön kuralı olan alana yanlış yönde park etmeye çalışınca ipucunu gösterir (her seviyede, her seferinde).</summary>
+    private void OnWrongDirection(ParkingTarget source)
+    {
+        wrongRule = source.DirectionRule;
+        wrongTimer = wrongDirectionSeconds;
+    }
+
+        // ---------------------------------------------------------------- GÖRÜNÜM
 
     private static void Fade(CanvasGroup group, bool show, float step)
     {
@@ -340,6 +389,8 @@ public class TutorialHints : MonoBehaviour
         SetAlpha(cameraHint, 0f);
         SetAlpha(restartHint, 0f);
         SetAlpha(arrowGroup, 0f);
+        SetAlpha(wrongForwardHint, 0f);
+        SetAlpha(wrongReverseHint, 0f);
     }
 
     private static void SetAlpha(CanvasGroup group, float alpha)
@@ -402,9 +453,10 @@ public class TutorialHints : MonoBehaviour
             arrowRoot.anchoredPosition = local;
 
         arrowRoot.localRotation = Quaternion.Euler(0f, 0f, angle);
+        arrowRoot.localScale = Vector3.one * arrowScale;
 
         if (arrowImage != null)
-            arrowImage.anchoredPosition = new Vector2(0f, Mathf.Sin(Time.unscaledTime * 5f) * 14f);
+            arrowImage.anchoredPosition = new Vector2(0f, Mathf.Sin(Time.unscaledTime * arrowBobSpeed) * arrowBobAmount);
     }
 
     // ---------------------------------------------------------------- KAYIT

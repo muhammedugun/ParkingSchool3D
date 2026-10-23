@@ -9,6 +9,7 @@ using UnityEngine;
 /// - Hedef (araç) LevelManager tarafından <see cref="SetTarget"/> ile verilir, iki kameraya birden iletilir.
 /// </summary>
 [DisallowMultipleComponent]
+[DefaultExecutionOrder(1000)] // Kameralar konumlarını LateUpdate'te hesaplar; geçiş harmanı onlardan sonra çalışır.
 [RequireComponent(typeof(FollowCamera))]
 [RequireComponent(typeof(TopDownCamera))]
 public class CameraModeSwitcher : MonoBehaviour
@@ -24,6 +25,15 @@ public class CameraModeSwitcher : MonoBehaviour
 
     [Tooltip("Kayıtlı seçim yokken kullanılacak kamera.")]
     [SerializeField] private Mode defaultMode = Mode.ThirdPerson;
+
+    [Tooltip("3. kişi ve kuş bakışı arasındaki yumuşak geçişin süresi (sn). 0 = anında geçiş.")]
+    [Min(0f)] [SerializeField] private float transitionDuration = 0.35f;
+
+    private bool blending;
+    private float blendTime;
+    private Vector3 blendStartPosition;
+    private Quaternion blendStartRotation;
+
 
     private FollowCamera followCamera;
     private TopDownCamera topDownCamera;
@@ -56,6 +66,7 @@ public class CameraModeSwitcher : MonoBehaviour
     private void OnDisable()
     {
         GameInput.CameraTogglePressed -= Toggle;
+        blending = false;
         if (acquired)
         {
             GameInput.Release();
@@ -64,8 +75,9 @@ public class CameraModeSwitcher : MonoBehaviour
     }
 
     /// <summary>Hedef aracı iki kameraya da verir.</summary>
-    public void SetTarget(Transform newTarget, bool snap = true)
+public void SetTarget(Transform newTarget, bool snap = true)
     {
+        blending = false; // Yeni araç doğdu: geçişi iptal et, kamera yeni araca anında otursun.
         followCamera.SetTarget(newTarget, snap && currentMode == Mode.ThirdPerson);
         topDownCamera.SetTarget(newTarget, snap && currentMode == Mode.TopDown);
     }
@@ -75,15 +87,45 @@ public class CameraModeSwitcher : MonoBehaviour
         SetMode(currentMode == Mode.ThirdPerson ? Mode.TopDown : Mode.ThirdPerson);
     }
 
-    public void SetMode(Mode mode)
+public void SetMode(Mode mode)
     {
         if (mode == currentMode) return;
+
+        // Yeni kamera etkinleşince konumu anında kendi yerine koyar; bu yüzden eski konum ÖNCE kaydedilir.
+        Vector3 startPosition = transform.position;
+        Quaternion startRotation = transform.rotation;
+
         currentMode = mode;
         PlayerPrefs.SetInt(PrefsKey, (int)currentMode);
         PlayerPrefs.Save();
         ApplyMode(true);
+
+        if (transitionDuration > 0.001f)
+        {
+            blendStartPosition = startPosition;
+            blendStartRotation = startRotation;
+            blendTime = 0f;
+            blending = true;
+        }
+
         ModeChanged?.Invoke(currentMode);
     }
+
+private void LateUpdate()
+    {
+        if (!blending) return;
+
+        // Aktif kamera bu karede hedef konumu zaten hesapladı; eski konumdan oraya yumuşakça geçilir.
+        blendTime += Time.unscaledDeltaTime;
+        float t = Mathf.Clamp01(blendTime / transitionDuration);
+        if (t >= 1f) { blending = false; return; }
+
+        float eased = t * t * (3f - 2f * t); // smoothstep
+        transform.SetPositionAndRotation(
+            Vector3.Lerp(blendStartPosition, transform.position, eased),
+            Quaternion.Slerp(blendStartRotation, transform.rotation, eased));
+    }
+
 
     /// <summary>Kayıtlı modu okur, geçersizse varsayılanı döner (ayarlar ekranı da kullanabilir).</summary>
     public Mode LoadMode()

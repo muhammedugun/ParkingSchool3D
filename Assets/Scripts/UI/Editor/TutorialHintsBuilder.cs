@@ -24,6 +24,7 @@ public static class TutorialHintsBuilder
     private static readonly Color PillColor = new Color(0.12f, 0.16f, 0.25f, 0.88f);
     private static readonly Color ArrowColor = new Color(1f, 0.90f, 0.15f, 1f);
     private static readonly Color GreenColor = new Color(0.35f, 1f, 0.45f, 1f);
+    private static readonly Color WarningColor = new Color(1f, 0.35f, 0.30f, 1f);
 
     private static Scene _scene;
     private static TMP_FontAsset _fontBold;
@@ -107,6 +108,15 @@ public static class TutorialHintsBuilder
         AddKeyIcon(restart.transform, "keyboard_r.png");
         AddLabel(restart.transform, "tut.restart", "Restart");
 
+        // ── Alt orta: Yanlış yön uyarıları (park yönü kuralı olan seviyelerde) ──
+        GameObject wrongForward = CreateHintPanel(root.transform, "WrongForwardHint", BottomCenter(), out CanvasGroup wrongForwardGroup);
+        AddIcon(wrongForward.transform, "WarnIcon", LoadSprite(Icons + "arrowUp.png"), WarningColor, 48f);
+        AddLabel(wrongForward.transform, "tut.wrongForward", "Wrong direction! Park forward.");
+
+        GameObject wrongReverse = CreateHintPanel(root.transform, "WrongReverseHint", BottomCenter(), out CanvasGroup wrongReverseGroup);
+        AddIcon(wrongReverse.transform, "WarnIcon", LoadSprite(Icons + "arrowDown.png"), WarningColor, 48f);
+        AddLabel(wrongReverse.transform, "tut.wrongReverse", "Wrong direction! Reverse into the spot.");
+
         // ── Referansları bağla ──
         var so = new SerializedObject(hints);
         so.FindProperty("driveHint").objectReferenceValue = driveGroup;
@@ -114,6 +124,8 @@ public static class TutorialHintsBuilder
         so.FindProperty("brakeHint").objectReferenceValue = brakeGroup;
         so.FindProperty("cameraHint").objectReferenceValue = cameraGroup;
         so.FindProperty("restartHint").objectReferenceValue = restartGroup;
+        so.FindProperty("wrongForwardHint").objectReferenceValue = wrongForwardGroup;
+        so.FindProperty("wrongReverseHint").objectReferenceValue = wrongReverseGroup;
         so.FindProperty("arrowGroup").objectReferenceValue = arrowGroup;
         so.FindProperty("arrowRoot").objectReferenceValue = arrowRect;
         so.FindProperty("arrowImage").objectReferenceValue = Rect(arrowImage);

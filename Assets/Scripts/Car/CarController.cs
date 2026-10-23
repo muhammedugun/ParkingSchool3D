@@ -49,6 +49,9 @@ public class CarController : MonoBehaviour
 
     [Tooltip("Hıza bağlı direksiyon sınırı: yanal ivme en fazla bu oranda μ·g olacak şekilde açı kısılır. Aracın savrulmasını önler.")]
     [Range(0.3f, 1f)] [SerializeField] private float maxLateralAccelFraction = 0.8f;
+    [Tooltip("Hıza bağlı direksiyon sınırını gevşetir (1 = eski sınır). Büyük değer = yüksek hızda da daha fazla dönüş açısı.")]
+    [Range(1f, 2.5f)] [SerializeField] private float steerLimitBoost = 1.4f;
+
 
     [Header("Gaz / Fren / Geri vites")]
     [Tooltip("Geri vites azami hızı = azami ileri hız × bu oran.")]
@@ -326,7 +329,7 @@ public class CarController : MonoBehaviour
         steerSmoothed = Mathf.MoveTowards(steerSmoothed, steerInput, rate * dt);
 
         // Hıza bağlı sınır: v²/R = a_lat,max  =>  δ = atan(L · a_lat / v²)
-        float maxLatAccel = tireGrip * Physics.gravity.magnitude * maxLateralAccelFraction;
+        float maxLatAccel = tireGrip * Physics.gravity.magnitude * maxLateralAccelFraction * steerLimitBoost;
         float limitDeg = Mathf.Atan(wheelbase * maxLatAccel / Mathf.Max(planarSpeed * planarSpeed, 0.01f)) * Mathf.Rad2Deg;
         float maxAngle = Mathf.Min(carData.MaxSteerAngle, limitDeg);
         bicycleSteerAngle = steerSmoothed * maxAngle;

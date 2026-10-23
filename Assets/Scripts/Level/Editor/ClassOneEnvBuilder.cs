@@ -28,6 +28,10 @@ using UnityEngine;
 ///   cone x z | car x z [yaw] | pillar x z | barrier2/barrier3/barrier_construction x z yaw
 ///   barrier_moving x z yaw [closed=2 open=2 move=0.8 offset=0]
 ///                                     hareketli bariyer (süreler sn; offset = döngü başlangıç kayması)
+///   car_moving x z yaw length [speed=3] [delay=2]
+///                                     düz çizgide gidip gelen hareketli araba (x z = çizginin başı, yaw = gidiş yönü, length m)
+///   car_moving_circle x z radius [speed=3] [dir=cw|ccw]
+///                                     daire üzerinde dönen hareketli araba (x z = daire merkezi, radius m)
 
 ///   decor slab|curb x z yaw          kaldırım plakası / bordür parçası (5 m, walk ile aynı prefab)
 ///   laneline x0 z0 x1 z1 [adım]     kesik şerit çizgisi (yatay ya da dikey hat, adım varsayılan 4 m)
@@ -57,11 +61,45 @@ public static class ClassOneEnvBuilder
         public string kind; public float x, z, yaw, sx = 1f;
         // Yalnızca barrier_moving: -1 = prefab varsayılanı
         public float closed = -1f, open = -1f, move = -1f, offset;
+        // Yalnızca hareketli araba: 0 = yok, 1 = çizgi, 2 = daire. movSize: çizgi uzunluğu ya da daire yarıçapı (m)
+        public int movType; public float movSize, movSpeed = 3f, movDelay = 2f; public bool movCw = true;
     }
 
-    private sealed class Spec
+    // Seviye temasi: 0 cim (varsayilan, dokunulmaz), 1 asfalt, 2 kum, 3 kar. Zemin icin tema materyali uretilir ve atanir.
+    private static void ApplyGroundTheme(Transform ground, int theme)
     {
-        public int levelNo, minGears;
+        if (ground == null || theme <= 0) return;
+        Renderer r = ground.GetComponentInChildren<Renderer>();
+        if (r == null) return;
+        Color c;
+        switch (theme)
+        {
+            case 1: c = new Color(0.24f, 0.25f, 0.27f); break;
+            case 2: c = new Color(0.84f, 0.72f, 0.48f); break;
+            case 3: c = new Color(0.90f, 0.94f, 0.98f); break;
+            default: return;
+        }
+        const string dir = "Assets/Materials/LevelThemes";
+        if (!AssetDatabase.IsValidFolder("Assets/Materials")) AssetDatabase.CreateFolder("Assets", "Materials");
+        if (!AssetDatabase.IsValidFolder(dir)) AssetDatabase.CreateFolder("Assets/Materials", "LevelThemes");
+        string path = dir + "/Ground_Theme" + theme + ".mat";
+        Material m = AssetDatabase.LoadAssetAtPath<Material>(path);
+        if (m == null)
+        {
+            m = new Material(r.sharedMaterial);
+            if (m.HasProperty("_BaseMap")) m.SetTexture("_BaseMap", null);
+            if (m.HasProperty("_MainTex")) m.SetTexture("_MainTex", null);
+            if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", c);
+            if (m.HasProperty("_Color")) m.SetColor("_Color", c);
+            AssetDatabase.CreateAsset(m, path);
+        }
+        r.sharedMaterial = m;
+    }
+
+    
+private sealed class Spec
+    {
+        public int levelNo, minGears, theme;
         public float spawnX, spawnZ, spawnYaw;
         public readonly List<Rect> areas = new List<Rect>();
         public readonly List<Walk> walks = new List<Walk>();
@@ -130,6 +168,7 @@ public static class ClassOneEnvBuilder
 
             switch (t[0])
             {
+                case "theme": cur.theme = int.Parse(t[1], CultureInfo.InvariantCulture); break;
                 case "area":
                     cur.areas.Add(new Rect { x0 = F(t[1]), z0 = F(t[2]), x1 = F(t[3]), z1 = F(t[4]) });
                     break;
@@ -159,6 +198,31 @@ public static class ClassOneEnvBuilder
                 case "laneline":
                     AddLaneLine(cur, F(t[1]), F(t[2]), F(t[3]), F(t[4]), t.Length > 5 ? F(t[5]) : 4f);
                     break;
+                case "car_moving":
+                case "car_moving_circle":
+                {
+                    // car_moving x z yaw length [speed=3] [delay=2]
+                    // car_moving_circle x z radius [speed=3] [dir=cw|ccw]   (x z = daire merkezi)
+                    bool circ = t[0] == "car_moving_circle";
+                    if (t.Length < (circ ? 4 : 5)) throw new InvalidOperationException("Eksik parametre: " + line);
+                    var mv = new Item { kind = "car", x = F(t[1]), z = F(t[2]), movType = circ ? 2 : 1 };
+                    int k = 3;
+                    if (!circ) mv.yaw = F(t[k++]);
+                    mv.movSize = F(t[k++]);
+                    for (; k < t.Length; k++)
+                    {
+                        string[] mkv = t[k].Split('=');
+                        if (mkv.Length != 2) continue;
+                        switch (mkv[0])
+                        {
+                            case "speed": mv.movSpeed = F(mkv[1]); break;
+                            case "delay": mv.movDelay = F(mkv[1]); break;
+                            case "dir": mv.movCw = mkv[1] != "ccw"; break;
+                        }
+                    }
+                    cur.items.Add(mv);
+                    break;
+                }
                 case "decor":
                     cur.decor.Add(new Item { kind = t[1], x = F(t[2]), z = F(t[3]), yaw = t.Length > 4 ? F(t[4]) : 0f });
                     break;
@@ -423,6 +487,7 @@ public static class ClassOneEnvBuilder
                 float scale = Mathf.Max(12f, span / 10f);
                 grass.localPosition = new Vector3((gx0 + gx1) * 0.5f, grass.localPosition.y, (gz0 + gz1) * 0.5f);
                 grass.localScale = new Vector3(scale, 1f, scale);
+                ApplyGroundTheme(grass, spec.theme);
             }
 
             // Kaldırım ve çit
@@ -523,6 +588,16 @@ public static class ClassOneEnvBuilder
                 inst.name = item.kind == "car"
                     ? "ParkedSpot_" + item.x.ToString("0.0", CultureInfo.InvariantCulture) + "_" + item.z.ToString("0.0", CultureInfo.InvariantCulture)
                     : Load(p).name;
+
+                if (item.movType != 0)
+                {
+                    inst.name = (item.movType == 2 ? "MovingCarCircle_" : "MovingCarLine_")
+                        + item.x.ToString("0.0", CultureInfo.InvariantCulture) + "_" + item.z.ToString("0.0", CultureInfo.InvariantCulture);
+                    var mcp = inst.GetComponent<MovingCarPath>();
+                    if (mcp == null) mcp = inst.AddComponent<MovingCarPath>();
+                    if (item.movType == 2) mcp.ConfigureCircle(Vector2.zero, item.movSize, 180f, item.movSpeed, item.movCw);
+                    else mcp.ConfigureLine(Vector2.zero, new Vector2(0f, item.movSize), item.movSpeed, item.movDelay);
+                }
 
                 if (item.kind == "barrier_moving")
                 {

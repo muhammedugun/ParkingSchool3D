@@ -16,10 +16,10 @@ MonoBehaviour:
   displayName: Sedra
   model: {fileID: 5573272451208510988, guid: 47348bfdbff912a439559bf498b25226, type: 3}
   releaseStage: 0
-  maxSpeedKmh: 40
+  maxSpeedKmh: 60
   acceleration: 4.5
-  maxSteerAngle: 32
-  brakeDeceleration: 9
+  maxSteerAngle: 40
+  brakeDeceleration: 12
   mass: 1100
   engineLoop: {fileID: 8300000, guid: 83ea6bf25755ecc42b84a8000f84aadb, type: 3}
   engineStartClip: {fileID: 0}

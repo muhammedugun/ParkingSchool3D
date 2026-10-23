@@ -16,10 +16,10 @@ MonoBehaviour:
   displayName: Flash
   model: {fileID: 4982422171933800236, guid: beac2e0bfdbde5944bea6b53c8fd3c12, type: 3}
   releaseStage: 2
-  maxSpeedKmh: 55
+  maxSpeedKmh: 80
   acceleration: 7.5
-  maxSteerAngle: 30
-  brakeDeceleration: 13
+  maxSteerAngle: 38
+  brakeDeceleration: 17
   mass: 1200
   engineLoop: {fileID: 8300000, guid: 17f971562a2c40c498ba3fd5b77ebc41, type: 3}
   engineStartClip: {fileID: 0}

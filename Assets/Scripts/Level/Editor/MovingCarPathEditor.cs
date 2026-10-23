@@ -25,7 +25,8 @@ public class MovingCarPathEditor : Editor
     private SerializedProperty clockwise;
     private SerializedProperty lineStart;
     private SerializedProperty lineEnd;
-    private SerializedProperty respawnDelay;
+    private SerializedProperty endWait;
+    private SerializedProperty turnDuration;
     private SerializedProperty pauseAfterHit;
     private SerializedProperty rehitGrace;
 
@@ -39,7 +40,8 @@ public class MovingCarPathEditor : Editor
         clockwise = serializedObject.FindProperty("clockwise");
         lineStart = serializedObject.FindProperty("lineStart");
         lineEnd = serializedObject.FindProperty("lineEnd");
-        respawnDelay = serializedObject.FindProperty("respawnDelay");
+        endWait = serializedObject.FindProperty("endWait");
+        turnDuration = serializedObject.FindProperty("turnDuration");
         pauseAfterHit = serializedObject.FindProperty("pauseAfterHit");
         rehitGrace = serializedObject.FindProperty("rehitGrace");
     }
@@ -79,12 +81,13 @@ public class MovingCarPathEditor : Editor
             EditorGUILayout.LabelField("Düz çizgi (spawner'ın yerel uzayı, metre)", EditorStyles.boldLabel);
             EditorGUILayout.PropertyField(lineStart, new GUIContent("Başlangıç (x, z)"));
             EditorGUILayout.PropertyField(lineEnd, new GUIContent("Bitiş (x, z)"));
-            EditorGUILayout.PropertyField(respawnDelay, new GUIContent("Yeniden doğma süresi (sn)"));
+            EditorGUILayout.PropertyField(endWait, new GUIContent("Uçta bekleme (sn)"));
+            EditorGUILayout.PropertyField(turnDuration, new GUIContent("Dönüş süresi (sn)"));
 
             float length = (lineEnd.vector2Value - lineStart.vector2Value).magnitude;
             float travel = length / Mathf.Max(0.1f, speed.floatValue);
             EditorGUILayout.HelpBox("Uzunluk: " + length.ToString("0.0") + " m  |  Yol süresi: " + travel.ToString("0.0")
-                + " sn  |  Döngü: " + (travel + respawnDelay.floatValue).ToString("0.0") + " sn", MessageType.None);
+                + " sn  |  Gidiş-dönüş: " + (2f * (travel + endWait.floatValue + turnDuration.floatValue)).ToString("0.0") + " sn", MessageType.None);
 
             using (new EditorGUILayout.HorizontalScope())
             {

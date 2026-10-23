@@ -1,4 +1,5 @@
 #if UNITY_EDITOR
+using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using UnityEditor;
 using UnityEngine;
@@ -16,6 +17,9 @@ public class ProceduralLevelWindow : EditorWindow
     private const int PreviewNo = 99;
     private const string LevelsFolder = "Assets/Prefabs/Level/Levels";
     private const string PreviewPath = LevelsFolder + "/Level_1_99.prefab";
+    private const string DataFolder = "Assets/ScriptableObjects/Levels";
+    private const string BackupFolder = "Assets/Prefabs/Level/LevelBackups";
+    private const string SeedFilePath = "Assets/ScriptableObjects/Levels/LevelSeeds.json";
     private const string PreviewName = "LEVEL_ONIZLEME (kaydetme)";
 
     [SerializeField] private int levelNo;
@@ -23,7 +27,14 @@ public class ProceduralLevelWindow : EditorWindow
     [SerializeField] private int difficulty = 5;
     [SerializeField] private int seed = 1;
     [SerializeField] private bool newSeedEachTime = true;
+    [SerializeField] private bool movingLine = true;
+    [SerializeField] private bool movingCircle = true;
     [SerializeField] private string spec = "";
+    [SerializeField] private int lastSeed;
+    [SerializeField] private int lastDifficulty;
+    [SerializeField] private string lastLayout = "";
+    [SerializeField] private bool lastMovingLine;
+    [SerializeField] private bool lastMovingCircle;
     [SerializeField] private string report = "";
     [SerializeField] private Vector3 boundsCenter;
     [SerializeField] private Vector3 boundsSize;
@@ -41,6 +52,19 @@ public class ProceduralLevelWindow : EditorWindow
     {
         ClearPreviewInstance();
         AssetDatabase.DeleteAsset(PreviewPath);
+    }
+
+    /// <summary>Zorluk seviye 1'den 40'a eşit aralıkla 1'den 10'a artar.</summary>
+    private static int AutoDifficulty(int lvl)
+    {
+        return Mathf.Clamp(Mathf.RoundToInt(1f + 9f * (lvl - 1) / 39f), 1, 10);
+    }
+
+    private bool InvalidLevel()
+    {
+        if (levelNo >= 1) return false;
+        report = "Seviye numarası 1 veya üzeri olmalı.";
+        return true;
     }
 
     private static int NextLevelNo()
@@ -66,10 +90,22 @@ public class ProceduralLevelWindow : EditorWindow
         using (new EditorGUI.DisabledScope(autoDifficulty))
             difficulty = EditorGUILayout.IntSlider("Zorluk", difficulty, 1, 10);
         if (autoDifficulty)
-            EditorGUILayout.LabelField("Hesaplanan zorluk", Mathf.Clamp(levelNo - 9, 1, 10).ToString());
+            EditorGUILayout.LabelField("Hesaplanan zorluk", AutoDifficulty(levelNo).ToString());
 
         seed = EditorGUILayout.IntField("Seed", seed);
         newSeedEachTime = EditorGUILayout.Toggle("Her üretimde yeni seed", newSeedEachTime);
+        SeedEntry saved = FindSeed(levelNo);
+        using (new EditorGUILayout.HorizontalScope())
+        {
+            EditorGUILayout.LabelField(saved == null ? "Kayıtlı seed: yok" :
+                "Kayıtlı seed: " + saved.seed + " (zorluk " + saved.difficulty + ", düzen " + saved.layout + ", " + saved.date + ")");
+            using (new EditorGUI.DisabledScope(saved == null))
+            {
+                if (GUILayout.Button("Kayıtlı Seed'i Yükle", GUILayout.Width(150))) LoadSavedSeed(saved);
+            }
+        }
+        movingLine = EditorGUILayout.Toggle("Çizgi üzerinde hareketli araba (zorluk 5+)", movingLine);
+        movingCircle = EditorGUILayout.Toggle("Daire üzerinde hareketli araba (zorluk 8+)", movingCircle);
 
         EditorGUILayout.Space();
         if (GUILayout.Button("Üret ve Önizle", GUILayout.Height(32))) GenerateAndPreview();
@@ -96,12 +132,20 @@ public class ProceduralLevelWindow : EditorWindow
 
     private void GenerateAndPreview()
     {
-        int d = autoDifficulty ? Mathf.Clamp(levelNo - 9, 1, 10) : difficulty;
+        if (InvalidLevel()) return;
+        int d = autoDifficulty ? AutoDifficulty(levelNo) : difficulty;
         if (newSeedEachTime) seed = Random.Range(1, 1000000);
 
-        ProceduralLevelGenerator.Result r = ProceduralLevelGenerator.Generate(PreviewNo, d, seed);
+        ProceduralLevelGenerator.Result r = ProceduralLevelGenerator.Generate(
+            PreviewNo, d, seed,
+            new ProceduralLevelGenerator.Options { movingLine = movingLine, movingCircle = movingCircle, layoutLevel = levelNo });
         if (!r.ok) { report = r.info; return; }
         spec = r.spec;
+        lastSeed = seed;
+        lastDifficulty = d;
+        lastLayout = r.layout;
+        lastMovingLine = movingLine;
+        lastMovingCircle = movingCircle;
         boundsCenter = r.bounds.center;
         boundsSize = r.bounds.size;
 
@@ -131,18 +175,30 @@ public class ProceduralLevelWindow : EditorWindow
     private void AddToGame()
     {
         if (string.IsNullOrEmpty(spec)) return;
+        if (InvalidLevel()) return;
         string target = LevelsFolder + "/Level_1_" + levelNo.ToString("00") + ".prefab";
-        if (AssetDatabase.LoadAssetAtPath<GameObject>(target) != null &&
-            !EditorUtility.DisplayDialog("Seviye zaten var", "Level_1_" + levelNo.ToString("00") + " zaten var. Üzerine yazılsın mı?", "Üzerine yaz", "Vazgeç"))
-            return;
+        bool exists = AssetDatabase.LoadAssetAtPath<GameObject>(target) != null;
+        if (exists)
+        {
+            string warn = "Level_1_" + levelNo.ToString("00") + " zaten var. Üzerine yazılsın mı?\n\nEski prefab otomatik olarak yedeklenecek (" + BackupFolder + ").";
+            if (levelNo <= 18)
+                warn = "DİKKAT: Level " + levelNo + " elle ya da eski generator ile yapılmış olabilir.\n\n" + warn;
+            if (!EditorUtility.DisplayDialog("Seviye zaten var", warn, "Üzerine yaz", "Vazgeç"))
+                return;
+            BackupLevel(levelNo);
+        }
+        bool keepTimed, keepExam;
+        bool hadData = ReadLevelFlags(levelNo, out keepTimed, out keepExam);
 
         string finalSpec = Regex.Replace(spec, @"^level\s+\d+", "level " + levelNo, RegexOptions.Multiline);
         try
         {
             string build = ClassOneEnvBuilder.Build(finalSpec, true);
+            if (hadData) RestoreLevelFlags(levelNo, keepTimed, keepExam);
+            SaveSeedEntry(levelNo);
             ClearPreviewInstance();
             AssetDatabase.DeleteAsset(PreviewPath);
-            report = "Level " + levelNo + " kataloga eklendi (seed " + seed + ").\n\n" + build;
+            report = "Level " + levelNo + " kataloga eklendi (seed " + seed + ", seed kaydedildi).\n\n" + build;
             Debug.Log(report);
             spec = "";
             levelNo = NextLevelNo();
@@ -152,6 +208,115 @@ public class ProceduralLevelWindow : EditorWindow
             report = "HATA: " + e.Message;
             Debug.LogError(report);
         }
+    }
+
+    // ------------------------------------------------------------ yedek, bayrak koruma, seed kaydı
+
+    private static void BackupLevel(int no)
+    {
+        string name = "Level_1_" + no.ToString("00");
+        string src = LevelsFolder + "/" + name + ".prefab";
+        if (AssetDatabase.LoadAssetAtPath<GameObject>(src) == null) return;
+        if (!AssetDatabase.IsValidFolder(BackupFolder))
+            AssetDatabase.CreateFolder("Assets/Prefabs/Level", "LevelBackups");
+        string dst = BackupFolder + "/" + name + "_" + System.DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".prefab";
+        if (!AssetDatabase.CopyAsset(src, dst))
+            throw new System.InvalidOperationException("Yedek alınamadı: " + dst);
+    }
+
+    /// <summary>Build, LevelData'daki isTimed/isExam değerlerini sıfırlar; üzerine yazmadan önce okuyup sonra geri yazarız.</summary>
+    private static bool ReadLevelFlags(int no, out bool timed, out bool exam)
+    {
+        timed = false;
+        exam = false;
+        LevelData data = AssetDatabase.LoadAssetAtPath<LevelData>(DataFolder + "/Level_1_" + no.ToString("00") + ".asset");
+        if (data == null) return false;
+        var so = new SerializedObject(data);
+        timed = so.FindProperty("isTimed").boolValue;
+        exam = so.FindProperty("isExam").boolValue;
+        return true;
+    }
+
+    private static void RestoreLevelFlags(int no, bool timed, bool exam)
+    {
+        LevelData data = AssetDatabase.LoadAssetAtPath<LevelData>(DataFolder + "/Level_1_" + no.ToString("00") + ".asset");
+        if (data == null) return;
+        var so = new SerializedObject(data);
+        so.FindProperty("isTimed").boolValue = timed;
+        so.FindProperty("isExam").boolValue = exam;
+        so.ApplyModifiedPropertiesWithoutUndo();
+        EditorUtility.SetDirty(data);
+        AssetDatabase.SaveAssets();
+    }
+
+    [System.Serializable]
+    private class SeedEntry
+    {
+        public int level;
+        public int seed;
+        public int difficulty;
+        public string layout;
+        public bool movingLine;
+        public bool movingCircle;
+        public string date;
+    }
+
+    [System.Serializable]
+    private class SeedFile
+    {
+        public List<SeedEntry> entries = new List<SeedEntry>();
+    }
+
+    private SeedFile seedCache;
+
+    private static SeedFile LoadSeedFile()
+    {
+        try
+        {
+            if (System.IO.File.Exists(SeedFilePath))
+            {
+                SeedFile f = JsonUtility.FromJson<SeedFile>(System.IO.File.ReadAllText(SeedFilePath));
+                if (f != null && f.entries != null) return f;
+            }
+        }
+        catch (System.Exception e) { Debug.LogWarning("Seed dosyası okunamadı: " + e.Message); }
+        return new SeedFile();
+    }
+
+    private SeedEntry FindSeed(int no)
+    {
+        if (seedCache == null) seedCache = LoadSeedFile();
+        foreach (SeedEntry s in seedCache.entries)
+            if (s.level == no) return s;
+        return null;
+    }
+
+    private void SaveSeedEntry(int no)
+    {
+        SeedFile f = LoadSeedFile();
+        f.entries.RemoveAll(x => x.level == no);
+        f.entries.Add(new SeedEntry
+        {
+            level = no, seed = lastSeed, difficulty = lastDifficulty, layout = lastLayout,
+            movingLine = lastMovingLine, movingCircle = lastMovingCircle,
+            date = System.DateTime.Now.ToString("yyyy-MM-dd HH:mm")
+        });
+        f.entries.Sort((a, b) => a.level.CompareTo(b.level));
+        System.IO.File.WriteAllText(SeedFilePath, JsonUtility.ToJson(f, true));
+        AssetDatabase.ImportAsset(SeedFilePath);
+        seedCache = null;
+    }
+
+    private void LoadSavedSeed(SeedEntry s)
+    {
+        if (s == null) return;
+        seed = s.seed;
+        newSeedEachTime = false;
+        autoDifficulty = false;
+        difficulty = s.difficulty;
+        movingLine = s.movingLine;
+        movingCircle = s.movingCircle;
+        report = "Level " + s.level + " seed'i yüklendi (" + s.seed + "). \"Üret ve Önizle\"ye basarak aynı seviyeyi yeniden üretebilirsiniz.";
     }
 
     private static void ClearPreviewInstance()

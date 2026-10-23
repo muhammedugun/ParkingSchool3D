@@ -9,8 +9,8 @@ using UnityEngine;
 /// İki rota tipi vardır:
 ///  - Circle (daire): merkez, yarıçap ve başlangıç açısı. Araba sürekli tur atar. Varsayılan ayarda daire
 ///    spawner'ın bulunduğu noktadan geçer (araba tam spawner'ın yerinden başlar).
-///  - Line (düz çizgi): başlangıç ve bitiş noktası. Araba bitişe varınca yok olur (görünmez ve çarpışmasız olur),
-///    respawnDelay saniye sonra başlangıçta yeniden doğar ve aynı çizgide ilerler.
+///  - Line (düz çizgi): başlangıç ve bitiş noktası. Araba bir uca varınca endWait saniye durur, turnDuration
+///    saniyede yerinde 180 derece döner ve geri yola çıkar (gidip gelme). Araba hiçbir zaman yok olmaz.
 ///
 /// Çarpma: oyuncu aracına çarpınca engel araba pauseAfterHit saniye durur, sonra yoluna devam eder
 /// (LoopingCar ile aynı davranış). Çarpma cezası oyuncunun CarCollisionTracker'ında normal çarpma olarak sayılır.
@@ -51,8 +51,11 @@ public class MovingCarPath : MonoBehaviour
     [SerializeField] private Vector2 lineStart = Vector2.zero;
     [SerializeField] private Vector2 lineEnd = new Vector2(0f, 10f);
 
-    [Tooltip("Araba çizginin sonunda yok olduktan sonra başlangıçta yeniden doğana kadar geçen süre (sn).")]
-    [Min(0f)] [SerializeField] private float respawnDelay = 2f;
+    [Tooltip("Araba çizginin her iki ucuna varınca durup beklediği süre (sn). Sonra yerinde dönüp geri yola çıkar.")]
+    [Min(0f)] [UnityEngine.Serialization.FormerlySerializedAs("respawnDelay")] [SerializeField] private float endWait = 2f;
+
+    [Tooltip("Çizginin ucunda araba yerinde 180 derece dönerken geçen süre (sn). 0 = anında döner.")]
+    [Min(0f)] [SerializeField] private float turnDuration = 0.8f;
 
     [Header("Çarpma")]
     [Tooltip("Oyuncu aracına çarpınca durma süresi (sn). 0 = durmaz.")]
@@ -70,11 +73,13 @@ public class MovingCarPath : MonoBehaviour
 
     private float travelled;
     private float pauseLeft;
-    private float waitLeft;
+    private float holdLeft;
+    private float turnLeft;
+    private float turnProgress;
+    private bool returning;
     private float resumeTime = -999f;
     private bool hidden;
-    private Bounds footprint;
-    private bool hasFootprint;
+    
 
 
     public PathType Type => pathType;
@@ -105,7 +110,7 @@ public class MovingCarPath : MonoBehaviour
         lineStart = start;
         lineEnd = end;
         speed = Mathf.Max(0.1f, newSpeed);
-        respawnDelay = Mathf.Max(0f, newRespawnDelay);
+        endWait = Mathf.Max(0f, newRespawnDelay);
     }
 
 private void Start()
@@ -124,9 +129,7 @@ private void Start()
         colliders = car.GetComponentsInChildren<Collider>(true);
         renderers = car.GetComponentsInChildren<Renderer>(true);
 
-        // Yeniden doğarken oyuncunun üstüne binmemek için aracın yerel ayak izi (collider'lar açıkken) saklanır.
-        hasFootprint = ParkingTarget.ComputeLocalFootprint(car, out footprint);
-
+        
         body = car.GetComponent<Rigidbody>();
         if (body == null) body = car.gameObject.AddComponent<Rigidbody>();
         body.isKinematic = true;
@@ -145,11 +148,14 @@ private void Start()
     }
 
     /// <summary>Aracı rotanın başına alır, görünür yapar ve beklemeleri sıfırlar.</summary>
-    public void ResetCycle()
+public void ResetCycle()
     {
         travelled = 0f;
         pauseLeft = 0f;
-        waitLeft = 0f;
+        holdLeft = 0f;
+        turnLeft = 0f;
+        turnProgress = 0f;
+        returning = false;
         resumeTime = -999f;
         SetHidden(false);
         Place(true);
@@ -160,27 +166,6 @@ private void FixedUpdate()
         if (car == null) return;
 
         float dt = Time.fixedDeltaTime;
-
-        // Çizgi sonunda yok olduktan sonra yeniden doğmayı bekliyor.
-        if (waitLeft > 0f)
-        {
-            waitLeft -= dt;
-            if (waitLeft <= 0f)
-            {
-                // Oyuncu başlangıç noktasındaysa araba onun üstüne doğmaz; yer boşalana kadar kısa aralıklarla bekler.
-                if (!IsStartClear())
-                {
-                    waitLeft = 0.2f;
-                    return;
-                }
-
-                waitLeft = 0f;
-                travelled = 0f;
-                SetHidden(false);
-                Place(true);
-            }
-            return;
-        }
 
         if (pauseLeft > 0f)
         {
@@ -193,54 +178,79 @@ private void FixedUpdate()
             return;
         }
 
-        travelled += speed * dt;
-
         if (pathType == PathType.Circle)
         {
-            travelled = Mathf.Repeat(travelled, PathLength);
-        }
-        else if (travelled >= PathLength)
-        {
-            // Çizginin sonu: araba yok olur (görünmez + çarpışmasız), respawnDelay sonra başlangıçta yeniden doğar.
-            pauseLeft = 0f;
-            SetHidden(true);
-            waitLeft = Mathf.Max(respawnDelay, 0.02f);
+            travelled = Mathf.Repeat(travelled + speed * dt, PathLength);
+            Place(false);
             return;
+        }
+
+        // Düz çizgi: ucuna varınca bekler, yerinde döner ve geri döner (gidip gelme).
+        if (holdLeft > 0f)
+        {
+            holdLeft -= dt;
+            if (holdLeft <= 0f)
+            {
+                holdLeft = 0f;
+                if (turnDuration > 0.01f) turnLeft = turnDuration;
+                else FinishTurn();
+            }
+            return;
+        }
+
+        if (turnLeft > 0f)
+        {
+            turnLeft -= dt;
+            if (turnLeft <= 0f) FinishTurn();
+            else turnProgress = 1f - turnLeft / turnDuration;
+            Place(false);
+            return;
+        }
+
+        travelled += (returning ? -speed : speed) * dt;
+
+        float length = PathLength;
+        if (!returning && travelled >= length)
+        {
+            travelled = length;
+            holdLeft = Mathf.Max(endWait, 0.02f);
+        }
+        else if (returning && travelled <= 0f)
+        {
+            travelled = 0f;
+            holdLeft = Mathf.Max(endWait, 0.02f);
         }
 
         Place(false);
     }
 
-/// <summary>Rotanın başlangıç noktasında oyuncu aracı var mı? Yoksa true (araba güvenle doğabilir).</summary>
-    private bool IsStartClear()
+    private void FinishTurn()
     {
-        if (!hasFootprint) return true;
-
-        Pose(0f, out Vector3 localPos, out Vector3 localDir);
-        Vector3 worldPos = transform.TransformPoint(localPos);
-        Quaternion worldRot = transform.rotation * Quaternion.LookRotation(localDir, Vector3.up);
-
-        Vector3 scale = car.lossyScale;
-        Vector3 center = worldPos + worldRot * Vector3.Scale(footprint.center, scale);
-        Vector3 halfExtents = Vector3.Scale(footprint.extents, scale) + Vector3.one * 0.1f;
-
-        // Yalnızca yeniden doğarken (nadiren) çağrılır; dizi ayırması önemsiz.
-        Collider[] hits = Physics.OverlapBox(center, halfExtents, worldRot, ~0, QueryTriggerInteraction.Ignore);
-        for (int i = 0; i < hits.Length; i++)
-        {
-            if (hits[i] != null && hits[i].GetComponentInParent<CarCollisionTracker>() != null) return false;
-        }
-
-        return true;
+        turnLeft = 0f;
+        turnProgress = 0f;
+        returning = !returning;
     }
 
+/// <summary>Rotanın başlangıç noktasında oyuncu aracı var mı? Yoksa true (araba güvenle doğabilir).</summary>
 
-    private void Place(bool teleport)
+
+
+private void Place(bool teleport)
     {
         Pose(travelled, out Vector3 localPos, out Vector3 localDir);
 
+        // Düz çizgide dönüş yolunda araba geri yöne bakar; uçta dönerken yön yumuşakça 180 derece çevrilir.
+        if (pathType == PathType.Line && returning) localDir = -localDir;
+
+        Quaternion localRot = Quaternion.LookRotation(localDir, Vector3.up);
+        if (pathType == PathType.Line && turnProgress > 0f)
+        {
+            float yaw = 180f * Mathf.SmoothStep(0f, 1f, turnProgress);
+            localRot = Quaternion.AngleAxis(yaw, Vector3.up) * localRot;
+        }
+
         Vector3 worldPos = transform.TransformPoint(localPos);
-        Quaternion worldRot = transform.rotation * Quaternion.LookRotation(localDir, Vector3.up);
+        Quaternion worldRot = transform.rotation * localRot;
 
         if (teleport || body == null)
         {
@@ -341,7 +351,7 @@ private void FixedUpdate()
 
     // ------------------------------------------------------------------ SAHNE GÖSTERİMİ
 
-    private void OnDrawGizmosSelected()
+    private void OnDrawGizmos()
     {
         Gizmos.matrix = transform.localToWorldMatrix;
         const float y = 0.1f;

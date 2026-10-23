@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -181,7 +181,8 @@ public class ClassSelectScreen : MonoBehaviour
 
             if (info.levelCount == 0)
             {
-                state = ClassCardView.CardState.Soon;
+                // Içeriği henüz katalogda olmayan sınıf: "Coming Soon" yazmadan gri ve kilitli kart olarak gösterilir.
+                state = ClassCardView.CardState.Locked;
                 sprite = spriteGrey;
             }
             else if (!SaveManager.IsLevelUnlocked(catalog.Levels, info.firstIndex))

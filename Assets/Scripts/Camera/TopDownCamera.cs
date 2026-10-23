@@ -3,8 +3,8 @@ using UnityEngine;
 /// <summary>
 /// Kuş bakışı kamera. Hedefin yukarısından, aşağı doğru eğik bakar.
 ///
-/// - Varsayılanda dünya yönü sabittir (rotateWithTarget = false): park alanı ekranda sabit durur, plan gibi okunur.
-///   Açılırsa kamera aracın yönüne (gecikmeli) uyum sağlar, araç hep ekranda yukarı bakar.
+/// - Varsayılanda kamera aracın baktığı yöne bakar (followTargetHeading = true): araç hep ekranda yukarı bakar.
+///   Kapatılırsa dünya yönü sabit kalır (fixedYaw), park alanı ekranda sabit durur.
 /// - Konum, hedefi küçük bir gecikmeyle (üstel yumuşatma) izler. Kare hızından bağımsızdır.
 /// - Hedef FollowCamera ile aynıdır; geçişi <see cref="CameraModeSwitcher"/> yönetir.
 /// </summary>
@@ -26,7 +26,7 @@ public class TopDownCamera : MonoBehaviour
 
     [Header("Yön")]
     [Tooltip("Açıksa kamera aracın yönüne gecikmeli uyum sağlar. Kapalıysa dünya yönü sabit kalır.")]
-    [SerializeField] private bool rotateWithTarget = false;
+    [SerializeField] private bool followTargetHeading = true;
 
     [Tooltip("rotateWithTarget açıkken yön uyum hızı (1/sn).")]
     [Min(0.1f)] [SerializeField] private float rotationFollowSpeed = 3.5f;
@@ -39,6 +39,21 @@ public class TopDownCamera : MonoBehaviour
     private float smoothedYaw;
     private bool hasState;
 
+    [Header("Hız hissi")]
+    [Tooltip("Bu hızda (km/s) hız etkisi tam güce ulaşır.")]
+    [Min(1f)] [SerializeField] private float speedEffectMaxKmh = 60f;
+
+    [Tooltip("Tam hızda kameranın ne kadar daha yükseğe çıkacağı (m). Kamera uzaklaşır, daha geniş alan görünür.")]
+    [Min(0f)] [SerializeField] private float extraHeight = 3f;
+
+    [Tooltip("Hız etkisinin artış/azalış hızı (1/sn). Küçük değer = daha yumuşak.")]
+    [Min(0.1f)] [SerializeField] private float speedEffectSmoothing = 2.5f;
+
+    private Vector3 lastTargetPosition;
+    private float speedMs;
+    private float speedBlend;
+
+
     public Transform Target => target;
 
     /// <summary>Hedefi değiştirir. snap = true ise kamera hemen yeni konumuna geçer.</summary>
@@ -50,11 +65,14 @@ public class TopDownCamera : MonoBehaviour
     }
 
     /// <summary>Gecikmeyi atlayıp kamerayı anında hedefin üstüne yerleştirir.</summary>
-    public void Snap()
+public void Snap()
     {
         if (target == null) return;
         smoothedPosition = target.position;
-        smoothedYaw = rotateWithTarget ? target.eulerAngles.y : fixedYaw;
+        smoothedYaw = followTargetHeading ? target.eulerAngles.y : fixedYaw;
+        lastTargetPosition = target.position;
+        speedMs = 0f;
+        speedBlend = 0f;
         hasState = true;
         Apply();
     }
@@ -75,7 +93,15 @@ public class TopDownCamera : MonoBehaviour
         float posK = positionLag > 0.0001f ? 1f - Mathf.Exp(-dt / positionLag) : 1f;
         smoothedPosition = Vector3.Lerp(smoothedPosition, target.position, posK);
 
-        if (rotateWithTarget)
+        // Hız hissi: araç hızlandıkça kamera yükselir.
+        Vector3 delta = target.position - lastTargetPosition;
+        lastTargetPosition = target.position;
+        delta.y = 0f;
+        speedMs = Mathf.Lerp(speedMs, delta.magnitude / dt, 1f - Mathf.Exp(-10f * dt));
+        float wantedBlend = Mathf.Clamp01(speedMs * 3.6f / speedEffectMaxKmh);
+        speedBlend = Mathf.Lerp(speedBlend, wantedBlend, 1f - Mathf.Exp(-speedEffectSmoothing * dt));
+
+        if (followTargetHeading)
         {
             float yawK = 1f - Mathf.Exp(-rotationFollowSpeed * dt);
             smoothedYaw = Mathf.LerpAngle(smoothedYaw, target.eulerAngles.y, yawK);
@@ -92,7 +118,8 @@ public class TopDownCamera : MonoBehaviour
     {
         Quaternion rotation = Quaternion.Euler(pitch, smoothedYaw, 0f);
         // Kamera, hedef noktadan "geriye" (bakış yönünün tersine) height uzaklıkta durur.
-        Vector3 cameraPosition = smoothedPosition - rotation * Vector3.forward * (height / Mathf.Sin(pitch * Mathf.Deg2Rad));
+        float currentHeight = height + extraHeight * speedBlend;
+        Vector3 cameraPosition = smoothedPosition - rotation * Vector3.forward * (currentHeight / Mathf.Sin(pitch * Mathf.Deg2Rad));
         transform.SetPositionAndRotation(cameraPosition, rotation);
     }
 }
