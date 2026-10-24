@@ -34,6 +34,11 @@ public class CarController : MonoBehaviour
     [Tooltip("Tutuş katsayısı (μ). Yanal ve boyuna kuvvetin bileşkesi μ × tekerlek yükünü aşamaz.")]
     [Range(0.3f, 2f)] [SerializeField] private float tireGrip = 1.0f;
 
+    // Zemin tutuşu çarpanı (D4: buz). 1 = normal zemin. IceZone ayarlar; geçiş yumuşatılır, böylece sınırda sıçrama olmaz.
+    private const float SurfaceGripBlendRate = 5f;   // 1/sn: normal <-> buz geçişi ~0,15 sn
+    private float surfaceGripTarget = 1f;
+    private float surfaceGrip = 1f;
+
     [Tooltip("Yanal kaymayı yok etme gücü. 1 = bir adımda tamamen. Düşürmek aracı daha 'kaygan' yapar.")]
     [Range(0.1f, 1f)] [SerializeField] private float lateralGripGain = 1.0f;
 
@@ -131,6 +136,15 @@ public class CarController : MonoBehaviour
 
     public CarData Data => carData;
     public float ForwardSpeed => forwardSpeed;
+
+    /// <summary>Şu anki etkin zemin tutuş çarpanı (1 = normal, küçük = kaygan).</summary>
+    public float SurfaceGrip => surfaceGrip;
+
+    /// <summary>Zemin tutuşunu çarpanla düşürür (0,1-1). Zemin bölgesi aracı terk edince ClearSurfaceGrip çağrılmalı.</summary>
+    public void SetSurfaceGrip(float multiplier) { surfaceGripTarget = Mathf.Clamp(multiplier, 0.1f, 1f); }
+
+    /// <summary>Zemin tutuşunu normale döndürür.</summary>
+    public void ClearSurfaceGrip() { surfaceGripTarget = 1f; }
     public float SpeedKmh => planarSpeed * 3.6f;
     public float SteerAngle => bicycleSteerAngle;
     public bool IsGrounded => groundedCount > 0;
@@ -195,6 +209,7 @@ public class CarController : MonoBehaviour
         }
         throttleInput = steerInput = 0f;
         handbrakeInput = false;
+        surfaceGrip = surfaceGripTarget = 1f;
         driveSmoothed = brakeSmoothed = steerSmoothed = bicycleSteerAngle = 0f;
         if (!ready) return;
         foreach (var w in wheels) { w.rollSpeed = 0f; w.steerAngle = 0f; }
@@ -269,6 +284,7 @@ public class CarController : MonoBehaviour
         if (!ready) return;
 
         float dt = Time.fixedDeltaTime;
+        surfaceGrip = Mathf.MoveTowards(surfaceGrip, surfaceGripTarget, SurfaceGripBlendRate * dt);
         Vector3 up = transform.up;
         Vector3 vel = rb.linearVelocity;
         forwardSpeed = Vector3.Dot(vel, transform.forward);
@@ -329,7 +345,7 @@ public class CarController : MonoBehaviour
         steerSmoothed = Mathf.MoveTowards(steerSmoothed, steerInput, rate * dt);
 
         // Hıza bağlı sınır: v²/R = a_lat,max  =>  δ = atan(L · a_lat / v²)
-        float maxLatAccel = tireGrip * Physics.gravity.magnitude * maxLateralAccelFraction * steerLimitBoost;
+        float maxLatAccel = tireGrip * surfaceGrip * Physics.gravity.magnitude * maxLateralAccelFraction * steerLimitBoost;
         float limitDeg = Mathf.Atan(wheelbase * maxLatAccel / Mathf.Max(planarSpeed * planarSpeed, 0.01f)) * Mathf.Rad2Deg;
         float maxAngle = Mathf.Min(carData.MaxSteerAngle, limitDeg);
         bicycleSteerAngle = steerSmoothed * maxAngle;
@@ -432,7 +448,7 @@ public class CarController : MonoBehaviour
         float fLat = -mw * vLat / dt * lateralGripGain;
 
         // Sürtünme çemberi
-        float mu = tireGrip * (handbrakeOnThisWheel ? handbrakeGripMultiplier : 1f);
+        float mu = tireGrip * surfaceGrip * (handbrakeOnThisWheel ? handbrakeGripMultiplier : 1f);
         float fMax = mu * load;
         float mag = Mathf.Sqrt(fLong * fLong + fLat * fLat);
         if (mag > fMax && mag > 1e-4f)

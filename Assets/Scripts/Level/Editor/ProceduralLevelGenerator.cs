@@ -82,8 +82,8 @@ public static class ProceduralLevelGenerator
     {
         new MechanicDef("cone",   6,  0.35f, 1, true),
         new MechanicDef("oneway", 11, 0.30f, 1, true),
-        new MechanicDef("boom",   16, 0.25f, 1, false),
-        new MechanicDef("ice",    21, 0.25f, 1, false)
+        new MechanicDef("boom",   16, 0.25f, 1, true),
+        new MechanicDef("ice",    21, 0.25f, 1, true)
     };
 
     /// <summary>Yeni bir mekanik tanıtıldıktan sonra başka bir mekanikle karışmadan önce geçmesi gereken seviye sayısı.</summary>
@@ -140,6 +140,9 @@ public static class ProceduralLevelGenerator
 private int minGears;
         private bool hasGate;
         private bool reverseSlot;   // hedef zorunlu geri girişli mi
+        private bool hasRamp;           // E3: hedef rampanın ucundaki platformda
+        private string rampLine = "";   // E3: 'ramp' spec satırı
+        private readonly List<string> extraSpec = new List<string>();   // E4: 'stacked' ve ek 'slot' satırları (slotLine'dan sonra yazılır)
         private int bonusMoving;   // meydandaki dairelerin ek hakkı
         private int pairCount;   // karşılıklı hareketli çift sayısı (seviye başına en fazla 1)
         private int movCount, movLine;   // hareketli araba sayaçları (toplam, çizgi)
@@ -252,13 +255,22 @@ private int minGears;
         };
 
         // Hedefin açık sahanın ortasında olduğu (LOT) seviyeler. Hook düzenleriyle çakışmaz.
-        private static readonly int[] LotLevels = { 5, 10, 15, 18, 21, 26, 31, 35, 39 };
+        private static readonly int[] LotLevels = { 5, 10, 15, 18, 21, 26, 35, 39 };
         // Paralel park seviyeleri (B3). Halka/dallı düzenlerle ve LOT seviyeleriyle çakışmaz (daire garantisi bozulmasın). 7 tanıtma seviyesidir.
         private static readonly int[] ParallelLevels = { 7, 13, 17, 27, 32, 37 };
         // Zorunlu geri girişli park seviyeleri (B5, seyrek ve yüksek seviyeler). 26 LOT seviyesidir (açık saha, tanıtma), 33 ve 38 yan cep (BAY) olarak zorlanır.
         // END3 hiçbir zaman geri girişli olmaz (10 m koridorda dönüp geri girme payı yok). Halka/dallı düzenlerle, dinlenme ve patron seviyeleriyle çakışmaz.
         private static readonly int[] ReverseLevels = { 26, 33, 38 };
         private bool WantReverse() { return layoutLevel >= 1 && System.Array.IndexOf(ReverseLevels, layoutLevel) >= 0; }
+        // Rampa seviyeleri (E3): hedef, koridorun ucundaki rampanın üstündeki platformdadır. 31 tanıtma seviyesidir (alçak platform, hedef rampanın karşısında, mekaniksiz);
+        // 36 seyrek ikinci seviyedir (1,2 m platform, hedef yana kayık). Rampa seviyelerinde buz, kapı, bariyer ve koni mekanikleri hiç yerleşmez (yükseklik varsayımları karışmasın).
+        // 31 artık LOT değil; LOT, paralel ve geri girişli seviyelerle çakışmaz. Halka düzeninde (36) köprü rampa bölgesinden uzak tutulur.
+        private static readonly int[] RampLevels = { 31, 36 };
+        // E4: Çok katlı otopark seviyeleri (seyrek, en yüksek seviye). Katlar gerçekten üst üste biner (StackedRampBuilder): koridorun ucunda 30 x 55 m'lik yapı, hedef üst katta.
+        // Rampa seviyeleri gibi mekaniksizdir; yalnızca 40'ta görünür (final). Katlı doğrulamayı LevelLayoutChecker yapar (Slabs grubu).
+        private static readonly int[] MultiStoryLevels = { 40 };
+        private bool WantMulti() { return layoutLevel >= 1 && System.Array.IndexOf(MultiStoryLevels, layoutLevel) >= 0; }
+        private bool WantRamp() { return layoutLevel >= 1 && (System.Array.IndexOf(RampLevels, layoutLevel) >= 0 || WantMulti()); }
 
 
         /// <summary>Rastgele sayı tüketmez; layoutLevel 0 (veya 40 üstü) eski (yılan) davranışta kalır.</summary>
@@ -272,6 +284,7 @@ private int minGears;
         private string ChoosePark()
         {
             double r = rng.NextDouble();
+            if (WantRamp()) return "RAMP";
             if (layoutLevel >= 1 && System.Array.IndexOf(LotLevels, layoutLevel) >= 0) return "LOT";
             if (layoutLevel >= 1 && System.Array.IndexOf(ParallelLevels, layoutLevel) >= 0) return "PAR";
             if (WantReverse()) return "BAY";   // LOT seviyeleri yukarıda zaten LOT döndü; geri kalan geri girişli seviyeler yan cep
@@ -317,7 +330,7 @@ private int minGears;
                     else if (layout == Layout.Ring && i == 2 && tempo == 1) len = Mathf.Max(len, 45);   // dinlenme: kısa koridorlarda halka köprüsü sığmaz; köprünün arkasındaki kolun (seg 3) 10 m dışında kalması için karşı kol en az 45 m
                     else if (layout == Layout.Cross && i >= 1 && i <= n - 2) len = Mathf.Max(len, 35);
                 }
-                if (i == n - 1) len = Mathf.Max(len, park == "END3" ? 25 : 30);
+                if (i == n - 1) len = Mathf.Max(len, park == "END3" ? 25 : (park == "RAMP" ? (WantMulti() ? 75 : 35) : 30));   // E4: çok katlı otopark 40 m'lik yapı + 15 m giriş payı ister
                 var s = new Seg { dir = dir, len = len, start = p };
                 Vector2 e = p + s.D * len;
                 int x0 = Mathf.RoundToInt(Mathf.Min(p.x, e.x)) - 5;
@@ -340,6 +353,55 @@ private int minGears;
         }
 
         // ------------------------------------------------------------ park düzeni
+
+        // E4 çok katlı yapı (üst üste binen katlar): BuildStacked
+
+        /// <summary>
+        /// E4 (üst üste binen katlar): koridorun ucunda 30 x 55 m'lik çok katlı otopark. Yapı kendi çerçevesinde (StackedRampBuilder) tanımlıdır:
+        /// çerçeve +Z koridorun ilerleme yönüdür, rampa çerçevede x = 10'dadır ve koridor eksenine oturur; salon (ve üst kat döşemesi) koridorun solunda 20 m genişler.
+        ///   çerçeve (x, z) -> seviye: L.Pt(a0 + z, x - 10), a0 = L.len - 50 (yapının arka duvarı koridor uç kapağına oturur).
+        /// Rampa z 9..30 (3 m yükselir), 1. kat platformu z 30..38, üst kat döşemesi z 30..55. Hedef (5 slotluk sıra) üst katta z = 50; zemin katta döşemenin altında 3 kolon ve 2 park halinde araç.
+        /// Bu yapı için 2D çözülebilirlik testi yalnızca rampa girişine ulaşılabildiğini doğrular; katlı doğrulamayı LevelLayoutChecker yapar.
+        /// </summary>
+        private bool BuildStacked(Seg L, int f)
+        {
+            float a0 = L.len - 50f;
+            float yw = YawOf(f);
+            Vector2 origin = L.Pt(a0, -10f);
+
+            // Alan: salon + koridorun ucu (5 m'lik ızgaraya oturur); diğer koridorlardan en az 10 m uzak
+            Vector2 eA = L.Pt(a0, -25f), eB = L.Pt(L.len + 5f, 5f);
+            int ex0 = Mathf.RoundToInt(Mathf.Min(eA.x, eB.x)), ex1 = Mathf.RoundToInt(Mathf.Max(eA.x, eB.x));
+            int ez0 = Mathf.RoundToInt(Mathf.Min(eA.y, eB.y)), ez1 = Mathf.RoundToInt(Mathf.Max(eA.y, eB.y));
+            var ec = new HashSet<int>();
+            AddRect(ec, ex0, ez0, ex1, ez1);
+            for (int ej = 0; ej < segs.Count - 1; ej++)
+                if (Near(ec, segs[ej].cells, 2)) return false;
+            areas.Add(new[] { ex0, ez0, ex1, ez1 });
+            foreach (int ek in ec) cells.Add(ek);
+
+            // Hedef: üst katta kuzey duvarına yakın 5 slotluk sıra (ortadaki slot hedef); zemin katta döşemenin altında park halinde araçlar
+            Vector2 up = L.Pt(a0 + 50f, -17f);
+            Vector2 low = L.Pt(a0 + 38f, -17f);
+            slotLine = "slot perp 5 " + F(up.x) + " " + F(up.y) + " " + F(yw) + " target=3";
+            extraSpec.Add("slot perp 3 " + F(low.x) + " " + F(low.y) + " " + F(yw) + " empty=1");
+            extraSpec.Add("stacked " + F(origin.x) + " " + F(origin.y) + " " + F(yw));
+
+            // Rampa korkulukları 2D testte engeldir (rampaya yalnızca 4 m'lik girişten girilir)
+            for (int rsd = -1; rsd <= 1; rsd += 2)
+            {
+                Vector2 rp = L.Pt(a0 + 19.5f, rsd * 2.15f);
+                AddBox(rp.x, rp.y, 0.25f, 10.5f, yw);
+            }
+
+            hasRamp = true;
+            approach = L.Pt(a0 + 14f, 0f);                 // rampanın ortası; katlı doğrulamayı LevelLayoutChecker yapar
+            minGears = 1;
+            L.reserved.Add(new[] { a0 - 12f, L.len + 5f });   // rampa girişi önünde 12 m boş ve hizalanma payı
+            parkDesc = "çok katlı otopark: üst katta dik park (hedef 3. slot, kat yüksekliği 3 m, rampa ~9,5°, katlar üst üste)";
+            featNames.Add("çok katlı otopark (üst üste 2 kat)");
+            return true;
+        }
 
         private void ParallelObstacles(Vector2 c, int f, int count, int target, float slotLen, float slotWid)
         {
@@ -416,7 +478,54 @@ private int minGears;
                 return true;
             }
 
-            if (park == "PAR")
+            if (park == "RAMP" && WantMulti()) return BuildStacked(L, f);
+
+            if (park == "RAMP")
+            {
+                // E3: koridorun ucunda rampa + yükseltilmiş platform. Rampa (4 m geniş, 12 m uzun) 10 m'lik koridorun ortasından başlar, 8 m'lik platform uç kapağında biter;
+                // platformun çevresinde 5 m'lik boş zemin kalsın diye (kaldırım ve çit platform kenarına gelmesin) uç kısmı 20 m genişliğinde ek alanla geniş tutulur. Tek park yeri platformdadır. Tanıtma seviyesinde hedef rampanın karşısında ve platform 0,9 m; sonra hedef 2,5 m yana kayık ve platform 1,2 m.
+                bool rIntro = designNo == RampLevels[0];
+                float rh = rIntro ? 0.9f : 1.2f;
+                float rs = L.len - 15f;                 // rampa alt ucu
+                Vector2 ro = L.Pt(rs, 0f);
+                int rside = rIntro ? 0 : (Chance(0.5f) ? 1 : -1);
+                Vector2 c = L.Pt(rs + 15.5f, rside * 2.5f);
+                float yw = YawOf(f);
+                slotLine = "slot perp 1 " + F(c.x) + " " + F(c.y) + " " + F(yw) + " target=1";
+                rampLine = "ramp " + F(ro.x) + " " + F(ro.y) + " " + F(yw) + " h=" + F(rh);
+                // (E4 çok katlı yapı BuildStacked'te üretilir; bu dal yalnızca tek rampalı seviyelerdir)
+                hasRamp = true;
+                // Rampa korkulukları:
+                // Korkuluklar çözülebilirlik testinde engeldir: platforma yalnızca 4 m'lik rampadan girilir (RampBuilder korkuluklarıyla aynı konum).
+                for (int rsd = -1; rsd <= 1; rsd += 2)
+                {
+                    Vector2 rp = L.Pt(rs + 6f, rsd * 2.15f);
+                    AddBox(rp.x, rp.y, 0.25f, 6f, yw);
+                    Vector2 fp = L.Pt(rs + 12.15f, rsd * 3.5f);
+                    AddBox(fp.x, fp.y, 1.5f, 0.25f, yw);
+                }
+                {
+                    Vector2 eA = L.Pt(rs, -10f), eB = L.Pt(L.len + 10f, 10f);
+                    int ex0 = Mathf.RoundToInt(Mathf.Min(eA.x, eB.x)), ex1 = Mathf.RoundToInt(Mathf.Max(eA.x, eB.x));
+                    int ez0 = Mathf.RoundToInt(Mathf.Min(eA.y, eB.y)), ez1 = Mathf.RoundToInt(Mathf.Max(eA.y, eB.y));
+                    var ec = new HashSet<int>();
+                    AddRect(ec, ex0, ez0, ex1, ez1);
+                    for (int ej = 0; ej < segs.Count - 1; ej++)
+                        if (Near(ec, segs[ej].cells, 2)) return false;
+                    areas.Add(new[] { ex0, ez0, ex1, ez1 });
+                    foreach (int ek in ec) cells.Add(ek);
+                }
+                
+approach = L.Pt(rs + 7.5f, 0f);       // rampanın ortası; platform içi doğrulamayı LevelLayoutChecker yapar
+                minGears = rside == 0 ? 0 : 1;
+                L.reserved.Add(new[] { rs - 12f, L.len + 5f });   // rampa girişi önünde 12 m boş ve hizalanma payı
+                parkDesc = "rampa ucunda platformda dik park (" + (rIntro ? "hedef karşıda" : "hedef yana kayık") + ", platform " + F(rh) + " m)";
+                featNames.Add("rampa + platform");
+                return true;
+            }
+
+            
+if (park == "PAR")
             {
                 // Paralel park: koridorun sol yanında 5 m derinliğinde, 20 m uzunluğunda cep; içinde 3 slot (5,75 x 2,5 m) arka arkaya.
                 // Prefab sırası +X boyunca uzanır ve araç +X'e bakar; sol yana (f+3) yerleştirilince araç hareket yönüne bakar.
@@ -769,6 +878,7 @@ private bool BuildLayout()
                 float ab = 5f * Ri(loI, hiI);
                 int sd = u.dir == (s.dir + 1) % 4 ? 1 : -1;
                 float M = u.len;
+                if (hasRamp && !Free(w, Vector2.Dot(s.Pt(ab, 0f) - w.start, w.D) - 8f, Vector2.Dot(s.Pt(ab, 0f) - w.start, w.D) + 8f)) continue;   // E3: köprü rampa bölgesine girmesin
 
                 Vector2 pA = s.Pt(ab - 5f, 0f), pB = s.Pt(ab + 5f, sd * M);
                 int x0 = Mathf.RoundToInt(Mathf.Min(pA.x, pB.x)), x1 = Mathf.RoundToInt(Mathf.Max(pA.x, pB.x));
@@ -901,6 +1011,7 @@ private bool BuildLayout()
         private bool PlaceMechanics()
         {
             if (layoutLevel < 1) return true;
+            if (hasRamp) return true;   // E3: rampa seviyelerinde mekanik yok
             foreach (MechanicDef m in Mechanics)
             {
                 if (designNo != m.intro) continue;
@@ -949,6 +1060,7 @@ private bool BuildLayout()
                     return true;
                 }
                 case "oneway":
+                case "boom":
                 {
                     // Tek yönlü kapı: koridoru kapatan duvar + 4 m açıklık; açıklığa tek yönlü çubuk (fiziksel engel).
                     // Çubuk yalnızca seviyenin akış yönünde (dir=1) giden araca açılır, ters yönden gelen araç için kapalı kalır.
@@ -967,7 +1079,27 @@ private bool BuildLayout()
                     float yaw = ((extIdx + 3) % 4) * 90f;   // çubuğun uzama yönü; yerel +Z = (extIdx + 3) % 4
                     int dirArg = extIdx == (s.dir + 1) % 4 ? 1 : -1;   // yerel +Z akış yönüyle aynıysa 1, ters ise -1
                     Vector2 p = s.Pt(a, mm * tc);
-                    AddMechanic(kind, p, yaw, "dir=" + dirArg);
+                    // Açılıp kapanan bariyer (D3) aynı geçit düzenini kullanır (duvar kolları + 4 m açıklık); yön gözetmez, araç wait sn sensörde kalırsa kol kalkar.
+                    // Tanıtma seviyesinde bekleme kısa (0,6 sn), sonra 0,6-1,2 sn. Bekleyen araç için her zaman açılır: çözülebilirlik testi açıklığı açık sayar.
+                    string gateArgs = "dir=" + dirArg;
+                    if (kind == "boom") gateArgs = "wait=" + F(designNo == MechanicIntroLevel(kind) ? 0.6f : MRf(0.6f, 1.2f));
+                    AddMechanic(kind, p, yaw, gateArgs);
+                    return true;
+                }
+                case "ice":
+                {
+                    // Buz zemini (D4): koridoru boydan boya kaplayan kaygan şerit. Geçidi daraltmaz, yalnızca tutuşu düşürür;
+                    // bu yüzden çözülebilirlik testine engel eklenmez. Tanıtma seviyesinde kısa (6 m) ve hafif kaygan (0,55),
+                    // sonrasında 5-8 m ve 0,35-0,5. Şeridin önünde ve arkasında 2 m normal zemin kalır (kayıp toparlanma payı);
+                    // FindMechanicSpot dönüşlerden en az 5 m uzak durduğu için buz hiçbir köşeye taşmaz.
+                    bool introLevel = designNo == MechanicIntroLevel(kind);
+                    float len = introLevel ? 6f : Mathf.Round(MRf(5f, 8f));
+                    float grip = introLevel ? 0.55f : MRf(0.35f, 0.5f);
+                    float run = len * 0.5f + 2f;
+                    Seg s; float a;
+                    if (!FindMechanicSpot(run, run, out s, out a, 30)) return false;   // buz uzun düz parça ister: 14 yerine 30 deneme
+                    // Yerel +Z akış yönü (YawOf(dir)); w = koridor genişliği (10 m) eksi duvarlara taşmaması için pay.
+                    AddMechanic(kind, s.Pt(a, 0f), YawOf(s.dir), "len=" + F(len) + " w=9.6 grip=" + F(grip));
                     return true;
                 }
                 default: return false;
@@ -975,11 +1107,11 @@ private bool BuildLayout()
         }
 
         /// <summary>Koridorda boş bir yer bulur ve rezerve eder (TryPlace ile aynı kurallar).</summary>
-        private bool FindMechanicSpot(float pre, float post, out Seg seg, out float along)
+        private bool FindMechanicSpot(float pre, float post, out Seg seg, out float along, int attempts = 14)
         {
             seg = null; along = 0f;
             int n = segs.Count;
-            for (int attempt = 0; attempt < 14; attempt++)
+            for (int attempt = 0; attempt < attempts; attempt++)
             {
                 int si = MRi(0, n - 1);
                 Seg s = segs[si];
@@ -1562,6 +1694,8 @@ private void ApplyMovingLine(Seg s, float a)
             foreach (int[] a in areas) sb.Append("area " + a[0] + " " + a[1] + " " + a[2] + " " + a[3] + "\n");
             foreach (string w in walks) sb.Append(w + "\n");
             sb.Append(slotLine + "\n");
+            if (rampLine.Length > 0) sb.Append(rampLine + "\n");
+            foreach (string s in extraSpec) sb.Append(s + "\n");
             foreach (string s in body) sb.Append(s + "\n");
             foreach (string s in mechs) sb.Append(s + "\n");
             foreach (string s in decor) sb.Append(s + "\n");

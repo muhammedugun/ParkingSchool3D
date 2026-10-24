@@ -45,7 +45,11 @@ public class BlobShadow : MonoBehaviour
     [Tooltip("Güneş kaymasının üst sınırı (metre).")]
     [Min(0f)] [SerializeField] private float maxSunOffset = 1.5f;
 
-    private static Mesh sharedQuad;
+    private static readonly RaycastHit[] groundHits = new RaycastHit[16];
+    private const float RayStartAboveCenter = 0.4f;
+    private const float RayLength = 12f;
+    
+private static Mesh sharedQuad;
     private static Transform container;
     private static Material roundMaterial;
     private static Material boxMaterial;
@@ -163,13 +167,36 @@ public class BlobShadow : MonoBehaviour
         shadow.gameObject.SetActive(isActiveAndEnabled && !hiddenByOwner);
     }
 
-    private void Place()
+private void Place()
     {
         Vector3 center = transform.TransformPoint(localCenter);
+        float y = FindGroundY(center) + groundHeight;
         shadow.SetPositionAndRotation(
-            new Vector3(center.x + shift.x, groundHeight, center.z + shift.z),
+            new Vector3(center.x + shift.x, y, center.z + shift.z),
             Quaternion.Euler(0f, transform.eulerAngles.y, 0f));
         shadow.localScale = new Vector3(worldSize.x, 1f, worldSize.y);
+    }
+
+    /// <summary>Nesnenin hemen altındaki zemin yüksekliği (üst kat, rampa vb.). Kendi collider'larını ve trigger'ları yok sayar; zemin bulunamazsa 0.</summary>
+    private float FindGroundY(Vector3 center)
+    {
+        Vector3 origin = new Vector3(center.x, center.y + RayStartAboveCenter, center.z);
+        int count = Physics.RaycastNonAlloc(origin, Vector3.down, groundHits, RayLength,
+            Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+
+        float bestDistance = float.MaxValue;
+        float groundY = 0f;
+        for (int i = 0; i < count; i++)
+        {
+            RaycastHit hit = groundHits[i];
+            if (hit.collider == null || hit.collider.transform.IsChildOf(transform)) continue;
+            if (hit.distance < bestDistance)
+            {
+                bestDistance = hit.distance;
+                groundY = hit.point.y;
+            }
+        }
+        return groundY;
     }
 
     private void DestroyShadow()

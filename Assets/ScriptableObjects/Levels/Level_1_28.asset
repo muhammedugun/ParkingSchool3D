@@ -12,9 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4d32124be795fa648baf842671001948, type: 3}
   m_Name: Level_1_28
   m_EditorClassIdentifier: Assembly-CSharp::LevelData
-  classNo: 2
-  levelNo: 8
-  levelPrefab: {fileID: 3604581369088559214, guid: 35afa1da076f47b4da66c1c457d45925, type: 3}
+  classNo: 1
+  levelNo: 28
+  levelPrefab: {fileID: 3604581369088559214, guid: 1e550100282187e499e29a5a536f5785, type: 3}
   isTimed: 0
   timeLimitSeconds: 60
   isExam: 0

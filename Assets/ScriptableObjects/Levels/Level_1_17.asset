@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::LevelData
   classNo: 1
   levelNo: 17
-  levelPrefab: {fileID: 3604581369088559214, guid: 345c124a507dfd342a560830470e9ce7, type: 3}
+  levelPrefab: {fileID: 3604581369088559214, guid: a9d8923fe8a5adb44bb92badfcf15aba, type: 3}
   isTimed: 0
   timeLimitSeconds: 60
   isExam: 0

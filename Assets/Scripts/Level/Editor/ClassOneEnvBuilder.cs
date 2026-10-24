@@ -182,6 +182,9 @@ private static void ApplyGroundTheme(Transform ground, int theme)
         public readonly List<Item> items = new List<Item>();
         public readonly List<Item> decor = new List<Item>();
         public readonly List<MechItem> mechanics = new List<MechItem>();
+        public readonly List<RampItem> ramps = new List<RampItem>();
+        public bool hasStacked;                       // E4: üst üste binen çok katlı otopark
+        public float stackedX, stackedZ, stackedYaw;  // yapı çerçevesinin başlangıcı ve yönü
     }
 
     private struct Edge { public char dir; public float coord, mid; }
@@ -327,6 +330,35 @@ private static void ApplyGroundTheme(Transform ground, int theme)
                         if (mkv2.Length == 2) mech.args[mkv2[0]] = mkv2[1];
                     }
                     cur.mechanics.Add(mech);
+                    break;
+                }
+                case "ramp":
+                {
+                    // ramp x z [yaw] [h=1.2] [y0=0]  (E3/E4: geometriyi RampBuilder üretir; y0 > 0 üst kat rampasıdır)
+                    if (t.Length < 3) throw new InvalidOperationException("Eksik parametre: " + line);
+                    var ramp = new RampItem { x = F(t[1]), z = F(t[2]) };
+                    int ri = 3;
+                    if (t.Length > 3 && t[3].IndexOf('=') < 0) { ramp.yaw = F(t[3]); ri = 4; }
+                    for (; ri < t.Length; ri++)
+                    {
+                        string[] rkv = t[ri].Split('=');
+                        if (rkv.Length == 2 && rkv[0] == "h") ramp.h = Mathf.Clamp(F(rkv[1]), RampItem.MinHeight, RampItem.MaxHeight);
+                        else if (rkv.Length == 2 && rkv[0] == "y0") ramp.y0 = Mathf.Clamp(F(rkv[1]), 0f, RampItem.MaxBase);   // E4: üst kat rampasının alt ucu yüksekliği
+                    }
+                    float yawMod = ((ramp.yaw % 360f) + 360f) % 360f;
+                    if (Mathf.Abs(yawMod % 90f) > 0.01f && Mathf.Abs(yawMod % 90f - 90f) > 0.01f) throw new InvalidOperationException("ramp yaw 0/90/180/270 olmalı: " + line);
+                    ramp.yaw = Mathf.Round(yawMod / 90f) * 90f % 360f;
+                    cur.ramps.Add(ramp);
+                    break;
+                }
+                case "stacked":
+                {
+                    // stacked x z yaw  (E4: üst üste binen katlar; çerçeve başlangıcı ve yönü. Geometriyi StackedRampBuilder üretir)
+                    if (t.Length < 4) throw new InvalidOperationException("Eksik parametre: " + line);
+                    float sy = ((F(t[3]) % 360f) + 360f) % 360f;
+                    if (Mathf.Abs(sy % 90f) > 0.01f && Mathf.Abs(sy % 90f - 90f) > 0.01f) throw new InvalidOperationException("stacked yaw 0/90/180/270 olmalı: " + line);
+                    cur.hasStacked = true;
+                    cur.stackedX = F(t[1]); cur.stackedZ = F(t[2]); cur.stackedYaw = Mathf.Round(sy / 90f) * 90f % 360f;
                     break;
                 }
                 case "decor":
@@ -593,7 +625,8 @@ private static void ApplyGroundTheme(Transform ground, int theme)
         switch (kind)
         {
             case "oneway": return PiecesRoot + "/Mechanics/OneWayGate.prefab";   // D2 (prefab yoksa OneWayGatePrefabBuilder üretir)
-            // D3-D4'te eklenecek, ör: case "cone": return PiecesRoot + "/Mechanics/Cone_Knock.prefab";
+            case "boom": return PiecesRoot + "/Mechanics/BoomBarrier.prefab";   // D3 (prefab yoksa BoomBarrierPrefabBuilder üretir)
+            case "ice": return PiecesRoot + "/Mechanics/IcePatch.prefab";   // D4 (prefab yoksa IcePatchPrefabBuilder üretir)
             default: return null;
         }
     }
@@ -610,6 +643,8 @@ private static void ApplyGroundTheme(Transform ground, int theme)
         if (m.kind == "cone") return PlaceConeCluster(m, group);   // D1: yeni prefab gerekmez, mevcut Cone.prefab kümelenir
         string p = MechanicPrefabFor(m.kind);
         if (m.kind == "oneway" && p != null && AssetDatabase.LoadAssetAtPath<GameObject>(p) == null) Debug.Log(OneWayGatePrefabBuilder.Build());
+        if (m.kind == "boom" && p != null && AssetDatabase.LoadAssetAtPath<GameObject>(p) == null) Debug.Log(BoomBarrierPrefabBuilder.Build());
+        if (m.kind == "ice" && p != null && AssetDatabase.LoadAssetAtPath<GameObject>(p) == null) Debug.Log(IcePatchPrefabBuilder.Build());
         if (p == null)
         {
             Debug.LogWarning("Mekanik atlandı (prefab tanımlı değil): " + m.kind);
@@ -645,6 +680,28 @@ private static void ApplyGroundTheme(Transform ground, int theme)
     /// <summary>Her mekaniğin bileşen ayarı (D1-D4). Parametreler MechArg ile okunur.</summary>
     private static void ConfigureMechanic(GameObject inst, MechItem m)
     {
+        if (m.kind == "boom")
+        {
+            var boom = inst.GetComponent<BoomBarrier>();
+            if (boom != null)
+            {
+                var bso = new SerializedObject(boom);
+                bso.FindProperty("senseTime").floatValue = Mathf.Max(0f, MechArg(m, "wait", 0.8f));
+                bso.ApplyModifiedPropertiesWithoutUndo();
+            }
+        }
+        if (m.kind == "ice")
+        {
+            // Boyut kökün ölçeğiyle verilir (x = koridor genişliği, z = akış yönündeki uzunluk); prefab birim boyutludur.
+            inst.transform.localScale = new Vector3(Mathf.Clamp(MechArg(m, "w", 9.6f), 2f, 14f), 1f, Mathf.Clamp(MechArg(m, "len", 6f), 2f, 14f));
+            var ice = inst.GetComponent<IceZone>();
+            if (ice != null)
+            {
+                var iso = new SerializedObject(ice);
+                iso.FindProperty("gripMultiplier").floatValue = Mathf.Clamp(MechArg(m, "grip", 0.45f), 0.15f, 0.9f);
+                iso.ApplyModifiedPropertiesWithoutUndo();
+            }
+        }
         if (m.kind == "oneway")
         {
             var gate = inst.GetComponent<OneWayGate>();
@@ -936,6 +993,13 @@ private static void ApplyGroundTheme(Transform ground, int theme)
             // Mekanikler (D0): her tür PlaceMechanic içinde kendi yerleştirmesini yapar
             Transform mechGroup = Group(root.transform, "Mechanics"); ClearChildren(mechGroup);
             foreach (MechItem mechItem in spec.mechanics) PlaceMechanic(mechItem, mechGroup, edges);
+
+            // Rampa ve platform (E3): hedef ve slotlar platformdaysa yukarı alınır
+            RampBuilder.Apply(root.transform, floor, obstacles, slotGroup, spec.ramps, (qx, qz) => cells.Contains(Key(Mathf.FloorToInt(qx / Cell), Mathf.FloorToInt(qz / Cell))));
+
+            // Çok katlı otopark (E4): rampa, üst kat döşemesi, korkuluk, kolon; üst kattaki hedef ve araçlar yukarı alınır
+            if (spec.hasStacked)
+                Debug.Log("Çok katlı otopark: " + StackedRampBuilder.Apply(root.transform, StackedRampBuilder.StandardParams(new Vector2(spec.stackedX, spec.stackedZ), spec.stackedYaw)));
 
             // Doğma noktası
             Transform spawn = root.transform.Find("CarSpawnPoint");

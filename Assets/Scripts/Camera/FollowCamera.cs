@@ -32,6 +32,9 @@ public class FollowCamera : MonoBehaviour
     [Tooltip("Bakış noktasının araç merkezinden yüksekliği (m).")]
     [SerializeField] private float lookHeight = 0.4f;
 
+    [Tooltip("Eğimde (rampa) bakış noktasının araç eğimine göre kayma oranı. 0 = kapalı (eski davranış), 1 = tam. Düz zeminde etkisi yoktur.")]
+    [Range(0f, 1f)] [SerializeField] private float slopeLookFactor = 0.6f;
+
     [Header("Yumuşatma")]
     [Tooltip("Konum takibinin zaman sabiti (sn). 0 = sert takip. Büyük değer = kamera geride kalır.")]
     [Min(0f)] [SerializeField] private float positionLag = 0.08f;
@@ -77,6 +80,7 @@ public class FollowCamera : MonoBehaviour
     private Camera cam;
     private float baseFov;
     private float speedBlend;
+    private float smoothedSlope;
 
 
 
@@ -101,6 +105,7 @@ public void Snap()
         isReversing = false;
         reverseYaw = 0f;
         speedBlend = 0f;
+        smoothedSlope = Mathf.Clamp(target.forward.y, -0.5f, 0.5f);
         hasState = true;
         Apply();
     }
@@ -131,6 +136,7 @@ private void LateUpdate()
         float posK = positionLag > 0.0001f ? 1f - Mathf.Exp(-dt / positionLag) : 1f;
         smoothedPosition = Vector3.Lerp(smoothedPosition, target.position, posK);
 
+        smoothedSlope = Mathf.Lerp(smoothedSlope, Mathf.Clamp(target.forward.y, -0.5f, 0.5f), 1f - Mathf.Exp(-4f * dt));
         float yawK = 1f - Mathf.Exp(-rotationFollowSpeed * dt);
         smoothedYaw = Mathf.LerpAngle(smoothedYaw, target.eulerAngles.y, yawK);
 
@@ -161,6 +167,7 @@ private void Apply()
         Quaternion yawRotation = Quaternion.Euler(0f, smoothedYaw + reverseYaw, 0f);
         Vector3 cameraPosition = smoothedPosition + yawRotation * new Vector3(0f, height, -dist);
         Vector3 focusPoint = smoothedPosition + yawRotation * new Vector3(0f, lookHeight, ahead);
+        focusPoint += Vector3.up * (smoothedSlope * ahead * slopeLookFactor * Mathf.Cos(reverseYaw * Mathf.Deg2Rad));
 
         Vector3 toFocus = focusPoint - cameraPosition;
         transform.SetPositionAndRotation(cameraPosition, Quaternion.LookRotation(toFocus, Vector3.up));

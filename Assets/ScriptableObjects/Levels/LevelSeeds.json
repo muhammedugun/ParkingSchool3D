@@ -1,0 +1,364 @@
+{
+    "entries": [
+        {
+            "level": 1,
+            "seed": 36709,
+            "difficulty": 1,
+            "layout": "Snake",
+            "movingLine": true,
+            "movingCircle": true,
+            "date": "2026-10-24 18:26"
+        },
+        {
+            "level": 2,
+            "seed": 184700,
+            "difficulty": 1,
+            "layout": "Snake",
+            "movingLine": true,
+            "movingCircle": true,
+            "date": "2026-10-24 18:29"
+        },
+        {
+            "level": 3,
+            "seed": 740699,
+            "difficulty": 1,
+            "layout": "Open",
+            "movingLine": false,
+            "movingCircle": false,
+            "date": "2026-10-24 18:31"
+        },
+        {
+            "level": 4,
+            "seed": 756225,
+            "difficulty": 2,
+            "layout": "Cross",
+            "movingLine": true,
+            "movingCircle": true,
+            "date": "2026-10-24 18:26"
+        },
+        {
+            "level": 5,
+            "seed": 979790,
+            "difficulty": 2,
+            "layout": "Plaza",
+            "movingLine": true,
+            "movingCircle": true,
+            "date": "2026-10-24 18:26"
+        },
+        {
+            "level": 6,
+            "seed": 745944,
+            "difficulty": 2,
+            "layout": "Branch",
+            "movingLine": true,
+            "movingCircle": true,
+            "date": "2026-10-24 18:26"
+        },
+        {
+            "level": 7,
+            "seed": 98696,
+            "difficulty": 2,
+            "layout": "Hook",
+            "movingLine": true,
+            "movingCircle": false,
+            "date": "2026-10-24 18:32"
+        },
+        {
+            "level": 8,
+            "seed": 600140,
+            "difficulty": 3,
+            "layout": "Cross",
+            "movingLine": true,
+            "movingCircle": true,
+            "date": "2026-10-24 18:26"
+        },
+        {
+            "level": 9,
+            "seed": 385382,
+            "difficulty": 3,
+            "layout": "Ring",
+            "movingLine": true,
+            "movingCircle": true,
+            "date": "2026-10-24 18:26"
+        },
+        {
+            "level": 10,
+            "seed": 914743,
+            "difficulty": 3,
+            "layout": "Plaza",
+            "movingLine": true,
+            "movingCircle": true,
+            "date": "2026-10-24 18:26"
+        },
+        {
+            "level": 11,
+            "seed": 413605,
+            "difficulty": 3,
+            "layout": "Hook",
+            "movingLine": true,
+            "movingCircle": true,
+            "date": "2026-10-24 18:26"
+        },
+        {
+            "level": 12,
+            "seed": 389218,
+            "difficulty": 4,
+            "layout": "Branch",
+            "movingLine": true,
+            "movingCircle": true,
+            "date": "2026-10-24 18:26"
+        },
+        {
+            "level": 13,
+            "seed": 68747,
+            "difficulty": 4,
+            "layout": "Cross",
+            "movingLine": true,
+            "movingCircle": true,
+            "date": "2026-10-24 18:26"
+        },
+        {
+            "level": 14,
+            "seed": 342802,
+            "difficulty": 4,
+            "layout": "Ring",
+            "movingLine": true,
+            "movingCircle": true,
+            "date": "2026-10-24 18:26"
+        },
+        {
+            "level": 15,
+            "seed": 301935,
+            "difficulty": 4,
+            "layout": "Plaza",
+            "movingLine": true,
+            "movingCircle": true,
+            "date": "2026-10-24 18:27"
+        },
+        {
+            "level": 16,
+            "seed": 317150,
+            "difficulty": 4,
+            "layout": "Hook",
+            "movingLine": true,
+            "movingCircle": true,
+            "date": "2026-10-24 18:27"
+        },
+        {
+            "level": 17,
+            "seed": 725432,
+            "difficulty": 5,
+            "layout": "Cross",
+            "movingLine": true,
+            "movingCircle": true,
+            "date": "2026-10-24 18:27"
+        },
+        {
+            "level": 18,
+            "seed": 246558,
+            "difficulty": 5,
+            "layout": "Open",
+            "movingLine": true,
+            "movingCircle": true,
+            "date": "2026-10-24 18:27"
+        },
+        {
+            "level": 19,
+            "seed": 556135,
+            "difficulty": 5,
+            "layout": "Branch",
+            "movingLine": true,
+            "movingCircle": true,
+            "date": "2026-10-24 18:27"
+        },
+        {
+            "level": 20,
+            "seed": 262191,
+            "difficulty": 5,
+            "layout": "Hook",
+            "movingLine": true,
+            "movingCircle": true,
+            "date": "2026-10-24 18:27"
+        },
+        {
+            "level": 21,
+            "seed": 989434,
+            "difficulty": 6,
+            "layout": "Plaza",
+            "movingLine": true,
+            "movingCircle": true,
+            "date": "2026-10-24 18:27"
+        },
+        {
+            "level": 22,
+            "seed": 712074,
+            "difficulty": 6,
+            "layout": "Ring",
+            "movingLine": true,
+            "movingCircle": true,
+            "date": "2026-10-24 18:27"
+        },
+        {
+            "level": 23,
+            "seed": 951782,
+            "difficulty": 6,
+            "layout": "Branch",
+            "movingLine": true,
+            "movingCircle": true,
+            "date": "2026-10-24 18:27"
+        },
+        {
+            "level": 24,
+            "seed": 634213,
+            "difficulty": 6,
+            "layout": "Hook",
+            "movingLine": true,
+            "movingCircle": true,
+            "date": "2026-10-24 18:27"
+        },
+        {
+            "level": 25,
+            "seed": 465713,
+            "difficulty": 7,
+            "layout": "Ring",
+            "movingLine": true,
+            "movingCircle": true,
+            "date": "2026-10-24 18:27"
+        },
+        {
+            "level": 26,
+            "seed": 990256,
+            "difficulty": 7,
+            "layout": "Plaza",
+            "movingLine": true,
+            "movingCircle": true,
+            "date": "2026-10-24 18:27"
+        },
+        {
+            "level": 27,
+            "seed": 313387,
+            "difficulty": 7,
+            "layout": "Open",
+            "movingLine": true,
+            "movingCircle": true,
+            "date": "2026-10-24 18:27"
+        },
+        {
+            "level": 28,
+            "seed": 512926,
+            "difficulty": 7,
+            "layout": "Hook",
+            "movingLine": true,
+            "movingCircle": true,
+            "date": "2026-10-24 18:27"
+        },
+        {
+            "level": 29,
+            "seed": 14059,
+            "difficulty": 7,
+            "layout": "Ring",
+            "movingLine": true,
+            "movingCircle": true,
+            "date": "2026-10-24 18:27"
+        },
+        {
+            "level": 30,
+            "seed": 811410,
+            "difficulty": 8,
+            "layout": "Branch",
+            "movingLine": true,
+            "movingCircle": true,
+            "date": "2026-10-24 18:27"
+        },
+        {
+            "level": 31,
+            "seed": 7042,
+            "difficulty": 8,
+            "layout": "Plaza",
+            "movingLine": true,
+            "movingCircle": true,
+            "date": "2026-10-24 18:27"
+        },
+        {
+            "level": 32,
+            "seed": 896097,
+            "difficulty": 8,
+            "layout": "Cross",
+            "movingLine": true,
+            "movingCircle": true,
+            "date": "2026-10-24 18:27"
+        },
+        {
+            "level": 33,
+            "seed": 2670,
+            "difficulty": 8,
+            "layout": "Hook",
+            "movingLine": true,
+            "movingCircle": true,
+            "date": "2026-10-24 18:27"
+        },
+        {
+            "level": 34,
+            "seed": 347565,
+            "difficulty": 9,
+            "layout": "Open",
+            "movingLine": true,
+            "movingCircle": true,
+            "date": "2026-10-24 18:27"
+        },
+        {
+            "level": 35,
+            "seed": 696204,
+            "difficulty": 9,
+            "layout": "Cross",
+            "movingLine": true,
+            "movingCircle": true,
+            "date": "2026-10-24 18:27"
+        },
+        {
+            "level": 36,
+            "seed": 696277,
+            "difficulty": 9,
+            "layout": "Ring",
+            "movingLine": true,
+            "movingCircle": true,
+            "date": "2026-10-24 18:27"
+        },
+        {
+            "level": 37,
+            "seed": 421690,
+            "difficulty": 9,
+            "layout": "Plaza",
+            "movingLine": true,
+            "movingCircle": true,
+            "date": "2026-10-24 18:27"
+        },
+        {
+            "level": 38,
+            "seed": 988180,
+            "difficulty": 10,
+            "layout": "Hook",
+            "movingLine": true,
+            "movingCircle": true,
+            "date": "2026-10-24 18:27"
+        },
+        {
+            "level": 39,
+            "seed": 703031,
+            "difficulty": 10,
+            "layout": "Open",
+            "movingLine": true,
+            "movingCircle": true,
+            "date": "2026-10-24 18:27"
+        },
+        {
+            "level": 40,
+            "seed": 35018,
+            "difficulty": 10,
+            "layout": "Ring",
+            "movingLine": true,
+            "movingCircle": true,
+            "date": "2026-10-24 18:27"
+        }
+    ]
+}
