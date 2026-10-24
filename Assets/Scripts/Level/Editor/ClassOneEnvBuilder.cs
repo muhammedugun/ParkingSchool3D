@@ -20,9 +20,11 @@ using UnityEngine;
 ///   area x0 z0 x1 z1                  5 m ızgaraya oturan asfalt dikdörtgeni (birleşimi arena olur)
 ///   walk N|E|S|W kenarKoordinat a b [school]
 ///                                     dış kenarda kaldırım (+ çit +2 m ötede); school: ortasına okul binası
-///   slot perp|angL|angR adet x z yaw target=i [empty=i,j]
+///   slot perp|angL|angR|par adet x z yaw target=i [empty=i,j]
 ///                                     park yeri sırası (x z: perp için sıra merkezi, çapraz için koridor kenarının ortası)
 ///                                     target = hedef yer (1..adet), diğer yerlere park halindeki araç gelir (empty hariç)
+///                                     reverse (isteğe bağlı) = zorunlu geri girişli park: hedefin yön kuralı ReverseOnly olur, araç burnu slotun dışına bakarak park etmeli.
+///                                     Yalnızca dik slotlarda (perp) anlamlıdır ve slotun önünde dönüş/geri manevra alanı olmalıdır (yan cep ya da açık saha; uç koridor değil).
 ///   wallh z x0 x1 | wallv x z0 z1     tuğla duvar hattı (uç çite değmiyorsa sütun)
 ///   coneh z x0 x1 [adım] | conev x z0 z1 [adım]
 ///   cone x z | car x z [yaw] | pillar x z | barrier2/barrier3/barrier_construction x z yaw
@@ -54,6 +56,7 @@ public static class ClassOneEnvBuilder
     private sealed class SlotSpec
     {
         public string kind; public int count; public float x, z, yaw; public int target = 1;
+        public bool reverse;   // true: hedef ParkingDirectionRule.ReverseOnly (araç geri geri girmek zorunda)
         public readonly HashSet<int> empty = new HashSet<int>();
     }
     private sealed class Item
@@ -66,18 +69,28 @@ public static class ClassOneEnvBuilder
     }
 
     // Seviye temasi: 0 cim (varsayilan, dokunulmaz), 1 asfalt, 2 kum, 3 kar. Zemin icin tema materyali uretilir ve atanir.
-    private static void ApplyGroundTheme(Transform ground, int theme)
+private static void ApplyGroundTheme(Transform ground, int theme)
     {
-        if (ground == null || theme <= 0) return;
+        if (ground == null) return;
         Renderer r = ground.GetComponentInChildren<Renderer>();
         if (r == null) return;
+
+        const string grassPath = "Assets/Materials/Level/Level_Grass.mat";
+        Material grass = AssetDatabase.LoadAssetAtPath<Material>(grassPath);
+
+        // Tema 0 (cim): zemini her uretimde acikca cim materyaline geri al (onceki temadan kalan renk kalmasin).
+        if (theme <= 0 || theme > 3)
+        {
+            if (grass != null) r.sharedMaterial = grass;
+            return;
+        }
+
         Color c;
         switch (theme)
         {
             case 1: c = new Color(0.24f, 0.25f, 0.27f); break;
             case 2: c = new Color(0.84f, 0.72f, 0.48f); break;
-            case 3: c = new Color(0.90f, 0.94f, 0.98f); break;
-            default: return;
+            default: c = new Color(0.90f, 0.94f, 0.98f); break;
         }
         const string dir = "Assets/Materials/LevelThemes";
         if (!AssetDatabase.IsValidFolder("Assets/Materials")) AssetDatabase.CreateFolder("Assets", "Materials");
@@ -86,18 +99,80 @@ public static class ClassOneEnvBuilder
         Material m = AssetDatabase.LoadAssetAtPath<Material>(path);
         if (m == null)
         {
-            m = new Material(r.sharedMaterial);
-            if (m.HasProperty("_BaseMap")) m.SetTexture("_BaseMap", null);
-            if (m.HasProperty("_MainTex")) m.SetTexture("_MainTex", null);
-            if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", c);
-            if (m.HasProperty("_Color")) m.SetColor("_Color", c);
+            m = new Material(grass != null ? grass : r.sharedMaterial);
             AssetDatabase.CreateAsset(m, path);
         }
+        // Materyal onceden varsa da doku ve renk her seferinde zorlanir (eski renk onbellekte kalmasin).
+        if (m.HasProperty("_BaseMap")) m.SetTexture("_BaseMap", null);
+        if (m.HasProperty("_MainTex")) m.SetTexture("_MainTex", null);
+        if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", c);
+        if (m.HasProperty("_Color")) m.SetColor("_Color", c);
+        EditorUtility.SetDirty(m);
         r.sharedMaterial = m;
     }
 
+/// <summary>
+    /// Kaldırım teması (C4): Curb_Straight ve Sidewalk_Slab örneklerindeki Level_Concrete (yan) ve Level_ConcreteTop (üst)
+    /// materyallerini tema materyalleriyle değiştirir. Tema 0 (çim) dokunulmaz, eski gri beton kalır.
+    /// Materyaller Assets/Materials/LevelThemes altında üretilir; renk her üretimde yeniden yazılır (eski renk kalmasın).
+    /// 1 asfalt: açık beton. 2 kum: kumtaşı. 3 kar: soğuk gri-mavi yan, buzlu açık üst.
+    /// </summary>
+    private static void ApplyCurbTheme(GameObject piece, int theme)
+    {
+        if (piece == null || theme < 1 || theme > 3) return;
+        Color side, top;
+        switch (theme)
+        {
+            case 1: side = new Color(0.74f, 0.74f, 0.76f); top = new Color(0.86f, 0.86f, 0.88f); break;
+            case 2: side = new Color(0.66f, 0.46f, 0.30f); top = new Color(0.80f, 0.62f, 0.42f); break;
+            default: side = new Color(0.38f, 0.43f, 0.52f); top = new Color(0.68f, 0.75f, 0.86f); break;
+        }
+        Material sideMat = ThemeCurbMaterial(theme, "Side", "Assets/Materials/Level/Level_Concrete.mat", side);
+        Material topMat = ThemeCurbMaterial(theme, "Top", "Assets/Materials/Level/Level_ConcreteTop.mat", top);
+        if (sideMat == null || topMat == null) return;
+        foreach (Renderer r in piece.GetComponentsInChildren<Renderer>())
+        {
+            Material[] mats = r.sharedMaterials;
+            for (int i = 0; i < mats.Length; i++)
+            {
+                if (mats[i] == null) continue;
+                if (mats[i].name == "Level_Concrete") mats[i] = sideMat;
+                else if (mats[i].name == "Level_ConcreteTop") mats[i] = topMat;
+            }
+            r.sharedMaterials = mats;
+        }
+    }
+
+    private static Material ThemeCurbMaterial(int theme, string part, string sourcePath, Color c)
+    {
+        const string dir = "Assets/Materials/LevelThemes";
+        if (!AssetDatabase.IsValidFolder("Assets/Materials")) AssetDatabase.CreateFolder("Assets", "Materials");
+        if (!AssetDatabase.IsValidFolder(dir)) AssetDatabase.CreateFolder("Assets/Materials", "LevelThemes");
+        string path = dir + "/Curb_Theme" + theme + "_" + part + ".mat";
+        Material m = AssetDatabase.LoadAssetAtPath<Material>(path);
+        if (m == null)
+        {
+            Material src = AssetDatabase.LoadAssetAtPath<Material>(sourcePath);
+            if (src == null) return null;
+            m = new Material(src);
+            AssetDatabase.CreateAsset(m, path);
+        }
+        if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", c);
+        if (m.HasProperty("_Color")) m.SetColor("_Color", c);
+        EditorUtility.SetDirty(m);
+        return m;
+    }
+
+
     
-private sealed class Spec
+/// <summary>D0: 'mechanic &lt;tür&gt; x z [yaw] [anahtar=değer ...]' satırı. Türe özgü parametreler args içinde tutulur.</summary>
+    private sealed class MechItem
+    {
+        public string kind; public float x, z, yaw;
+        public readonly Dictionary<string, string> args = new Dictionary<string, string>();
+    }
+
+    private sealed class Spec
     {
         public int levelNo, minGears, theme;
         public float spawnX, spawnZ, spawnYaw;
@@ -106,6 +181,7 @@ private sealed class Spec
         public readonly List<SlotSpec> slots = new List<SlotSpec>();
         public readonly List<Item> items = new List<Item>();
         public readonly List<Item> decor = new List<Item>();
+        public readonly List<MechItem> mechanics = new List<MechItem>();
     }
 
     private struct Edge { public char dir; public float coord, mid; }
@@ -186,6 +262,7 @@ private sealed class Spec
                     {
                         string[] kv = t[i].Split('=');
                         if (kv[0] == "target") s.target = int.Parse(kv[1], CultureInfo.InvariantCulture);
+                        else if (kv[0] == "reverse") s.reverse = true;
                         else if (kv[0] == "empty") foreach (string e in kv[1].Split(',')) s.empty.Add(int.Parse(e, CultureInfo.InvariantCulture));
                     }
                     cur.slots.Add(s);
@@ -235,6 +312,21 @@ private sealed class Spec
                         }
                     }
                     cur.items.Add(mv);
+                    break;
+                }
+                case "mechanic":
+                {
+                    // mechanic <tür> x z [yaw] [anahtar=değer ...]
+                    if (t.Length < 4) throw new InvalidOperationException("Eksik parametre: " + line);
+                    var mech = new MechItem { kind = t[1], x = F(t[2]), z = F(t[3]) };
+                    int mi = 4;
+                    if (t.Length > 4 && t[4].IndexOf('=') < 0) { mech.yaw = F(t[4]); mi = 5; }
+                    for (; mi < t.Length; mi++)
+                    {
+                        string[] mkv2 = t[mi].Split('=');
+                        if (mkv2.Length == 2) mech.args[mkv2[0]] = mkv2[1];
+                    }
+                    cur.mechanics.Add(mech);
                     break;
                 }
                 case "decor":
@@ -374,6 +466,194 @@ private sealed class Spec
             case "sign_street": return DecorRoot + "/Signs/Decor_Sign_Street.prefab";
             case "sign_warning": return DecorRoot + "/Signs/Decor_Sign_Warning.prefab";
             default: return null;
+        }
+    }
+
+/// <summary>
+    /// Tema 1-3'te ağaç ve çalı türlerini temaya uygun prefaba çevirir (C3). Tema 0 ve eşlenmeyen türler için null döner (DecorPath kullanılır).
+    /// Eşleme builder'da yapıldığı için generator'ın rastgele sayı dizisi ve eski seed'ler değişmez.
+    /// 1 asfalt: direk ve tabela. 2 kum: kaya ve kuru ağaç, çalı yerine kaya. 3 kar: karlı çam, çalı yerine kar yığını.
+    /// </summary>
+    private static string ThemedDecorPath(string kind, int theme)
+    {
+        switch (theme)
+        {
+            case 1:
+                switch (kind)
+                {
+                    case "tree_oak": return DecorRoot + "/Lights/Decor_LightPost_Modern.prefab";
+                    case "tree": return DecorRoot + "/Lights/Decor_LightPost_Square.prefab";
+                    case "tree_simple":
+                    case "tree_small": return DecorRoot + "/Signs/Decor_Sign_Street.prefab";
+                }
+                break;
+            case 2:
+                switch (kind)
+                {
+                    case "tree_oak": return DecorRoot + "/Trees/Decor_Tree_Rock.prefab";
+                    case "tree": return DecorRoot + "/Trees/Decor_Tree_DryLong.prefab";
+                    case "tree_simple":
+                    case "tree_small": return DecorRoot + "/Trees/Decor_Tree_DryShort.prefab";
+                    case "bush_small": return DecorRoot + "/Bushes/Decor_Bush_Rock_Small.prefab";
+                    case "bush": return DecorRoot + "/Bushes/Decor_Bush_Rock.prefab";
+                    case "bush_large": return DecorRoot + "/Bushes/Decor_Bush_Rock_Large.prefab";
+                }
+                break;
+            case 3:
+                switch (kind)
+                {
+                    case "tree_oak":
+                    case "tree": return DecorRoot + "/Trees/Decor_Tree_SnowTall.prefab";
+                    case "tree_simple":
+                    case "tree_small": return DecorRoot + "/Trees/Decor_Tree_SnowShort.prefab";
+                    case "bush_small": return DecorRoot + "/Bushes/Decor_Bush_Snow_Small.prefab";
+                    case "bush": return DecorRoot + "/Bushes/Decor_Bush_Snow.prefab";
+                    case "bush_large": return DecorRoot + "/Bushes/Decor_Bush_Snow_Large.prefab";
+                }
+                break;
+        }
+        return null;
+    }
+
+    // ------------------------------------------------------------------ C5: EK DEKOR
+
+    private struct ExtraDef
+    {
+        public string name; public float weight;
+        public ExtraDef(string name, float weight) { this.name = name; this.weight = weight; }
+    }
+
+    // Tema başına ek dekor havuzu (indeks = tema: 0 çim, 1 asfalt, 2 kum, 3 kar). weight: havuz içinde göreceli seçilme ağırlığı.
+    // "Kısa" havuz çalı noktalarının, "uzun" havuz ağaç noktalarının yerine geçer. Prefablar LevelDecorBuilder.BuildThemeExtraSet ile üretilir.
+    private static readonly ExtraDef[][] ExtraShort =
+    {
+        new[] { new ExtraDef("Decor_Extra_Box", 1f), new ExtraDef("Decor_Extra_Flowers", 2f), new ExtraDef("Decor_Extra_FlowersTall", 2f) },
+        new[] { new ExtraDef("Decor_Extra_Parasol", 1f), new ExtraDef("Decor_Extra_Awning", 1f) },
+        new[] { new ExtraDef("Decor_Extra_Stones", 3f), new ExtraDef("Decor_Extra_Log", 2f), new ExtraDef("Decor_Extra_CactusShort", 2f) },
+        new[] { new ExtraDef("Decor_Extra_RocksMedium", 2f), new ExtraDef("Decor_Extra_RocksSmall", 2f), new ExtraDef("Decor_Extra_SnowFlat", 3f) }
+    };
+    private static readonly ExtraDef[][] ExtraTall =
+    {
+        null,
+        null,
+        new[] { new ExtraDef("Decor_Extra_CactusTall", 2f), new ExtraDef("Decor_Extra_PalmTall", 1f), new ExtraDef("Decor_Extra_PalmShort", 1f) },
+        null
+    };
+    // Seçilme oranı: ilgili türdeki bir noktanın ek dekora dönme olasılığı (0 = hiç).
+    private static readonly float[] ExtraShortRate = { 0.35f, 0.5f, 0.45f, 0.45f };
+    private static readonly float[] ExtraTallRate = { 0f, 0f, 0.3f, 0f };
+
+    private static float Hash01(float x, float z, float salt)
+    {
+        float h = Mathf.Sin(x * 12.9898f + z * 78.233f + salt * 37.719f) * 43758.5453f;
+        return h - Mathf.Floor(h);
+    }
+
+    /// <summary>
+    /// Çalı ve ağaç türlerindeki bir dekor noktası için ek dekor prefab yolu; seçilmediyse (ya da prefab henüz üretilmediyse) null.
+    /// Karar konumdan türetilen sabit bir hash'tir: generator'ın rastgele sayı dizisi ve eski seed'ler değişmez, aynı seviye hep aynı çıkar.
+    /// </summary>
+    private static string ExtraDecorPath(string kind, int theme, float x, float z)
+    {
+        if (theme < 0 || theme > 3) return null;
+        bool isBush = kind == "bush" || kind == "bush_large" || kind == "bush_small";
+        bool isTree = kind == "tree_oak" || kind == "tree" || kind == "tree_simple" || kind == "tree_small";
+        if (!isBush && !isTree) return null;
+
+        ExtraDef[] pool = isBush ? ExtraShort[theme] : ExtraTall[theme];
+        float rate = isBush ? ExtraShortRate[theme] : ExtraTallRate[theme];
+        if (pool == null || rate <= 0f) return null;
+        if (Hash01(x, z, 1.7f) >= rate) return null;
+
+        float total = 0f;
+        foreach (ExtraDef e in pool) total += e.weight;
+        float pick = Hash01(x, z, 5.3f) * total;
+        foreach (ExtraDef e in pool)
+        {
+            pick -= e.weight;
+            if (pick > 0f) continue;
+            string path = DecorRoot + "/Extras/" + e.name + ".prefab";
+            return AssetDatabase.LoadAssetAtPath<GameObject>(path) != null ? path : null;
+        }
+        return null;
+    }
+
+    /// <summary>Temalı dekorda konumdan türetilen sabit (tohumsuz, tekrarlanabilir) rastgele yön: direkler ve kayalar hep aynı yöne bakmasın.</summary>
+    private static float ThemedYaw(float x, float z)
+    {
+        float h = Mathf.Sin(x * 12.9898f + z * 78.233f) * 43758.5453f;
+        return Mathf.Round((h - Mathf.Floor(h)) * 24f) * 15f;
+    }
+
+
+    // ------------------------------------------------------------------ MEKANİKLER (D0)
+
+    private static string MechanicPrefabFor(string kind)
+    {
+        switch (kind)
+        {
+            case "oneway": return PiecesRoot + "/Mechanics/OneWayGate.prefab";   // D2 (prefab yoksa OneWayGatePrefabBuilder üretir)
+            // D3-D4'te eklenecek, ör: case "cone": return PiecesRoot + "/Mechanics/Cone_Knock.prefab";
+            default: return null;
+        }
+    }
+
+    private static float MechArg(MechItem m, string key, float def)
+    {
+        string v;
+        return m.args.TryGetValue(key, out v) ? F(v) : def;
+    }
+
+    /// <summary>Mekanik yerleştirme giriş noktası. Prefabı henüz tanımlı olmayan tür atlanır (uyarı verilir), seviye üretimi bozulmaz.</summary>
+    private static GameObject PlaceMechanic(MechItem m, Transform group, List<Edge> edges)
+    {
+        if (m.kind == "cone") return PlaceConeCluster(m, group);   // D1: yeni prefab gerekmez, mevcut Cone.prefab kümelenir
+        string p = MechanicPrefabFor(m.kind);
+        if (m.kind == "oneway" && p != null && AssetDatabase.LoadAssetAtPath<GameObject>(p) == null) Debug.Log(OneWayGatePrefabBuilder.Build());
+        if (p == null)
+        {
+            Debug.LogWarning("Mekanik atlandı (prefab tanımlı değil): " + m.kind);
+            return null;
+        }
+        GameObject inst = Place(p, group, m.x, m.z, m.yaw);
+        inst.name = "Mechanic_" + m.kind + "_" + m.x.ToString("0.0", CultureInfo.InvariantCulture) + "_" + m.z.ToString("0.0", CultureInfo.InvariantCulture);
+        ConfigureMechanic(inst, m);
+        return inst;
+    }
+
+    /// <summary>
+    /// D1: koni kümesi. Mevcut fizikli Cone.prefab (Rigidbody, sert çarpmada ceza sayılır, hafif temas sayılmaz) 3-6 adet kümelenir:
+    /// ilk koni merkezde, kalanlar spacing*0.9 yarıçaplı halkada. Parametreler: n (3-6), spacing (m, varsayılan 1,2).
+    /// </summary>
+    private static GameObject PlaceConeCluster(MechItem m, Transform group)
+    {
+        int n = Mathf.Clamp(Mathf.RoundToInt(MechArg(m, "n", 3f)), 1, 6);
+        float spacing = Mathf.Clamp(MechArg(m, "spacing", 1.2f), 0.8f, 2f);
+        var root = new GameObject("Mechanic_cone_" + m.x.ToString("0.0", CultureInfo.InvariantCulture) + "_" + m.z.ToString("0.0", CultureInfo.InvariantCulture));
+        root.transform.SetParent(group, false);
+        root.transform.localPosition = new Vector3(m.x, 0f, m.z);
+        root.transform.localRotation = Quaternion.Euler(0f, m.yaw, 0f);
+        for (int i = 0; i < n; i++)
+        {
+            float ang = n <= 1 ? 0f : (i - 1) * 2f * Mathf.PI / (n - 1);
+            float r = i == 0 ? 0f : spacing * 0.9f;
+            Place(PrefabFor("cone"), root.transform, Mathf.Cos(ang) * r, Mathf.Sin(ang) * r, i * 37f);
+        }
+        return root;
+    }
+
+    /// <summary>Her mekaniğin bileşen ayarı (D1-D4). Parametreler MechArg ile okunur.</summary>
+    private static void ConfigureMechanic(GameObject inst, MechItem m)
+    {
+        if (m.kind == "oneway")
+        {
+            var gate = inst.GetComponent<OneWayGate>();
+            if (gate != null)
+            {
+                var gso = new SerializedObject(gate);
+                gso.FindProperty("allowedDirection").floatValue = MechArg(m, "dir", 1f) < 0f ? -1f : 1f;
+                gso.ApplyModifiedPropertiesWithoutUndo();
+            }
         }
     }
 
@@ -522,8 +802,8 @@ private sealed class Spec
                 if (walk != null)
                 {
                     float yaw = OutYaw(e.dir);
-                    Place(PiecesRoot + "/Curbs/Curb_Straight_5m.prefab", curb, ex - ox * 0.6f, ez - oz * 0.6f, yaw);
-                    Place(PiecesRoot + "/Curbs/Sidewalk_Slab_5x2.prefab", curb, ex + ox * 0.7f, ez + oz * 0.7f, yaw);
+                    ApplyCurbTheme(Place(PiecesRoot + "/Curbs/Curb_Straight_5m.prefab", curb, ex - ox * 0.6f, ez - oz * 0.6f, yaw), spec.theme);
+                    ApplyCurbTheme(Place(PiecesRoot + "/Curbs/Sidewalk_Slab_5x2.prefab", curb, ex + ox * 0.7f, ez + oz * 0.7f, yaw), spec.theme);
                     Place(PiecesRoot + "/Fences/Fence_Metal_5m.prefab", boundary, ex + ox * 2.0f, ez + oz * 2.0f, fenceYaw);
                 }
                 else
@@ -541,7 +821,14 @@ private sealed class Spec
                 float pz = horizontal ? w.coord + OutZ(w.dir) * 3.2f : mid;
                 Place(DecorPath("school"), decor, px, pz, OutYaw(w.dir));
             }
-            foreach (Item d in spec.decor) Place(DecorPath(d.kind), decor, d.x, d.z, d.yaw);
+            foreach (Item d in spec.decor)
+            {
+                string extra = ExtraDecorPath(d.kind, spec.theme, d.x, d.z);   // C5: çalı ve ağaç noktalarının bir kısmı ek dekora döner
+                if (extra != null) { Place(extra, decor, d.x, d.z, ThemedYaw(d.x, d.z)); continue; }
+                string themed = ThemedDecorPath(d.kind, spec.theme);
+                if (themed != null) Place(themed, decor, d.x, d.z, ThemedYaw(d.x, d.z));
+                else Place(DecorPath(d.kind), decor, d.x, d.z, d.yaw);
+            }
 
             // Park yerleri ve hedef
             Transform slotGroup = root.transform.Find("ParkingSlot");
@@ -562,7 +849,9 @@ private sealed class Spec
                 slotNo++;
                 string prefabName = s.kind == "perp"
                     ? "Slot_Perp_x" + s.count + "_Comfortable"
-                    : "Slot_Angled45_x" + s.count + "_Comfortable_" + (s.kind == "angL" ? "L" : "R");
+                    : s.kind == "par"
+                        ? "Slot_Parallel_x" + s.count + "_Comfortable"
+                        : "Slot_Angled45_x" + s.count + "_Comfortable_" + (s.kind == "angL" ? "L" : "R");
                 GameObject slot = Place(PiecesRoot + "/Slots/" + prefabName + ".prefab", slotGroup, s.x, s.z, s.yaw);
 
                 for (int i = 1; i <= s.count; i++)
@@ -576,6 +865,12 @@ private sealed class Spec
                     {
                         target.transform.localPosition = new Vector3(p.x, 0f, p.z);
                         target.transform.localRotation = Quaternion.Euler(0f, yaw, 0f);
+                        if (s.kind == "par")
+                        {
+                            var lm = AssetDatabase.LoadAssetAtPath<LevelMetrics>("Assets/ScriptableObjects/LevelMetrics.asset");
+                            if (lm != null) target.SetSize(lm.ParallelSlotWidth(MetricTolerance.Comfortable), lm.ParallelSlotLength(MetricTolerance.Comfortable));
+                        }
+                        if (s.reverse) target.SetDirectionRule(ParkingDirectionRule.ReverseOnly);   // yalnızca geri geri park (burun slotun dışına bakar)
                         targetPlaced = true;
                     }
                     else if (i != s.target && !s.empty.Contains(i))
@@ -637,6 +932,10 @@ private sealed class Spec
                     }
                 }
             }
+
+            // Mekanikler (D0): her tür PlaceMechanic içinde kendi yerleştirmesini yapar
+            Transform mechGroup = Group(root.transform, "Mechanics"); ClearChildren(mechGroup);
+            foreach (MechItem mechItem in spec.mechanics) PlaceMechanic(mechItem, mechGroup, edges);
 
             // Doğma noktası
             Transform spawn = root.transform.Find("CarSpawnPoint");

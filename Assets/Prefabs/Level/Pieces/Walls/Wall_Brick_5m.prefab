@@ -13,7 +13,7 @@ GameObject:
   - component: {fileID: 1661303171628796830}
   - component: {fileID: 1506045884340245698}
   - component: {fileID: 8750854784121489988}
-  - component: {fileID: 4764919163625028097}
+  - component: {fileID: 8382592741322484330}
   m_Layer: 0
   m_Name: Wall_Brick_5m
   m_TagString: Untagged
@@ -132,7 +132,7 @@ MonoBehaviour:
   footprintCenter: {x: 0, y: 0.51, z: 0}
   usesMetrics: 0
   tolerance: 0
---- !u!114 &4764919163625028097
+--- !u!114 &8382592741322484330
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}

@@ -73,7 +73,13 @@ public static class LevelPieceBuilder
             }
         }
 
-        // --- Kaldırım
+        // --- Paralel park yerleri
+        foreach (MetricTolerance tol in new[] { MetricTolerance.Comfortable, MetricTolerance.Tight })
+            foreach (int count in new[] { 1, 3 })
+                created.Add(BuildParallelRow(metrics, mats, count, tol));
+
+        
+// --- Kaldırım
         created.Add(BuildCurb(mats, "Curb_Straight_5m", 5f, 0.6f, 0.15f));
         created.Add(BuildCurb(mats, "Curb_Straight_2_5m", 2.5f, 0.6f, 0.15f));
         created.Add(BuildCurb(mats, "Sidewalk_Slab_5x2", 5f, 2f, 0.15f));
@@ -483,6 +489,40 @@ public static class LevelPieceBuilder
             new Vector3(maxX - minX, 0.1f, D), new Vector3((minX + maxX) * 0.5f, 0.05f, D * 0.5f), true, tol);
         return Report("Slots", prefab);
     }
+
+    /// <summary>
+    /// Paralel park yeri sırası. Pivot: koridor kenarının ortası (Z = 0 koridor kenarı), slotlar +Z tarafında, sıra X boyunca uzanır.
+    /// Slot_1..N boş nesneleri slot merkezidir ve araç sıra boyunca +X'e bakar (yaw 90). Arka çizgi +Z tarafındadır.
+    /// Slot boyutu: uzunluk = ParallelSlotLength (X), genişlik = ParallelSlotWidth (Z).
+    /// </summary>
+    private static string BuildParallelRow(LevelMetrics metrics, Mats mats, int count, MetricTolerance tol)
+    {
+        float len = metrics.ParallelSlotLength(tol);
+        float wid = metrics.ParallelSlotWidth(tol);
+        string name = "Slot_Parallel_x" + count + "_" + tol;
+
+        var mb = new MeshBuilder(new[] { mats.line });
+        for (int j = 0; j <= count; j++)
+        {
+            float x = (j - count * 0.5f) * len;
+            mb.FlatRect(new Vector3(x, LineHeight, wid * 0.5f), wid + LineWidth, LineWidth, 0f, 0);
+        }
+        mb.FlatRect(new Vector3(0f, LineHeight, wid), count * len + LineWidth, LineWidth, 90f, 0);
+
+        GameObject go = CreatePieceObject(name, mb, false);
+        for (int i = 0; i < count; i++)
+        {
+            var anchor = new GameObject("Slot_" + (i + 1)).transform;
+            anchor.SetParent(go.transform, false);
+            anchor.localPosition = new Vector3((i - (count - 1) * 0.5f) * len, 0f, wid * 0.5f);
+            anchor.localRotation = Quaternion.Euler(0f, 90f, 0f);
+        }
+
+        GameObject prefab = SavePrefab(go, "Slots", LevelPieceType.ParkingSlot,
+            new Vector3(count * len + LineWidth, 0.1f, wid + LineWidth), new Vector3(0f, 0.05f, wid * 0.5f), true, tol);
+        return Report("Slots", prefab);
+    }
+
 
     // ============================================================================================ KALDIRIM
 

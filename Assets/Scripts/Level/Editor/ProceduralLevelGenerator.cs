@@ -67,6 +67,35 @@ public static class ProceduralLevelGenerator
         };
     }
 
+    /// <summary>D0: yeni mekanik tanımı. intro: tanıtma seviyesi (güvenli ve tek başına), sparse: tanıtmadan sonra bir seviyede görünme olasılığı,
+    /// maxPerLevel: seviye başına üst sınır, implemented: D1-D4'te bileşen, prefab ve yerleştirme bitince true yapılır.</summary>
+    public sealed class MechanicDef
+    {
+        public readonly string kind; public readonly int intro; public readonly float sparse; public readonly int maxPerLevel; public readonly bool implemented;
+        public MechanicDef(string kind, int intro, float sparse, int maxPerLevel, bool implemented)
+        { this.kind = kind; this.intro = intro; this.sparse = sparse; this.maxPerLevel = maxPerLevel; this.implemented = implemented; }
+    }
+
+    /// <summary>Mekanik tablosu: koni 6, tek yönlü kapı 11, açılıp kapanan bariyer 16, buz 21. Bir mekanik her seviyede yoktur;
+    /// tanıtma seviyesinde tek başına gelir, sonrasında seyrek ve kontrollü gelir.</summary>
+    public static readonly MechanicDef[] Mechanics =
+    {
+        new MechanicDef("cone",   6,  0.35f, 1, true),
+        new MechanicDef("oneway", 11, 0.30f, 1, true),
+        new MechanicDef("boom",   16, 0.25f, 1, false),
+        new MechanicDef("ice",    21, 0.25f, 1, false)
+    };
+
+    /// <summary>Yeni bir mekanik tanıtıldıktan sonra başka bir mekanikle karışmadan önce geçmesi gereken seviye sayısı.</summary>
+    public const int MechanicMixGap = 5;
+
+    /// <summary>Verilen mekaniğin tanıtma seviyesi; tabloda yoksa -1.</summary>
+    public static int MechanicIntroLevel(string kind)
+    {
+        foreach (MechanicDef m in Mechanics) if (m.kind == kind) return m.intro;
+        return -1;
+    }
+
     private sealed class Gen
     {
         // 0 = N (+Z), 1 = E (+X), 2 = S, 3 = W
@@ -110,11 +139,17 @@ public static class ProceduralLevelGenerator
     
 private int minGears;
         private bool hasGate;
+        private bool reverseSlot;   // hedef zorunlu geri girişli mi
         private int bonusMoving;   // meydandaki dairelerin ek hakkı
         private int pairCount;   // karşılıklı hareketli çift sayısı (seviye başına en fazla 1)
         private int movCount, movLine;   // hareketli araba sayaçları (toplam, çizgi)
         private int lastCircleBehavior = -1;   // daire arabasının son davranışı (art arda aynısı gelmesin)
         private int lastMoveBehavior = -1;   // hareketli arabanın son davranışı (art arda aynısı gelmesin)
+        private readonly System.Random mechRng;   // D0: mekanik kararları için ayrı rastgele akış
+        private int MRi(int lo, int hiIncl) { return mechRng.Next(lo, hiIncl + 1); }
+        private float MRf(float lo, float hi) { return lo + (float)mechRng.NextDouble() * (hi - lo); }
+        private bool MChance(float p) { return mechRng.NextDouble() < p; }
+        private readonly List<string> mechs = new List<string>();   // D0: 'mechanic' spec satırları
         private readonly Options opt;
         private readonly int layoutLevel;
         private readonly int tempo;   // 0 normal, 1 dinlenme, 2 patron
@@ -137,6 +172,7 @@ private int minGears;
             opt = options;
             layoutLevel = options.layoutLevel;
             rng = new System.Random(seed);
+            mechRng = new System.Random(seed ^ 0x2F6B1D);   // mekanikler ayrı akış kullanır: mevcut seviyelerin geri kalanı değişmez
         }
 
         // ------------------------------------------------------------ yardımcılar
@@ -193,6 +229,7 @@ private int minGears;
             ComputeBounds();
             if (cells.Count * 25 < 450 + 150 * d) return false;   // alan zorlukla büyür
             PlaceFeatures();
+            if (!PlaceMechanics()) return false;   // tanıtma seviyesinde mekanik yerleşemezse bu deneme geçersiz
             if (!Solvable()) return false;
             BuildEnvironment();
             return true;
@@ -216,6 +253,13 @@ private int minGears;
 
         // Hedefin açık sahanın ortasında olduğu (LOT) seviyeler. Hook düzenleriyle çakışmaz.
         private static readonly int[] LotLevels = { 5, 10, 15, 18, 21, 26, 31, 35, 39 };
+        // Paralel park seviyeleri (B3). Halka/dallı düzenlerle ve LOT seviyeleriyle çakışmaz (daire garantisi bozulmasın). 7 tanıtma seviyesidir.
+        private static readonly int[] ParallelLevels = { 7, 13, 17, 27, 32, 37 };
+        // Zorunlu geri girişli park seviyeleri (B5, seyrek ve yüksek seviyeler). 26 LOT seviyesidir (açık saha, tanıtma), 33 ve 38 yan cep (BAY) olarak zorlanır.
+        // END3 hiçbir zaman geri girişli olmaz (10 m koridorda dönüp geri girme payı yok). Halka/dallı düzenlerle, dinlenme ve patron seviyeleriyle çakışmaz.
+        private static readonly int[] ReverseLevels = { 26, 33, 38 };
+        private bool WantReverse() { return layoutLevel >= 1 && System.Array.IndexOf(ReverseLevels, layoutLevel) >= 0; }
+
 
         /// <summary>Rastgele sayı tüketmez; layoutLevel 0 (veya 40 üstü) eski (yılan) davranışta kalır.</summary>
         private Layout ChooseLayout()
@@ -229,6 +273,8 @@ private int minGears;
         {
             double r = rng.NextDouble();
             if (layoutLevel >= 1 && System.Array.IndexOf(LotLevels, layoutLevel) >= 0) return "LOT";
+            if (layoutLevel >= 1 && System.Array.IndexOf(ParallelLevels, layoutLevel) >= 0) return "PAR";
+            if (WantReverse()) return "BAY";   // LOT seviyeleri yukarıda zaten LOT döndü; geri kalan geri girişli seviyeler yan cep
             if ((layout == Layout.Ring || layout == Layout.Branch) && opt.movingCircle && d >= 8) return "HALL";   // halka ve dalli duzende daire garantisi
             if (opt.movingCircle && d >= 8) return r < 0.1 ? "END3" : (r < 0.3 ? "BAY" : "HALL");
             if (d <= 2) return "END3";
@@ -268,6 +314,7 @@ private int minGears;
                 {
                     if (layout == Layout.Open && (i == 1 || i == 2)) len = Mathf.Max(len, 45);
                     else if (layout == Layout.Ring && i == 0) len = Mathf.Max(len, 45);
+                    else if (layout == Layout.Ring && i == 2 && tempo == 1) len = Mathf.Max(len, 45);   // dinlenme: kısa koridorlarda halka köprüsü sığmaz; köprünün arkasındaki kolun (seg 3) 10 m dışında kalması için karşı kol en az 45 m
                     else if (layout == Layout.Cross && i >= 1 && i <= n - 2) len = Mathf.Max(len, 35);
                 }
                 if (i == n - 1) len = Mathf.Max(len, park == "END3" ? 25 : 30);
@@ -293,6 +340,19 @@ private int minGears;
         }
 
         // ------------------------------------------------------------ park düzeni
+
+        private void ParallelObstacles(Vector2 c, int f, int count, int target, float slotLen, float slotWid)
+        {
+            Vector2 along = Dir(f);
+            Vector2 side = Dir((f + 3) % 4);
+            for (int i = 1; i <= count; i++)
+            {
+                if (i == target) continue;
+                float off = (i - 1 - (count - 1) / 2f) * slotLen;
+                Vector2 p = c + along * off + side * (slotWid * 0.5f);
+                AddBox(p.x, p.y, 1.1f, 2.0f, YawOf(f));
+            }
+        }
 
         private void PerpObstacles(Vector2 c, int f, int count, int target)
         {
@@ -346,11 +406,50 @@ private int minGears;
                 Vector2 c = L.Pt(a0 + alc / 2f, side * 7f);
                 int target = Ri(1, count);
                 slotLine = "slot perp " + count + " " + F(c.x) + " " + F(c.y) + " " + F(YawOf(outIdx)) + " target=" + target;
+                reverseSlot = WantReverse();
+                if (reverseSlot) slotLine += " reverse";
                 PerpObstacles(c, outIdx, count, target);
                 approach = c - Dir(outIdx) * 5f;
                 minGears = 1;
                 L.reserved.Add(new[] { a0 - 6f, a0 + alc + 6f });
                 parkDesc = "yan cepte dik park (" + count + " yer, hedef " + target + ")";
+                return true;
+            }
+
+            if (park == "PAR")
+            {
+                // Paralel park: koridorun sol yanında 5 m derinliğinde, 20 m uzunluğunda cep; içinde 3 slot (5,75 x 2,5 m) arka arkaya.
+                // Prefab sırası +X boyunca uzanır ve araç +X'e bakar; sol yana (f+3) yerleştirilince araç hareket yönüne bakar.
+                // Oyuncu hedefin yanından geçer, sonra geri geri girer. Slot ölçüleri LevelMetrics Comfortable değerleriyle aynı olmalı.
+                const int pCount = 3;
+                const float pLen = 5.75f, pWid = 2.5f;
+                const int pAlc = 20;
+                int pMax = Mathf.RoundToInt(L.len) - pAlc;
+                if (pMax < 15) return false;
+                int pa0 = 5 * Ri(3, pMax / 5);
+                Vector2 qA = L.Pt(pa0, -5f), qB = L.Pt(pa0 + pAlc, -10f);
+                int qx0 = Mathf.RoundToInt(Mathf.Min(qA.x, qB.x)), qx1 = Mathf.RoundToInt(Mathf.Max(qA.x, qB.x));
+                int qz0 = Mathf.RoundToInt(Mathf.Min(qA.y, qB.y)), qz1 = Mathf.RoundToInt(Mathf.Max(qA.y, qB.y));
+                var qc = new HashSet<int>();
+                AddRect(qc, qx0, qz0, qx1, qz1);
+                for (int j = 0; j < segs.Count - 1; j++)
+                    if (Near(qc, segs[j].cells, 2)) return false;
+                areas.Add(new[] { qx0, qz0, qx1, qz1 });
+                foreach (int k in qc) cells.Add(k);
+
+                int pTarget;
+                if (designNo == 7) pTarget = 3;                                   // tanıtma seviyesi: yalnızca arkasında komşu var, en kolay slot
+                else if (d <= 6) pTarget = Chance(0.5f) ? 3 : 1;                  // uç slotlar
+                else pTarget = Chance(0.5f) ? 2 : (Chance(0.5f) ? 1 : 3);        // ortadaki slot en zor (iki komşu)
+                float pC = pa0 + pAlc / 2f;
+                Vector2 pc = L.Pt(pC, -5f);
+                int pk = (f + 3) % 4;
+                slotLine = "slot par " + pCount + " " + F(pc.x) + " " + F(pc.y) + " " + F(YawOf(pk)) + " target=" + pTarget;
+                ParallelObstacles(pc, f, pCount, pTarget, pLen, pWid);
+                approach = L.Pt(pC + (pTarget - 2) * pLen - 2f, 0f);
+                minGears = 2;
+                L.reserved.Add(new[] { pa0 - 6f, pa0 + pAlc + 6f });
+                parkDesc = "yan cepte paralel park (" + pCount + " yer, hedef " + pTarget + ")";
                 return true;
             }
 
@@ -372,6 +471,8 @@ private int minGears;
                 Vector2 c = L.Pt(L.len + 12f, sd * 3f);
                 int target = d <= 3 ? 2 : Ri(1, 3);
                 slotLine = "slot perp 3 " + F(c.x) + " " + F(c.y) + " " + F(YawOf(outIdx)) + " target=" + target;
+                reverseSlot = WantReverse();
+                if (reverseSlot) slotLine += " reverse";
                 PerpObstacles(c, outIdx, 3, target);
                 approach = c - Dir(outIdx) * 5f;
                 minGears = 1;
@@ -788,6 +889,119 @@ private bool BuildLayout()
                 new Vector3((maxX - minX + 1) * 5f, 0f, (maxZ - minZ + 1) * 5f));
         }
 
+        // ------------------------------------------------------------ mekanikler (D0)
+
+        /// <summary>
+        /// Mekanik yerleştirme giriş noktası. Kurallar:
+        ///  - Yalnızca layoutLevel verilmiş seviyelerde çalışır (eski seed'ler değişmez).
+        ///  - Tanıtma seviyesinde (designNo == intro) yalnızca o mekanik yerleşir, tek başına.
+        ///  - Tanıtmadan sonra seyrek (sparse olasılığı) ve kontrollü gelir; yeni açılan mekanikten sonra MechanicMixGap seviye boyunca seviyede en fazla bir tür.
+        ///  - implemented=false olan mekanik hiç rastgele sayı harcamaz, çıktı aynı kalır.
+        /// </summary>
+        private bool PlaceMechanics()
+        {
+            if (layoutLevel < 1) return true;
+            foreach (MechanicDef m in Mechanics)
+            {
+                if (designNo != m.intro) continue;
+                return !m.implemented || PlaceMechanicKind(m, 1) > 0;   // tanıtma seviyesi mekaniksiz kalmaz
+            }
+            int maxKinds = 2;
+            foreach (MechanicDef m in Mechanics)
+                if (designNo > m.intro && designNo < m.intro + MechanicMixGap) maxKinds = 1;
+            int kinds = 0;
+            foreach (MechanicDef m in Mechanics)
+            {
+                if (!m.implemented || designNo <= m.intro) continue;
+                if (kinds >= maxKinds) break;
+                if (!MChance(m.sparse)) continue;
+                if (PlaceMechanicKind(m, MRi(1, m.maxPerLevel)) > 0) kinds++;
+            }
+            return true;
+        }
+
+        private int PlaceMechanicKind(MechanicDef m, int count)
+        {
+            int placed = 0;
+            for (int i = 0; i < count; i++) if (TryPlaceMechanic(m.kind)) placed++;
+            return placed;
+        }
+
+        /// <summary>
+        /// Her mekanik kendi boyutunu (pre/post) ve yerleştirmesini burada tanımlar (D1-D4).
+        /// İskelet: Seg s; float a; if (!FindMechanicSpot(3f, 6f, out s, out a)) return false; AddMechanic(kind, s.Pt(a, 0f), YawOf(s.dir), "x=1"); return true;
+        /// Geçidi daraltan mekanikler AddBox/AddCircle ile çözülebilirlik testine de eklenmelidir.
+        /// </summary>
+        private bool TryPlaceMechanic(string kind)
+        {
+            switch (kind)
+            {
+                case "cone":
+                {
+                    // Koni kümesi: koridorun bir kenarına 3-5 koni. Tanıtma seviyesinde hep 3 koni. Çözülebilirlik testi duvarlardan 1,5 m uzak durduğu için küme ±2,8-3,4 m'de olmalı; karşı tarafta ~3,5 m geçit kalır.
+                    Seg s; float a;
+                    if (!FindMechanicSpot(3f, 6f, out s, out a)) return false;
+                    float t = (MChance(0.5f) ? 1f : -1f) * MRf(2.8f, 3.4f);
+                    Vector2 p = s.Pt(a, t);
+                    int n = designNo == MechanicIntroLevel(kind) ? 3 : MRi(3, 5);
+                    AddCircle(p.x, p.y, 1.6f);   // küme yarıçapı ~1,4 m: çözülebilirlik testinde sabit engel
+                    AddMechanic(kind, p, YawOf(s.dir), "n=" + n + " spacing=1.2");
+                    return true;
+                }
+                case "oneway":
+                {
+                    // Tek yönlü kapı: koridoru kapatan duvar + 4 m açıklık; açıklığa tek yönlü çubuk (fiziksel engel).
+                    // Çubuk yalnızca seviyenin akış yönünde (dir=1) giden araca açılır, ters yönden gelen araç için kapalı kalır.
+                    // Düzen ApplyGate ile aynıdır, böylece çözülebilirlik testi geçidi açık sayar (duvar kolları AddBox ile sabit engel).
+                    Seg s; float a;
+                    if (!FindMechanicSpot(5f, 5f, out s, out a)) return false;
+                    int o = MRi(-3, -1);
+                    int mm = MChance(0.5f) ? 1 : -1;      // yanal ayna
+                    bool flip = MChance(0.5f);            // gövde açıklığın hangi ucunda
+                    float l0 = -5f, l1 = o, r0 = o + 4f, r1 = 5f;
+                    if (mm > 0) { WallArm(s, a, l0, l1); WallArm(s, a, r0, r1); }
+                    else { WallArm(s, a, -r1, -r0); WallArm(s, a, -l1, -l0); }
+                    float tc = flip ? o + 2.5f : o + 1.5f;
+                    int sign = (flip ? -1 : 1) * mm;
+                    int extIdx = sign > 0 ? (s.dir + 1) % 4 : (s.dir + 3) % 4;
+                    float yaw = ((extIdx + 3) % 4) * 90f;   // çubuğun uzama yönü; yerel +Z = (extIdx + 3) % 4
+                    int dirArg = extIdx == (s.dir + 1) % 4 ? 1 : -1;   // yerel +Z akış yönüyle aynıysa 1, ters ise -1
+                    Vector2 p = s.Pt(a, mm * tc);
+                    AddMechanic(kind, p, yaw, "dir=" + dirArg);
+                    return true;
+                }
+                default: return false;
+            }
+        }
+
+        /// <summary>Koridorda boş bir yer bulur ve rezerve eder (TryPlace ile aynı kurallar).</summary>
+        private bool FindMechanicSpot(float pre, float post, out Seg seg, out float along)
+        {
+            seg = null; along = 0f;
+            int n = segs.Count;
+            for (int attempt = 0; attempt < 14; attempt++)
+            {
+                int si = MRi(0, n - 1);
+                Seg s = segs[si];
+                float lo = si == 0 ? 9f : 5f;
+                float hi = si == n - 1 ? s.len + 5f : s.len - 5f;
+                float aMin = lo + pre, aMax = hi - post;
+                if (aMax < aMin) continue;
+                float a = Mathf.Round(MRf(aMin, aMax) * 2f) / 2f;
+                if (!Free(s, a - pre, a + post)) continue;
+                s.reserved.Add(new[] { a - pre, a + post });
+                seg = s; along = a;
+                return true;
+            }
+            return false;
+        }
+
+        private void AddMechanic(string kind, Vector2 p, float yaw, string args)
+        {
+            mechs.Add("mechanic " + kind + " " + F(p.x) + " " + F(p.y) + " " + F(yaw) + (string.IsNullOrEmpty(args) ? "" : " " + args));
+            featNames.Add("mekanik: " + kind);
+        }
+
         // ------------------------------------------------------------ engeller
 
         private string PickFeature()
@@ -1162,7 +1376,8 @@ private void ApplyMovingLine(Seg s, float a)
 
             int si = CellIndex(spawn, minX, minZ, res, W, H);
             int gi = CellIndex(approach, minX, minZ, res, W, H);
-            if (dist[si] < need || dist[gi] < need) return false;
+            float needGoal = reverseSlot ? need + 2f : need;   // geri girişli parkta approach noktasında dönüş payı için 1 m ek açıklık
+            if (dist[si] < need || dist[gi] < needGoal) return false;
 
             var seen = new bool[W * H];
             var q = new Queue<int>();
@@ -1339,6 +1554,7 @@ private void ApplyMovingLine(Seg s, float a)
 
         public Result Finish()
         {
+            if (reverseSlot) { minGears = Mathf.Max(minGears, 2); parkDesc += ", geri girişli"; }
             if (d >= 6) minGears += 1;
             var sb = new StringBuilder();
             sb.Append("level " + levelNo + " spawn=" + F(spawn.x) + "," + F(spawn.y) + "," + F(spawnYaw) + " minGears=" + minGears + "\n");
@@ -1347,6 +1563,7 @@ private void ApplyMovingLine(Seg s, float a)
             foreach (string w in walks) sb.Append(w + "\n");
             sb.Append(slotLine + "\n");
             foreach (string s in body) sb.Append(s + "\n");
+            foreach (string s in mechs) sb.Append(s + "\n");
             foreach (string s in decor) sb.Append(s + "\n");
 
             var counts = new Dictionary<string, int>();

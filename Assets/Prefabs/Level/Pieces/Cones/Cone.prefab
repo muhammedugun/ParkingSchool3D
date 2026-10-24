@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 3625473380808550590}
   - component: {fileID: 812309657363081154}
   - component: {fileID: 7996279837655897308}
-  - component: {fileID: 7623363969827819753}
+  - component: {fileID: 6977497395275199209}
   m_Layer: 0
   m_Name: Cone
   m_TagString: Untagged
@@ -101,7 +101,7 @@ MonoBehaviour:
   footprintCenter: {x: 0, y: 0.3, z: 0}
   usesMetrics: 0
   tolerance: 0
---- !u!114 &7623363969827819753
+--- !u!114 &6977497395275199209
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}

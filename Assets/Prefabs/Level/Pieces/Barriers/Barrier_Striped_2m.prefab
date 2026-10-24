@@ -15,7 +15,7 @@ GameObject:
   - component: {fileID: 7182920235642743344}
   - component: {fileID: 6380919253927180230}
   - component: {fileID: 7720060401020170166}
-  - component: {fileID: 3001584145309315323}
+  - component: {fileID: 6083759624159728199}
   m_Layer: 0
   m_Name: Barrier_Striped_2m
   m_TagString: Untagged
@@ -177,7 +177,7 @@ MonoBehaviour:
   footprintCenter: {x: 0, y: 0.45, z: 0}
   usesMetrics: 0
   tolerance: 0
---- !u!114 &3001584145309315323
+--- !u!114 &6083759624159728199
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}

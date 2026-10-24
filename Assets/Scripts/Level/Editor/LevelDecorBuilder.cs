@@ -98,11 +98,129 @@ public static class LevelDecorBuilder
         // --- Kesik şerit çizgisi (yolu iki şeride ayıran tek çizgi parçası)
         created.Add(BuildLaneDash(mats));
 
+        // --- Tema dekoru (kum: kaya ve kuru ağaç, kar: karlı çam ve kar yığını)
+        created.AddRange(BuildThemeDecorSet());
+
+        created.AddRange(BuildThemeExtraSet());   // C5: tema ek dekoru
         BlobShadowBuilder.Apply(); // 4.5: yeniden uretilen prefab'lara sahte golge ekle
 
         AssetDatabase.SaveAssets();
         AssetDatabase.Refresh();
         Debug.Log("LevelDecorBuilder: " + created.Count + " dekor prefab'ı üretildi:\n" + string.Join("\n", created));
+    }
+
+[MenuItem("Parking School/Level/Build Theme Decor Prefabs")]
+    public static void BuildThemeDecor()
+    {
+        List<string> created = BuildThemeDecorSet();
+        created.AddRange(BuildThemeExtraSet());
+        BlobShadowBuilder.Apply();
+        AssetDatabase.SaveAssets();
+        AssetDatabase.Refresh();
+        Debug.Log("LevelDecorBuilder: " + created.Count + " tema dekor prefab'ı üretildi:\n" + string.Join("\n", created));
+    }
+
+    // ============================================================================================ TEMA DEKORU
+
+    private const string CaveDir = "Assets/ThirdParty/Kenney/kenney_modular-cave-kit_1.0/";
+    private const string GraveyardDir = "Assets/ThirdParty/Kenney/kenney_graveyard-kit_5.0/";
+    private const string HolidayDir = "Assets/ThirdParty/Kenney/kenney_holiday-kit/";
+
+    /// <summary>
+    /// Kum teması: çöl kayası (büyük), uzun ve kısa kuru ağaç gövdesi; çalı yerine küçük kayalar.
+    /// Kar teması: uzun ve kısa karlı çam (kısa olan aynı modelin küçültülmüşü), çalı yerine kar yığınları.
+    /// Asfalt teması yeni prefab istemez: direk ve tabela mevcut Decor_LightPost_* ve Decor_Sign_Street prefablarıdır.
+    /// Adlar BlobShadowBuilder kurallarına uyar (Decor_Tree_*, Decor_Bush*), gölge otomatik eklenir.
+    /// </summary>
+    private static List<string> BuildThemeDecorSet()
+    {
+        var list = new List<string>();
+        // Kum
+        list.Add(BuildThemeModel("Decor_Tree_Rock", CaveDir + "template-detail.fbx", 0.8f, "Trees", false, 0f, 0f));
+        list.Add(BuildThemeModel("Decor_Tree_DryLong", GraveyardDir + "trunk-long.fbx", 3.2f, "Trees", false, 0.5f, 3.2f));
+        list.Add(BuildThemeModel("Decor_Tree_DryShort", GraveyardDir + "trunk.fbx", 3.2f, "Trees", false, 0.5f, 1.4f));
+        list.Add(BuildThemeModel("Decor_Bush_Rock_Small", CaveDir + "template-detail.fbx", 0.15f, "Bushes", true, 0f, 0f));
+        list.Add(BuildThemeModel("Decor_Bush_Rock", CaveDir + "template-detail.fbx", 0.22f, "Bushes", true, 0f, 0f));
+        list.Add(BuildThemeModel("Decor_Bush_Rock_Large", CaveDir + "template-detail.fbx", 0.3f, "Bushes", true, 0f, 0f));
+        // Kar
+        list.Add(BuildThemeModel("Decor_Tree_SnowTall", HolidayDir + "tree-snow-a.fbx", 2.8f, "Trees", false, 0.35f, 2.0f));
+        list.Add(BuildThemeModel("Decor_Tree_SnowShort", HolidayDir + "tree-snow-b.fbx", 1.7f, "Trees", false, 0.3f, 1.5f));
+        list.Add(BuildThemeModel("Decor_Bush_Snow_Small", HolidayDir + "snow-pile.fbx", 1.5f, "Bushes", true, 0f, 0f));
+        list.Add(BuildThemeModel("Decor_Bush_Snow", HolidayDir + "snow-pile.fbx", 2.2f, "Bushes", true, 0f, 0f));
+        list.Add(BuildThemeModel("Decor_Bush_Snow_Large", HolidayDir + "snow-pile.fbx", 3.0f, "Bushes", true, 0f, 0f));
+        return list;
+    }
+
+    /// <summary>Kit modelini ölçekler, X/Z'de ortalar, tabanı Y = 0'a oturtur. radius > 0 ise kapsül, değilse kutu collider.</summary>
+    private static string BuildThemeModel(string name, string modelPath, float scale, string folder, bool soft, float radius, float colHeight)
+    {
+        GameObject root = CreateModelRoot(name, modelPath, scale, out GameObject model);
+        Bounds mb = RendererBounds(root);
+        model.transform.localPosition = new Vector3(-mb.center.x, -mb.min.y, -mb.center.z);
+        Bounds b = RendererBounds(root);
+        if (radius > 0f) AddCapsule(root, new Vector3(0f, colHeight * 0.5f, 0f), radius, colHeight);
+        else AddBox(root, b.center, b.size);
+        return SaveDecor(root, folder, soft);
+    }
+
+
+    // ============================================================================================ EK DEKOR (C5)
+
+    private const string KenneyDir = "Assets/ThirdParty/Kenney/";
+
+    /// <summary>
+    /// Her tema için küçük ek dekorlar (C5). Prefab'lar Decor/Extras altına yazılır; ClassOneEnvBuilder bunları
+    /// çalı ve ağaç noktalarının bir kısmı yerine yerleştirir (seçilme oranı ClassOneEnvBuilder.ExtraShortRate / ExtraTallRate).
+    /// Çim: kutu, çiçek, uzun çiçek. Asfalt: şemsiye, tente. Kum: taş grubu, kütük, kısa kaktüs, uzun kaktüs, iki palmiye.
+    /// Kar: orta ve küçük karlı kaya, kar yığını. Ölçekler kit modellerinin ölçülen boyutuna göre seçildi (kutu 0,72 m, taş 0,9 m, kaya 2 m vb.).
+    /// Dekor çitin 5-13 m ötesine konduğu için araç çarpmaz; küçük olanlar yine de yumuşak dekordur (ceza yok).
+    /// </summary>
+    private static List<string> BuildThemeExtraSet()
+    {
+        Mats mats = CreateMaterials();
+        Material cactus = GetMaterial("Level_Cactus", new Color(0.30f, 0.58f, 0.32f), 0f, null);
+        var cactusMap = new Dictionary<string, Material> { { "leafsGreen", cactus } };
+        var palmMap = new Dictionary<string, Material> { { "leafsGreen", mats.leaves }, { "woodBark", mats.bark }, { "woodInner", mats.wood } };
+        var logMap = new Dictionary<string, Material> { { "woodBark", mats.bark }, { "woodInner", mats.wood } };
+
+        string carKit = KenneyDir + "CarKit/Models/FBX format/";
+        string platformer = KenneyDir + "kenney_platformer-kit/";
+        string commercial = KenneyDir + "kenney_city-kit-commercial_2.1/";
+        string forest = KenneyDir + "kenney_mini-forest_1.0/";
+
+        var list = new List<string>();
+        // Çim
+        list.Add(BuildExtraModel("Decor_Extra_Box", carKit + "box.fbx", 2.0f, true, 0f, 0f, null));
+        list.Add(BuildExtraModel("Decor_Extra_Flowers", platformer + "flowers.fbx", 2.5f, true, 0f, 0f, null));
+        list.Add(BuildExtraModel("Decor_Extra_FlowersTall", platformer + "flowers-tall.fbx", 2.5f, true, 0f, 0f, null));
+        // Asfalt
+        list.Add(BuildExtraModel("Decor_Extra_Parasol", commercial + "detail-parasol-a.fbx", 4.5f, true, 0f, 0f, null));
+        list.Add(BuildExtraModel("Decor_Extra_Awning", commercial + "detail-awning.fbx", 4.5f, true, 0f, 0f, null));
+        // Kum
+        list.Add(BuildExtraModel("Decor_Extra_Stones", forest + "stones.fbx", 2.5f, true, 0f, 0f, null));
+        list.Add(BuildExtraModel("Decor_Extra_Log", NatureDir + "log.fbx", 4.0f, true, 0f, 0f, logMap));
+        list.Add(BuildExtraModel("Decor_Extra_CactusShort", NatureDir + "cactus_short.fbx", 3.6f, false, 0.45f, 1.9f, cactusMap));
+        list.Add(BuildExtraModel("Decor_Extra_CactusTall", NatureDir + "cactus_tall.fbx", 3.6f, false, 0.5f, 2.7f, cactusMap));
+        list.Add(BuildExtraModel("Decor_Extra_PalmTall", NatureDir + "tree_palmTall.fbx", 3.6f, false, 0.3f, 3.0f, palmMap));
+        list.Add(BuildExtraModel("Decor_Extra_PalmShort", NatureDir + "tree_palmShort.fbx", 3.6f, false, 0.3f, 2.4f, palmMap));
+        // Kar
+        list.Add(BuildExtraModel("Decor_Extra_RocksMedium", HolidayDir + "rocks-medium.fbx", 1.5f, true, 0f, 0f, null));
+        list.Add(BuildExtraModel("Decor_Extra_RocksSmall", HolidayDir + "rocks-small.fbx", 1.3f, true, 0f, 0f, null));
+        list.Add(BuildExtraModel("Decor_Extra_SnowFlat", HolidayDir + "snow-flat.fbx", 1.5f, true, 0f, 0f, null));
+        return list;
+    }
+
+    /// <summary>BuildThemeModel ile aynı, ek olarak materyal eşlemesi (NatureKit modellerinin hatalı renkleri için) ve Extras klasörü.</summary>
+    private static string BuildExtraModel(string name, string modelPath, float scale, bool soft, float radius, float colHeight, Dictionary<string, Material> remap)
+    {
+        GameObject root = CreateModelRoot(name, modelPath, scale, out GameObject model);
+        Remap(model, remap);
+        Bounds mb = RendererBounds(root);
+        model.transform.localPosition = new Vector3(-mb.center.x, -mb.min.y, -mb.center.z);
+        Bounds b = RendererBounds(root);
+        if (radius > 0f) AddCapsule(root, new Vector3(0f, colHeight * 0.5f, 0f), radius, colHeight);
+        else AddBox(root, b.center, b.size);
+        return SaveDecor(root, "Extras", soft);
     }
 
     // ============================================================================================ MALZEMELER

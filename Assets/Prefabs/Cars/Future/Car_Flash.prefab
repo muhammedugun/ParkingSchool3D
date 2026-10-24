@@ -539,6 +539,7 @@ MonoBehaviour:
   steerSpeed: 3
   steerReturnSpeed: 5
   maxLateralAccelFraction: 0.8
+  steerLimitBoost: 1.4
   reverseSpeedRatio: 0.4
   reverseAccelRatio: 0.8
   directionSwitchSpeed: 0.5
@@ -644,6 +645,16 @@ MonoBehaviour:
   startStopVolume: 1
   playStopSoundOnFail: 0
   pauseFadeSeconds: 0.1
+  revBlipVolume: 1
+  revBlipMaxSpeed: 1
+  revBlipLoopDuck: 0.4
+  useRevClip: 0
+  revBlipPeakRev: 0.85
+  revBlipRiseSeconds: 0.12
+  revBlipFallSeconds: 0.5
+  revBlipVolumeBoost: 0.2
+  revBlipWobble: 0.02
+  revBlipWobbleSpeed: 9
 --- !u!114 &5031012950947071239
 MonoBehaviour:
   m_ObjectHideFlags: 0
