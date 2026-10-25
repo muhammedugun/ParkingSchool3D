@@ -38,8 +38,8 @@ public struct CarCollisionInfo
 ///  0 çarpma = 3 yıldız, 1 = 2 yıldız, 2 = 1 yıldız, 3. çarpmada seviye başarısız.
 ///
 /// Kurallar:
-///  - Çok hafif temaslar sayılmaz: yüzeye dik bağıl hız minImpactSpeed'in altındaysa yok sayılır.
-///    Duvar boyunca sürtünme (yüzeye paralel hareket) de böylece sayılmaz.
+///  - Hız eşiği yoktur: yavaş çarpmalar da sayılır. Sayım yeni bir temas başladığında (OnCollisionEnter) yapılır,
+///    bu yüzden duvara temas ederek sürtünerek ilerlemek ek çarpma üretmez.
 ///  - Bir çarpma sayıldıktan sonra cooldownSeconds (yaklaşık 1 sn) boyunca yeni çarpma sayılmaz.
 ///  - Zemine ve eğime (normali çoğunlukla yukarı bakan yüzeyler) çarpmak sayılmaz.
 ///  - IgnoreCollisionPenalty bileşenli nesneler ve ignoredLayers katmanları sayılmaz.
@@ -56,9 +56,6 @@ public class CarCollisionTracker : MonoBehaviour
 
     [Tooltip("Bir çarpma sayıldıktan sonra yeni çarpmanın sayılmayacağı süre (sn).")]
     [Min(0f)] [SerializeField] private float cooldownSeconds = 1f;
-
-    [Tooltip("Bu hızın (m/s) altındaki yüzeye dik çarpmalar sayılmaz.")]
-    [Min(0f)] [SerializeField] private float minImpactSpeed = 1f;
 
     [Header("Şiddet sınıfları (yüzeye dik hız, m/s)")]
     [Min(0f)] [SerializeField] private float mediumImpactSpeed = 2.5f;
@@ -127,7 +124,6 @@ public class CarCollisionTracker : MonoBehaviour
         if (Mathf.Abs(normal.y) > groundNormalY) return;
 
         float impact = Mathf.Abs(Vector3.Dot(collision.relativeVelocity, normal));
-        if (impact < minImpactSpeed) return;
         if (Time.time < nextAllowedTime) return;
         if (other.GetComponentInParent<IgnoreCollisionPenalty>() != null) return;
 

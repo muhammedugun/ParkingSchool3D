@@ -945,6 +945,7 @@ GameObject:
   - component: {fileID: 3429760965851806559}
   - component: {fileID: 9006607438755517712}
   - component: {fileID: 8228772157735679927}
+  - component: {fileID: 8510488559346688352}
   m_Layer: 0
   m_Name: CardTemplate
   m_TagString: Untagged
@@ -1119,6 +1120,24 @@ MonoBehaviour:
   nameText: {fileID: 769213738090681763}
   statusIcon: {fileID: 2310602734196250324}
   statusText: {fileID: 6647724058196979845}
+--- !u!114 &8510488559346688352
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1868988036694518637}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e5594547b403262439154b4730f8d15a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UIButtonAnimator
+  hoverScale: 1.07
+  pressScale: 0.93
+  smoothing: 18
+  popIn: 1
+  popInDelayPerSibling: 0.04
+  popInDuration: 0.28
 --- !u!1 &1991744596538433729
 GameObject:
   m_ObjectHideFlags: 0
@@ -1591,6 +1610,7 @@ GameObject:
   - component: {fileID: 8375643257292146814}
   - component: {fileID: 7503025040662577259}
   - component: {fileID: 558134518791291986}
+  - component: {fileID: 5721414279525270285}
   m_Layer: 0
   m_Name: GarageScreen
   m_TagString: Untagged
@@ -1692,9 +1712,9 @@ MonoBehaviour:
   - fill: {fileID: 2739625764883654170}
     marker: {fileID: 1168440515996199978}
   compareLegend: {fileID: 1255014499215902328}
-  actionButton: {fileID: 850961652346308077}
-  actionLabel: {fileID: 453090043911455213}
-  actionIcon: {fileID: 8413332623166046417}
+  actionButton: {fileID: 7446673616756428413}
+  actionLabel: {fileID: 7697053982401055357}
+  actionIcon: {fileID: 1754985895206456129}
   noteText: {fileID: 7553994717700480947}
   cardNormalSprite: {fileID: 21300000, guid: 3f17a83d7920ac14187762a13a3320c7, type: 3}
   cardViewedSprite: {fileID: 21300000, guid: 734ed8c34d999194884f59da059bebeb, type: 3}
@@ -1702,6 +1722,21 @@ MonoBehaviour:
   checkSprite: {fileID: 21300000, guid: b4d55305dccf4bf4692661bfb47755e5, type: 3}
   lockSprite: {fileID: 21300000, guid: dc2e78bb0fcfd934ebda0498772af52a, type: 3}
   goldColor: {r: 1, g: 0.82, b: 0.2, a: 1}
+--- !u!114 &5721414279525270285
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3099333583518155481}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f57032c7ba8a34a4eb758765dd6d333b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UIScreenAnimator
+  duration: 0.3
+  startScale: 0.92
+  slideOffset: {x: 0, y: -30}
 --- !u!1 &3794394204837445228
 GameObject:
   m_ObjectHideFlags: 0
@@ -3749,7 +3784,7 @@ RectTransform:
   - {fileID: 4906821424887525417}
   - {fileID: 8707261373221320767}
   - {fileID: 3179754076444104757}
-  - {fileID: 9125232612656888990}
+  - {fileID: 1313795005636654862}
   m_Father: {fileID: 7039871339776692330}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 0.5}
@@ -4603,29 +4638,12 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 95815a91c1baaf042a91e32f1f3da3f9, type: 3}
---- !u!114 &453090043911455213 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 2964684026238484278, guid: 95815a91c1baaf042a91e32f1f3da3f9, type: 3}
+--- !u!224 &1313795005636654862 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 5894728274006426181, guid: 95815a91c1baaf042a91e32f1f3da3f9, type: 3}
   m_PrefabInstance: {fileID: 4897033178624914763}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
---- !u!114 &850961652346308077 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 2639715804114271030, guid: 95815a91c1baaf042a91e32f1f3da3f9, type: 3}
-  m_PrefabInstance: {fileID: 4897033178624914763}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
---- !u!114 &8413332623166046417 stripped
+--- !u!114 &1754985895206456129 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 6606560636885761546, guid: 95815a91c1baaf042a91e32f1f3da3f9, type: 3}
   m_PrefabInstance: {fileID: 4897033178624914763}
@@ -4636,8 +4654,25 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
---- !u!224 &9125232612656888990 stripped
-RectTransform:
-  m_CorrespondingSourceObject: {fileID: 5894728274006426181, guid: 95815a91c1baaf042a91e32f1f3da3f9, type: 3}
+--- !u!114 &7446673616756428413 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2639715804114271030, guid: 95815a91c1baaf042a91e32f1f3da3f9, type: 3}
   m_PrefabInstance: {fileID: 4897033178624914763}
   m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+--- !u!114 &7697053982401055357 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2964684026238484278, guid: 95815a91c1baaf042a91e32f1f3da3f9, type: 3}
+  m_PrefabInstance: {fileID: 4897033178624914763}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI

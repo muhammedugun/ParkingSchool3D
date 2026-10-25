@@ -44,6 +44,10 @@ public class HudController : MonoBehaviour
     [SerializeField] private GameObject pausePanel;
     [SerializeField] private Button resumeButton;
     [SerializeField] private Button pauseRestartButton;
+    [Tooltip("Duraklatma panelindeki Ayarlar butonu.")]
+    [SerializeField] private Button settingsButton;
+    [Tooltip("Ses ve dil ayarlarının bulunduğu ekran (SettingsScreen prefab'ı). Pause panelinin üstünde açılır.")]
+    [SerializeField] private GameObject settingsScreen;
 
     private LevelManager manager;
     private CarCollisionTracker tracker;
@@ -60,8 +64,10 @@ public class HudController : MonoBehaviour
         if (resumeButton != null) resumeButton.onClick.AddListener(Resume);
         if (restartButton != null) restartButton.onClick.AddListener(RestartLevel);
         if (pauseRestartButton != null) pauseRestartButton.onClick.AddListener(RestartLevel);
+        if (settingsButton != null) settingsButton.onClick.AddListener(OpenSettings);
 
         if (pausePanel != null) pausePanel.SetActive(false);
+        if (settingsScreen != null) settingsScreen.SetActive(false);
         if (timerRoot != null) timerRoot.SetActive(false);
     }
 
@@ -264,6 +270,15 @@ public class HudController : MonoBehaviour
         SetPaused(false);
     }
 
+/// <summary>Duraklatma panelinden ses/dil ayarları ekranını açar. Ekranın Geri butonu panele döndürür.</summary>
+    public void OpenSettings()
+    {
+        if (!IsPaused || settingsScreen == null) return;
+        settingsScreen.SetActive(true);
+        settingsScreen.transform.SetAsLastSibling();
+    }
+
+
     /// <summary>Seviyeyi baştan başlatır (HUD butonu, duraklatma paneli butonu).</summary>
     public void RestartLevel()
     {
@@ -271,10 +286,12 @@ public class HudController : MonoBehaviour
         if (manager != null) manager.Restart();
     }
 
-    private void SetPaused(bool value)
+private void SetPaused(bool value)
     {
         IsPaused = value;
         Time.timeScale = value ? 0f : 1f;
         if (pausePanel != null) pausePanel.SetActive(value);
+        // Duraklatma kalkınca açık kalmış ayarlar ekranı da kapanır.
+        if (!value && settingsScreen != null) settingsScreen.SetActive(false);
     }
 }

@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 9204808834683671690}
   - component: {fileID: 3382376748352424314}
   - component: {fileID: 7620505640753145591}
+  - component: {fileID: 799569024302017529}
   m_Layer: 0
   m_Name: IconButton_Blue
   m_TagString: Untagged
@@ -142,6 +143,24 @@ MonoBehaviour:
   m_FlexibleWidth: -1
   m_FlexibleHeight: -1
   m_LayoutPriority: 1
+--- !u!114 &799569024302017529
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2327557165301258436}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e5594547b403262439154b4730f8d15a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UIButtonAnimator
+  hoverScale: 1.07
+  pressScale: 0.93
+  smoothing: 18
+  popIn: 1
+  popInDelayPerSibling: 0.04
+  popInDuration: 0.28
 --- !u!1 &7441344850543062972
 GameObject:
   m_ObjectHideFlags: 0

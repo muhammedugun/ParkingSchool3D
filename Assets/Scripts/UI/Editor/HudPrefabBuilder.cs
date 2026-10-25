@@ -147,8 +147,23 @@ public static class HudPrefabBuilder
         Transform content = panel.transform.Find("Content");
         Button resumeButton = AddTextButton(content, "ResumeButton", "Button_Green", "ui.resume");
         Button pauseRestartButton = AddTextButton(content, "RestartButton", "Button_Blue", "ui.restart");
+        Button pauseSettingsButton = AddTextButton(content, "SettingsButton", "Button_Yellow", "ui.settings");
         Button pauseMenuButton = AddTextButton(content, "MenuButton", "Button_Red", "ui.main_menu");
         pauseMenuButton.gameObject.AddComponent<LoadMenuButton>();
+
+        // ── Ayarlar ekranı (ses, dil, kamera): pause panelinin üstünde açılır, Geri butonu panele döndürür ──
+        GameObject settingsScreenRoot = null;
+        var settingsPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(SettingsScreenBuilder.PrefabPath);
+        if (settingsPrefab != null)
+        {
+            settingsScreenRoot = Instantiate(SettingsScreenBuilder.PrefabPath, hud.transform);
+            settingsScreenRoot.name = "SettingsScreen";
+            Stretch(Rect(settingsScreenRoot));
+        }
+        else
+        {
+            Debug.LogWarning("[HudPrefabBuilder] SettingsScreen prefab'ı yok; önce 'Parking School > Menu > Build Settings Screen (prefab only)' çalıştırın. Pause menüsünde Ayarlar butonu çalışmaz.");
+        }
 
         // ── Referansları bağla ──
         var so = new SerializedObject(controller);
@@ -165,9 +180,12 @@ public static class HudPrefabBuilder
         so.FindProperty("pausePanel").objectReferenceValue = pausePanelRoot;
         so.FindProperty("resumeButton").objectReferenceValue = resumeButton;
         so.FindProperty("pauseRestartButton").objectReferenceValue = pauseRestartButton;
+        so.FindProperty("settingsButton").objectReferenceValue = pauseSettingsButton;
+        so.FindProperty("settingsScreen").objectReferenceValue = settingsScreenRoot;
         so.ApplyModifiedPropertiesWithoutUndo();
 
         pausePanelRoot.SetActive(false);
+        if (settingsScreenRoot != null) settingsScreenRoot.SetActive(false);
         timerRoot.SetActive(false);
 
         PrefabUtility.SaveAsPrefabAsset(hud, UIDir + "HUD.prefab");

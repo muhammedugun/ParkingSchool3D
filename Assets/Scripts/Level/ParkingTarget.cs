@@ -91,9 +91,11 @@ public class ParkingTarget : MonoBehaviour
     [Tooltip("Zemine yatık, 9-slice (Sliced) SpriteRenderer. Boyut koddan ayarlanır.")]
     [SerializeField] private SpriteRenderer glow;
 
-    [SerializeField] private Color idleColor = new Color(0.2f, 1f, 0.35f, 1f);
-    [SerializeField] private Color holdColor = new Color(0.75f, 1f, 0.8f, 1f);
-    [SerializeField] private Color completedColor = new Color(1f, 1f, 1f, 1f);
+    // Renkler koddan sabit: prefab'lardaki eski (yeşil) serileştirilmiş değerler etkisiz kalır.
+    // Bekleme: açık sarı. Park şartları sağlanırken yeşile doğru geçer. Park kabul edilince yeşil.
+    private static readonly Color idleColor = new Color(1f, 0.95f, 0.55f, 1f);
+    private static readonly Color holdColor = new Color(0.55f, 1f, 0.3f, 1f);
+    private static readonly Color completedColor = new Color(0.2f, 1f, 0.35f, 1f);
 
     [Tooltip("Parlama nabzı hızı (saniyede tur).")]
     [Min(0f)] [SerializeField] private float pulseSpeed = 0.9f;

@@ -2614,8 +2614,60 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 6448949617145420681, guid: ebaa349623fd5ce4db50065c18305b1b, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8571846706881186254}
+    - targetCorrespondingSourceObject: {fileID: 4687043208973286235, guid: ebaa349623fd5ce4db50065c18305b1b, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4184732985277587242}
   m_SourcePrefab: {fileID: 100100000, guid: ebaa349623fd5ce4db50065c18305b1b, type: 3}
+--- !u!1 &820119644861926617 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4687043208973286235, guid: ebaa349623fd5ce4db50065c18305b1b, type: 3}
+  m_PrefabInstance: {fileID: 5362131909701990274}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &4184732985277587242
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 820119644861926617}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e5594547b403262439154b4730f8d15a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UIButtonAnimator
+  hoverScale: 1.07
+  pressScale: 0.93
+  smoothing: 18
+  popIn: 1
+  popInDelayPerSibling: 0.04
+  popInDuration: 0.28
+--- !u!1 &1375105375389019147 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6448949617145420681, guid: ebaa349623fd5ce4db50065c18305b1b, type: 3}
+  m_PrefabInstance: {fileID: 5362131909701990274}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &8571846706881186254
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1375105375389019147}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e5594547b403262439154b4730f8d15a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UIButtonAnimator
+  hoverScale: 1.07
+  pressScale: 0.93
+  smoothing: 18
+  popIn: 1
+  popInDelayPerSibling: 0.04
+  popInDuration: 0.28
 --- !u!1 &4738645260500672209 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 840222931298150739, guid: ebaa349623fd5ce4db50065c18305b1b, type: 3}

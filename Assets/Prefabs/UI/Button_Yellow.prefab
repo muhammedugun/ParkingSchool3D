@@ -281,6 +281,7 @@ GameObject:
   - component: {fileID: 2111116566801180751}
   - component: {fileID: 3723947828476112497}
   - component: {fileID: 3088813424389344373}
+  - component: {fileID: 9054638240600026052}
   m_Layer: 0
   m_Name: Button_Yellow
   m_TagString: Untagged
@@ -410,6 +411,24 @@ MonoBehaviour:
   m_FlexibleWidth: -1
   m_FlexibleHeight: -1
   m_LayoutPriority: 1
+--- !u!114 &9054638240600026052
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7558561214843367102}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e5594547b403262439154b4730f8d15a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UIButtonAnimator
+  hoverScale: 1.07
+  pressScale: 0.93
+  smoothing: 18
+  popIn: 1
+  popInDelayPerSibling: 0.04
+  popInDuration: 0.28
 --- !u!1 &8769798715151607894
 GameObject:
   m_ObjectHideFlags: 0
