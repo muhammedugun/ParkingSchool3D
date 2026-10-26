@@ -29,12 +29,22 @@ public class ProceduralLevelWindow : EditorWindow
     [SerializeField] private bool newSeedEachTime = true;
     [SerializeField] private bool movingLine = true;
     [SerializeField] private bool movingCircle = true;
+    [SerializeField] private bool parking;
+    [SerializeField] private int parkingFloors = 2;
+    [SerializeField] private float parkingWidth = 30f;
+    [SerializeField] private bool ice;
+    [SerializeField] private int iceCount = 1;
     [SerializeField] private string spec = "";
     [SerializeField] private int lastSeed;
     [SerializeField] private int lastDifficulty;
     [SerializeField] private string lastLayout = "";
     [SerializeField] private bool lastMovingLine;
     [SerializeField] private bool lastMovingCircle;
+    [SerializeField] private bool lastParking;
+    [SerializeField] private int lastParkingFloors = 2;
+    [SerializeField] private float lastParkingWidth = 30f;
+    [SerializeField] private bool lastIce;
+    [SerializeField] private int lastIceCount = 1;
     [SerializeField] private string report = "";
     [SerializeField] private Vector3 boundsCenter;
     [SerializeField] private Vector3 boundsSize;
@@ -106,8 +116,45 @@ public class ProceduralLevelWindow : EditorWindow
         }
         movingLine = EditorGUILayout.Toggle("Çizgi üzerinde hareketli araba (zorluk 5+)", movingLine);
         movingCircle = EditorGUILayout.Toggle("Daire üzerinde hareketli araba (zorluk 8+)", movingCircle);
+        EditorGUILayout.Space();
+        EditorGUILayout.LabelField("Çok katlı otopark", EditorStyles.boldLabel);
+        bool parkingAllowed = levelNo >= ProceduralLevelGenerator.ParkingMinLevel;
+        if (!parkingAllowed)
+        {
+            parking = false;
+            EditorGUILayout.HelpBox("Çok katlı otopark Level " + ProceduralLevelGenerator.ParkingMinLevel + " ve sonrasında kullanılabilir.", MessageType.Warning);
+        }
+        using (new EditorGUI.DisabledScope(!parkingAllowed))
+        {
+            parking = EditorGUILayout.Toggle("Bu levelde otopark olsun", parking);
+            using (new EditorGUI.DisabledScope(!parking))
+            {
+                parkingFloors = EditorGUILayout.IntSlider("Kat sayısı", parkingFloors, 2, 4);
+                parkingWidth = EditorGUILayout.Slider("Otopark genişliği (m)", parkingWidth, 20f, 40f);
+                parkingWidth = Mathf.Round(parkingWidth / 5f) * 5f;   // 5 m adımları
+            }
+        }
+        if (parking)
+            EditorGUILayout.HelpBox("Not: Yapı kat sayısından bağımsız 60 m uzunluğundadır (kat sayısı arttıkça yalnızca yükselir); son koridor yaklaşık 80 m olur. Otoparklı levelde mekanik (koni, kapı vb.) yerleşmez.", MessageType.Info);
 
         EditorGUILayout.Space();
+        EditorGUILayout.Space();
+        EditorGUILayout.LabelField("Kaygan zemin", EditorStyles.boldLabel);
+        bool iceAllowed = levelNo >= ProceduralLevelGenerator.IceMinLevel;
+        if (!iceAllowed)
+        {
+            ice = false;
+            EditorGUILayout.HelpBox("Kaygan zemin Level " + ProceduralLevelGenerator.IceMinLevel + " ve sonrasında kullanılabilir.", MessageType.Warning);
+        }
+        using (new EditorGUI.DisabledScope(!iceAllowed))
+        {
+            ice = EditorGUILayout.Toggle("Bu levelde kaygan zemin olsun", ice);
+            using (new EditorGUI.DisabledScope(!ice))
+                iceCount = EditorGUILayout.IntSlider("Kaygan zemin adedi", iceCount, 1, ProceduralLevelGenerator.IceMaxCount);
+        }
+        if (ice && parking)
+            EditorGUILayout.HelpBox("Otoparklı levelde kaygan zemin yerleşmez (otoparklı levelde mekanik yok). İkisinden birini kapatın.", MessageType.Warning);
+
         if (GUILayout.Button("Üret ve Önizle", GUILayout.Height(32))) GenerateAndPreview();
 
         using (new EditorGUI.DisabledScope(string.IsNullOrEmpty(spec)))
@@ -135,10 +182,15 @@ public class ProceduralLevelWindow : EditorWindow
         if (InvalidLevel()) return;
         int d = autoDifficulty ? AutoDifficulty(levelNo) : difficulty;
         if (newSeedEachTime) seed = Random.Range(1, 1000000);
+        bool park = parking && levelNo >= ProceduralLevelGenerator.ParkingMinLevel;   // Level 21 oncesinde otopark engelli
+        int parkFloors = Mathf.Clamp(parkingFloors, 2, 4);
+        float parkWidth = Mathf.Clamp(Mathf.Round(parkingWidth / 5f) * 5f, 20f, 40f);
+        bool useIce = ice && levelNo >= ProceduralLevelGenerator.IceMinLevel;   // Level 31 oncesinde kaygan zemin engelli
+        int useIceCount = Mathf.Clamp(iceCount, 1, ProceduralLevelGenerator.IceMaxCount);
 
         ProceduralLevelGenerator.Result r = ProceduralLevelGenerator.Generate(
             PreviewNo, d, seed,
-            new ProceduralLevelGenerator.Options { movingLine = movingLine, movingCircle = movingCircle, layoutLevel = levelNo });
+            new ProceduralLevelGenerator.Options { movingLine = movingLine, movingCircle = movingCircle, layoutLevel = levelNo, parking = park, parkingFloors = parkFloors, parkingWidth = parkWidth, ice = useIce, iceCount = useIceCount });
         if (!r.ok) { report = r.info; return; }
         spec = r.spec;
         lastSeed = seed;
@@ -146,6 +198,11 @@ public class ProceduralLevelWindow : EditorWindow
         lastLayout = r.layout;
         lastMovingLine = movingLine;
         lastMovingCircle = movingCircle;
+        lastParking = park;
+        lastParkingFloors = parkFloors;
+        lastParkingWidth = parkWidth;
+        lastIce = useIce;
+        lastIceCount = useIceCount;
         boundsCenter = r.bounds.center;
         boundsSize = r.bounds.size;
 
@@ -258,6 +315,11 @@ public class ProceduralLevelWindow : EditorWindow
         public string layout;
         public bool movingLine;
         public bool movingCircle;
+        public bool parking;
+        public int parkingFloors;
+        public float parkingWidth;
+        public bool ice;
+        public int iceCount;
         public string date;
     }
 
@@ -299,6 +361,7 @@ public class ProceduralLevelWindow : EditorWindow
         {
             level = no, seed = lastSeed, difficulty = lastDifficulty, layout = lastLayout,
             movingLine = lastMovingLine, movingCircle = lastMovingCircle,
+            parking = lastParking, parkingFloors = lastParkingFloors, parkingWidth = lastParkingWidth, ice = lastIce, iceCount = lastIceCount,
             date = System.DateTime.Now.ToString("yyyy-MM-dd HH:mm")
         });
         f.entries.Sort((a, b) => a.level.CompareTo(b.level));
@@ -316,6 +379,11 @@ public class ProceduralLevelWindow : EditorWindow
         difficulty = s.difficulty;
         movingLine = s.movingLine;
         movingCircle = s.movingCircle;
+        parking = s.parking && s.level >= ProceduralLevelGenerator.ParkingMinLevel;
+        parkingFloors = s.parkingFloors >= 2 ? Mathf.Min(s.parkingFloors, 4) : 2;
+        parkingWidth = s.parkingWidth >= 20f ? Mathf.Min(s.parkingWidth, 40f) : 30f;
+        ice = s.ice && s.level >= ProceduralLevelGenerator.IceMinLevel;
+        iceCount = s.iceCount >= 1 ? Mathf.Min(s.iceCount, ProceduralLevelGenerator.IceMaxCount) : 1;
         report = "Level " + s.level + " seed'i yüklendi (" + s.seed + "). \"Üret ve Önizle\"ye basarak aynı seviyeyi yeniden üretebilirsiniz.";
     }
 

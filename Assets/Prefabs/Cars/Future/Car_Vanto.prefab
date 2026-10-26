@@ -356,6 +356,8 @@ GameObject:
   - component: {fileID: 4632006030950573893}
   - component: {fileID: 1242401844907610485}
   - component: {fileID: 8340988525485361322}
+  - component: {fileID: 2450882178053223175}
+  - component: {fileID: 7380299387819109800}
   m_Layer: 0
   m_Name: Car_Vanto
   m_TagString: Player
@@ -490,7 +492,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CarCollisionTracker
   maxCollisions: 3
   cooldownSeconds: 1
-  minImpactSpeed: 1
   mediumImpactSpeed: 2.5
   heavyImpactSpeed: 5
   ignoredLayers:
@@ -515,12 +516,33 @@ MonoBehaviour:
   mediumShake: 0.5
   heavyShake: 0.9
   shakeDuration: 0.35
+  speedForMaxShake: 8
+  shakeSpeedScale: {x: 0.8, y: 1.2}
   flashHitObject: 1
   flashColor: {r: 1, g: 0.15, b: 0.15, a: 1}
   flashStrength: 0.85
   blinkCount: 3
   blinkInterval: 0.08
   maxFlashRenderers: 24
+  hitStop: 1
+  mediumHitStopMs: 40
+  heavyHitStopMs: 70
+  hitStopTimeScale: 0.05
+  impactVignette: 1
+  pushHitObjects: 1
+  reactMinImpactSpeed: 0.7
+  pushMaxMass: 20
+  pushSpeedFactor: 0.4
+  pushSpeedRange: {x: 0.6, y: 3.5}
+  pushHop: 0.35
+  pushTopple: 2.2
+  pushCooldown: 0.35
+  wobbleSoftDecor: 1
+  softDecorKeywords:
+  - Bush
+  - Flowers
+  softDecorExclude:
+  - Rock
 --- !u!114 &4490621879359748143
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -558,6 +580,7 @@ MonoBehaviour:
   loopFadeOutSeconds: 0.35
   startStopVolume: 1
   playStopSoundOnFail: 0
+  successStopDelay: 0.3
   pauseFadeSeconds: 0.1
   revBlipVolume: 1
   revBlipMaxSpeed: 1
@@ -590,7 +613,7 @@ MonoBehaviour:
   hardBrakeMinSpeed: 4
   hardBrakeFullSpeed: 10
   hardBrakeStrength: 0.45
-  maxVolume: 0.7
+  maxVolume: 0.3
   minPitch: 0.92
   maxPitch: 1.12
   riseRate: 8
@@ -611,6 +634,88 @@ MonoBehaviour:
   minIntensity: 0.12
   groundOffset: 0.28
   startSize: 0.45
+--- !u!114 &2450882178053223175
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4004763965847258922}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 01e5df7f9c529c14f8487ee20c1324cb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CarBodyMotion
+  rollPerG: 4.5
+  pitchBrakePerG: 3.5
+  pitchAccelPerG: 2.2
+  maxRoll: 4
+  maxPitch: 3.5
+  pivotHeight: 0.25
+  heavePerAccel: 0.003
+  maxDrop: 0.06
+  maxRise: 0.04
+  rollFrequency: 2.4
+  rollDamping: 0.42
+  pitchFrequency: 2.1
+  pitchDamping: 0.4
+  heaveFrequency: 3
+  heaveDamping: 0.35
+  accelSmoothing: 0.07
+  maxAccelG: 1.2
+  collisionAngleKick: 50
+  collisionShove: 0.35
+  collisionHop: 0.3
+  collisionFullSpeed: 5
+  landMinSpeed: 1.2
+  landRecoverSpeed: 1
+  landFullSpeed: 6.5
+  downSpeedRelax: 5
+  landHeaveKick: 0.14
+  landPitchKick: 3
+  landCameraShake: {x: 0.05, y: 0.45}
+  landSoundVolume: 0.6
+  landDust: 1
+  landGraceSeconds: 1
+  settlePitchKick: 34
+  settleHeaveKick: 0.6
+  settleRollKick: 6
+  spawnDropHeight: 0.45
+  spawnHoverSeconds: 0.1
+  spawnDropSeconds: 0.26
+  spawnNosePitch: -5
+  spawnLandHeaveKick: 0.5
+  spawnLandPitchKick: 10
+  spawnLandShake: 0.05
+  idleVibrationMm: 0.5
+  idleVibrationHz: 17
+  idleFullBelowSpeed: 0.5
+  idleFadeOutAboveSpeed: 3
+  idleVibrationBlendRate: 6
+--- !u!114 &7380299387819109800
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4004763965847258922}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6ecb7c75e3a0d144d8ad1ba03eebb301, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CarSkidMarks
+  startIntensity: 0.2
+  stopIntensity: 0.12
+  includeFrontWheels: 0
+  width: 0.17
+  lifetimeSeconds: 8
+  maxOpacity: 0.5
+  markColor: {r: 0.04, g: 0.04, b: 0.04, a: 1}
+  minVertexDistance: 0.15
+  heightAboveGround: 0.025
+  groundMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
 --- !u!1 &4981856500968469195
 GameObject:
   m_ObjectHideFlags: 0

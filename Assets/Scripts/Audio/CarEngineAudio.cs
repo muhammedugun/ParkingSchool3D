@@ -55,6 +55,9 @@ public class CarEngineAudio : MonoBehaviour
     [Tooltip("Başarısız olunca da kapatma sesi çalsın mı? Kapalıyken yalnızca döngü kararır (çarpma ve başarısızlık sesleriyle karışmaması için).")]
     [SerializeField] private bool playStopSoundOnFail;
 
+    [Tooltip("Park tamamlanınca motorun kapanması için beklenen süre (sn, gerçek zamanlı). Bu sürede el freni sesi duyulur ve motor rölantide kalır; sonra motor kapanır, kapanma sesi çalar ve EngineStopped olayı tetiklenir. 0 = anında.")]
+    [Min(0f)] [SerializeField] private float successStopDelay = 0.3f;
+
     [Tooltip("Duraklatınca motorun susma/geri gelme süresi (sn).")]
     [Min(0.01f)] [SerializeField] private float pauseFadeSeconds = 0.1f;
 
@@ -91,6 +94,12 @@ public class CarEngineAudio : MonoBehaviour
 
 
     private CarController car;
+
+    /// <summary>Park sonrası motor kapandığı an tetiklenir (kapanma sesi çalarken). <see cref="ParkSettle"/> kamera nefesini buna bağlar.</summary>
+    public event System.Action EngineStopped;
+
+    private bool stopPending;       // başarı sonrası gecikmeli kapanış bekliyor mu
+    private float stopAtTime;       // kapanışın gerçekleşeceği an (Time.unscaledTime)
     private readonly AudioSource[] sources = new AudioSource[2];
     private int active;            // şu an baş kaynağın sırası
     private bool crossfading;
@@ -159,6 +168,7 @@ public class CarEngineAudio : MonoBehaviour
         // Araç yok edilirken (yeniden başlatma, sonraki seviye) yarım kalan çalıştırma sesi yenisiyle üst üste binmesin.
         if (lastStartClip != null) AudioManager.StopSfx(lastStartClip);
         lastStartClip = null;
+        stopPending = false;
 
         if (lastRevClip != null) AudioManager.StopSfx(lastRevClip);
         lastRevClip = null;
@@ -175,6 +185,7 @@ public class CarEngineAudio : MonoBehaviour
         CarData data = car != null ? car.Data : null;
         ApplyData(data);
 
+        stopPending = false;
         running = true;
         runTimer = 0f;
         runFade = 0f;
@@ -409,10 +420,27 @@ private void UpdateRevBlip(CarData data, float dt)
         manager = null;
     }
 
-    private void OnLevelCompleted(LevelResult result)
+private void OnLevelCompleted(LevelResult result)
     {
-        TurnOff(true);
+        if (successStopDelay <= 0f)
+        {
+            StopForSuccess();
+            return;
+        }
+
+        // Önce el freni sesi duyulsun, motor kısa süre rölantide kalsın; kapanış Update'te gerçekleşir.
+        stopPending = true;
+        stopAtTime = Time.unscaledTime + successStopDelay;
     }
+
+/// <summary>Park sonrası motoru kapatır (döngü kararır, kapanma sesi çalar) ve EngineStopped olayını tetikler.</summary>
+    private void StopForSuccess()
+    {
+        stopPending = false;
+        TurnOff(true);
+        EngineStopped?.Invoke();
+    }
+
 
     private void OnLevelFailed(LevelResult result)
     {
@@ -428,6 +456,8 @@ private void UpdateRevBlip(CarData data, float dt)
 
     private void Update()
     {
+        if (stopPending && Time.unscaledTime >= stopAtTime) StopForSuccess();
+
         if (manager == null) Subscribe(); // LevelManager araçtan sonra açıldıysa geç bağlan.
 
         CarData data = car.Data;

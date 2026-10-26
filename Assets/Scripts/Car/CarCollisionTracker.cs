@@ -43,6 +43,7 @@ public struct CarCollisionInfo
 ///  - Bir çarpma sayıldıktan sonra cooldownSeconds (yaklaşık 1 sn) boyunca yeni çarpma sayılmaz.
 ///  - Zemine ve eğime (normali çoğunlukla yukarı bakan yüzeyler) çarpmak sayılmaz.
 ///  - IgnoreCollisionPenalty bileşenli nesneler ve ignoredLayers katmanları sayılmaz.
+///  - Kaldırım parçaları (LevelPiece türü Curb: kaldırım şeridi ve kaldırım plakası) sayılmaz (ignoreCurbs açıkken).
 ///
 /// Araç kökündeki Rigidbody ile aynı nesnede durmalıdır.
 /// </summary>
@@ -67,6 +68,9 @@ public class CarCollisionTracker : MonoBehaviour
 
     [Tooltip("Temas normalinin |Y| bileşeni bundan büyükse yüzey zemin/eğim sayılır ve çarpma yok sayılır.")]
     [Range(0.3f, 1f)] [SerializeField] private float groundNormalY = 0.7f;
+
+    [Tooltip("Açıksa kaldırım parçalarına (LevelPieceType.Curb: kaldırım şeridi ve kaldırım plakası) çarpmak sayılmaz, yıldız düşürmez.")]
+    [SerializeField] private bool ignoreCurbs = true;
 
     /// <summary>Sayılan her çarpmada tetiklenir.</summary>
     public event Action<CarCollisionInfo> CollisionCounted;
@@ -110,6 +114,14 @@ public class CarCollisionTracker : MonoBehaviour
         return CollisionSeverity.Light;
     }
 
+/// <summary>Çarpılan collider bir kaldırım parçasına (şerit ya da plaka) ait mi?</summary>
+    private static bool IsCurb(Collider other)
+    {
+        LevelPiece piece = other.GetComponentInParent<LevelPiece>();
+        return piece != null && piece.PieceType == LevelPieceType.Curb;
+    }
+
+
     private void OnCollisionEnter(Collision collision)
     {
         if (!IsCounting) return;
@@ -126,6 +138,7 @@ public class CarCollisionTracker : MonoBehaviour
         float impact = Mathf.Abs(Vector3.Dot(collision.relativeVelocity, normal));
         if (Time.time < nextAllowedTime) return;
         if (other.GetComponentInParent<IgnoreCollisionPenalty>() != null) return;
+        if (ignoreCurbs && IsCurb(other)) return;
 
         collisionCount++;
         nextAllowedTime = Time.time + cooldownSeconds;

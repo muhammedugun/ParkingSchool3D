@@ -59,6 +59,6 @@ public static class SceneFlow
     {
         // Duraklatma panelinden çıkılıyorsa zaman durmuş olabilir; yeni sahne donuk başlamasın.
         Time.timeScale = 1f;
-        SceneManager.LoadScene(sceneName);
+        SceneFader.LoadScene(sceneName); // Karartmalı geçiş (SceneFader yoksa doğrudan yükler).
     }
 }

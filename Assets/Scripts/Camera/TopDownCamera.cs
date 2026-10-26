@@ -53,8 +53,51 @@ public class TopDownCamera : MonoBehaviour
     private float speedMs;
     private float speedBlend;
 
+    [Header("Park nefesi")]
+    [Tooltip("Park tamamlanıp motor kapanınca kameranın hafifçe alçalıp yaklaşması: yükseklikten düşülen en fazla mesafe (m). 0 = kapalı.")]
+    [Min(0f)] [SerializeField] private float parkBreathHeight = 0.9f;
+
+    [Tooltip("Nefes eğrisinin süreleri (zoom-in, bekleme, bırakma).")]
+    [SerializeField] private ParkBreath parkBreath = new ParkBreath();
+
+    [Header("Başarısızlık yakınlaşması (çarpma yüzünden kaybedince)")]
+    [Tooltip("Tam yakınlaşmada kameranın alçaldığı mesafe (m). 0 = kapalı.")]
+    [Min(0f)] [SerializeField] private float failZoomHeight = 5.5f;
+
+    private float failZoomRaw;
+    private float failZoomTarget;
+    private float failZoomRate = 2f;
+
+    /// <summary>Çarpma yüzünden başarısızlıkta araca yakınlaşır (smoothstep). Seviye yeniden başlayana kadar yakın kalır. Kamera aktif değilse hiçbir şey yapmaz.</summary>
+    public void PlayFailZoom(float seconds)
+    {
+        if (!isActiveAndEnabled) return;
+        failZoomRate = 1f / Mathf.Max(0.05f, seconds);
+        failZoomTarget = 1f;
+    }
+
+    /// <summary>Yakınlaşmayı hemen keser ve normal yüksekliğe döndürür.</summary>
+    public void CancelFailZoom()
+    {
+        failZoomTarget = 0f;
+        failZoomRaw = 0f;
+    }
+
 
     public Transform Target => target;
+
+    /// <summary>Park sonrası "nefes verme" hareketini başlatır: kamera yavaşça alçalıp yaklaşır, sonra normale döner. Kamera aktif değilse hiçbir şey yapmaz.</summary>
+    public void PlayParkBreath()
+    {
+        if (!isActiveAndEnabled || parkBreathHeight <= 0f) return;
+        parkBreath.Play();
+    }
+
+    /// <summary>Nefes hareketini hemen keser (seviye yeniden başlarken).</summary>
+    public void CancelParkBreath()
+    {
+        parkBreath.Cancel();
+    }
 
     /// <summary>Hedefi değiştirir. snap = true ise kamera hemen yeni konumuna geçer.</summary>
     public void SetTarget(Transform newTarget, bool snap = true)
@@ -73,6 +116,8 @@ public void Snap()
         lastTargetPosition = target.position;
         speedMs = 0f;
         speedBlend = 0f;
+        parkBreath.Cancel();
+        CancelFailZoom();
         hasState = true;
         Apply();
     }
@@ -89,6 +134,10 @@ public void Snap()
 
         float dt = Time.deltaTime;
         if (dt <= 0f) return;
+
+        // Nefes gerçek zamanlıdır (kutlamanın ağır çekiminde de aynı sürede akar); duraklatılınca (dt = 0) yukarıda zaten çıkılır.
+        parkBreath.Tick(Mathf.Min(Time.unscaledDeltaTime, 0.1f));
+        failZoomRaw = Mathf.MoveTowards(failZoomRaw, failZoomTarget, Mathf.Min(Time.unscaledDeltaTime, 0.1f) * failZoomRate);
 
         float posK = positionLag > 0.0001f ? 1f - Mathf.Exp(-dt / positionLag) : 1f;
         smoothedPosition = Vector3.Lerp(smoothedPosition, target.position, posK);
@@ -118,7 +167,8 @@ public void Snap()
     {
         Quaternion rotation = Quaternion.Euler(pitch, smoothedYaw, 0f);
         // Kamera, hedef noktadan "geriye" (bakış yönünün tersine) height uzaklıkta durur.
-        float currentHeight = height + extraHeight * speedBlend;
+        float fz = failZoomRaw * failZoomRaw * (3f - 2f * failZoomRaw);
+        float currentHeight = height + extraHeight * speedBlend - parkBreathHeight * parkBreath.Amount - failZoomHeight * fz;
         Vector3 cameraPosition = smoothedPosition - rotation * Vector3.forward * (currentHeight / Mathf.Sin(pitch * Mathf.Deg2Rad));
         transform.SetPositionAndRotation(cameraPosition, rotation);
     }

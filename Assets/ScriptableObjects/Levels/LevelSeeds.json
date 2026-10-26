@@ -7,6 +7,11 @@
             "layout": "Snake",
             "movingLine": true,
             "movingCircle": true,
+            "parking": false,
+            "parkingFloors": 0,
+            "parkingWidth": 0.0,
+            "ice": false,
+            "iceCount": 0,
             "date": "2026-10-24 18:26"
         },
         {
@@ -16,6 +21,11 @@
             "layout": "Snake",
             "movingLine": true,
             "movingCircle": true,
+            "parking": false,
+            "parkingFloors": 0,
+            "parkingWidth": 0.0,
+            "ice": false,
+            "iceCount": 0,
             "date": "2026-10-24 18:29"
         },
         {
@@ -25,6 +35,11 @@
             "layout": "Open",
             "movingLine": false,
             "movingCircle": false,
+            "parking": false,
+            "parkingFloors": 0,
+            "parkingWidth": 0.0,
+            "ice": false,
+            "iceCount": 0,
             "date": "2026-10-24 18:31"
         },
         {
@@ -34,6 +49,11 @@
             "layout": "Cross",
             "movingLine": true,
             "movingCircle": true,
+            "parking": false,
+            "parkingFloors": 0,
+            "parkingWidth": 0.0,
+            "ice": false,
+            "iceCount": 0,
             "date": "2026-10-24 18:26"
         },
         {
@@ -43,6 +63,11 @@
             "layout": "Plaza",
             "movingLine": true,
             "movingCircle": true,
+            "parking": false,
+            "parkingFloors": 0,
+            "parkingWidth": 0.0,
+            "ice": false,
+            "iceCount": 0,
             "date": "2026-10-24 18:26"
         },
         {
@@ -52,6 +77,11 @@
             "layout": "Branch",
             "movingLine": true,
             "movingCircle": true,
+            "parking": false,
+            "parkingFloors": 0,
+            "parkingWidth": 0.0,
+            "ice": false,
+            "iceCount": 0,
             "date": "2026-10-24 18:26"
         },
         {
@@ -61,6 +91,11 @@
             "layout": "Hook",
             "movingLine": true,
             "movingCircle": false,
+            "parking": false,
+            "parkingFloors": 0,
+            "parkingWidth": 0.0,
+            "ice": false,
+            "iceCount": 0,
             "date": "2026-10-24 18:32"
         },
         {
@@ -70,6 +105,11 @@
             "layout": "Cross",
             "movingLine": true,
             "movingCircle": true,
+            "parking": false,
+            "parkingFloors": 0,
+            "parkingWidth": 0.0,
+            "ice": false,
+            "iceCount": 0,
             "date": "2026-10-24 18:26"
         },
         {
@@ -79,6 +119,11 @@
             "layout": "Ring",
             "movingLine": true,
             "movingCircle": true,
+            "parking": false,
+            "parkingFloors": 0,
+            "parkingWidth": 0.0,
+            "ice": false,
+            "iceCount": 0,
             "date": "2026-10-24 18:26"
         },
         {
@@ -88,277 +133,432 @@
             "layout": "Plaza",
             "movingLine": true,
             "movingCircle": true,
+            "parking": false,
+            "parkingFloors": 0,
+            "parkingWidth": 0.0,
+            "ice": false,
+            "iceCount": 0,
             "date": "2026-10-24 18:26"
         },
         {
             "level": 11,
-            "seed": 413605,
+            "seed": 567194,
             "difficulty": 3,
             "layout": "Hook",
             "movingLine": true,
             "movingCircle": true,
-            "date": "2026-10-24 18:26"
+            "parking": false,
+            "parkingFloors": 2,
+            "parkingWidth": 30.0,
+            "ice": false,
+            "iceCount": 1,
+            "date": "2026-10-26 16:31"
         },
         {
             "level": 12,
-            "seed": 389218,
+            "seed": 641060,
             "difficulty": 4,
             "layout": "Branch",
             "movingLine": true,
             "movingCircle": true,
-            "date": "2026-10-24 18:26"
+            "parking": false,
+            "parkingFloors": 2,
+            "parkingWidth": 30.0,
+            "ice": false,
+            "iceCount": 1,
+            "date": "2026-10-26 16:32"
         },
         {
             "level": 13,
-            "seed": 68747,
+            "seed": 98108,
             "difficulty": 4,
             "layout": "Cross",
             "movingLine": true,
             "movingCircle": true,
-            "date": "2026-10-24 18:26"
+            "parking": false,
+            "parkingFloors": 2,
+            "parkingWidth": 30.0,
+            "ice": false,
+            "iceCount": 1,
+            "date": "2026-10-26 16:32"
         },
         {
             "level": 14,
-            "seed": 342802,
+            "seed": 31476,
             "difficulty": 4,
             "layout": "Ring",
             "movingLine": true,
             "movingCircle": true,
-            "date": "2026-10-24 18:26"
+            "parking": false,
+            "parkingFloors": 2,
+            "parkingWidth": 30.0,
+            "ice": false,
+            "iceCount": 1,
+            "date": "2026-10-26 16:32"
         },
         {
             "level": 15,
-            "seed": 301935,
+            "seed": 477118,
             "difficulty": 4,
             "layout": "Plaza",
             "movingLine": true,
             "movingCircle": true,
-            "date": "2026-10-24 18:27"
+            "parking": false,
+            "parkingFloors": 2,
+            "parkingWidth": 30.0,
+            "ice": false,
+            "iceCount": 1,
+            "date": "2026-10-26 16:32"
         },
         {
             "level": 16,
-            "seed": 317150,
+            "seed": 955634,
             "difficulty": 4,
             "layout": "Hook",
             "movingLine": true,
             "movingCircle": true,
-            "date": "2026-10-24 18:27"
+            "parking": false,
+            "parkingFloors": 2,
+            "parkingWidth": 30.0,
+            "ice": false,
+            "iceCount": 1,
+            "date": "2026-10-26 16:32"
         },
         {
             "level": 17,
-            "seed": 725432,
+            "seed": 45858,
             "difficulty": 5,
             "layout": "Cross",
             "movingLine": true,
             "movingCircle": true,
-            "date": "2026-10-24 18:27"
+            "parking": false,
+            "parkingFloors": 2,
+            "parkingWidth": 30.0,
+            "ice": false,
+            "iceCount": 1,
+            "date": "2026-10-26 16:32"
         },
         {
             "level": 18,
-            "seed": 246558,
+            "seed": 537038,
             "difficulty": 5,
             "layout": "Open",
             "movingLine": true,
             "movingCircle": true,
-            "date": "2026-10-24 18:27"
+            "parking": false,
+            "parkingFloors": 2,
+            "parkingWidth": 30.0,
+            "ice": false,
+            "iceCount": 1,
+            "date": "2026-10-26 16:32"
         },
         {
             "level": 19,
-            "seed": 556135,
+            "seed": 153927,
             "difficulty": 5,
             "layout": "Branch",
             "movingLine": true,
             "movingCircle": true,
-            "date": "2026-10-24 18:27"
+            "parking": false,
+            "parkingFloors": 2,
+            "parkingWidth": 30.0,
+            "ice": false,
+            "iceCount": 1,
+            "date": "2026-10-26 16:33"
         },
         {
             "level": 20,
-            "seed": 262191,
+            "seed": 764697,
             "difficulty": 5,
             "layout": "Hook",
             "movingLine": true,
             "movingCircle": true,
-            "date": "2026-10-24 18:27"
+            "parking": false,
+            "parkingFloors": 2,
+            "parkingWidth": 30.0,
+            "ice": false,
+            "iceCount": 1,
+            "date": "2026-10-26 16:33"
         },
         {
             "level": 21,
-            "seed": 989434,
+            "seed": 480841,
             "difficulty": 6,
             "layout": "Plaza",
             "movingLine": true,
             "movingCircle": true,
-            "date": "2026-10-24 18:27"
+            "parking": false,
+            "parkingFloors": 2,
+            "parkingWidth": 30.0,
+            "ice": false,
+            "iceCount": 1,
+            "date": "2026-10-26 16:33"
         },
         {
             "level": 22,
-            "seed": 712074,
+            "seed": 360614,
             "difficulty": 6,
             "layout": "Ring",
             "movingLine": true,
             "movingCircle": true,
-            "date": "2026-10-24 18:27"
+            "parking": true,
+            "parkingFloors": 2,
+            "parkingWidth": 20.0,
+            "ice": false,
+            "iceCount": 1,
+            "date": "2026-10-26 16:33"
         },
         {
             "level": 23,
-            "seed": 951782,
+            "seed": 262574,
             "difficulty": 6,
             "layout": "Branch",
             "movingLine": true,
             "movingCircle": true,
-            "date": "2026-10-24 18:27"
+            "parking": true,
+            "parkingFloors": 2,
+            "parkingWidth": 20.0,
+            "ice": false,
+            "iceCount": 1,
+            "date": "2026-10-26 16:33"
         },
         {
             "level": 24,
-            "seed": 634213,
+            "seed": 207257,
             "difficulty": 6,
             "layout": "Hook",
             "movingLine": true,
             "movingCircle": true,
-            "date": "2026-10-24 18:27"
+            "parking": false,
+            "parkingFloors": 2,
+            "parkingWidth": 20.0,
+            "ice": false,
+            "iceCount": 1,
+            "date": "2026-10-26 16:33"
         },
         {
             "level": 25,
-            "seed": 465713,
+            "seed": 379188,
             "difficulty": 7,
             "layout": "Ring",
             "movingLine": true,
             "movingCircle": true,
-            "date": "2026-10-24 18:27"
+            "parking": true,
+            "parkingFloors": 2,
+            "parkingWidth": 25.0,
+            "ice": false,
+            "iceCount": 1,
+            "date": "2026-10-26 16:34"
         },
         {
             "level": 26,
-            "seed": 990256,
+            "seed": 733159,
             "difficulty": 7,
             "layout": "Plaza",
             "movingLine": true,
             "movingCircle": true,
-            "date": "2026-10-24 18:27"
+            "parking": true,
+            "parkingFloors": 3,
+            "parkingWidth": 25.0,
+            "ice": false,
+            "iceCount": 1,
+            "date": "2026-10-26 16:34"
         },
         {
             "level": 27,
-            "seed": 313387,
+            "seed": 969571,
             "difficulty": 7,
             "layout": "Open",
             "movingLine": true,
             "movingCircle": true,
-            "date": "2026-10-24 18:27"
+            "parking": true,
+            "parkingFloors": 3,
+            "parkingWidth": 30.0,
+            "ice": false,
+            "iceCount": 1,
+            "date": "2026-10-26 16:34"
         },
         {
             "level": 28,
-            "seed": 512926,
+            "seed": 717071,
             "difficulty": 7,
             "layout": "Hook",
             "movingLine": true,
             "movingCircle": true,
-            "date": "2026-10-24 18:27"
+            "parking": true,
+            "parkingFloors": 4,
+            "parkingWidth": 40.0,
+            "ice": false,
+            "iceCount": 1,
+            "date": "2026-10-26 16:34"
         },
         {
             "level": 29,
-            "seed": 14059,
+            "seed": 274410,
             "difficulty": 7,
             "layout": "Ring",
             "movingLine": true,
             "movingCircle": true,
-            "date": "2026-10-24 18:27"
+            "parking": true,
+            "parkingFloors": 4,
+            "parkingWidth": 40.0,
+            "ice": false,
+            "iceCount": 1,
+            "date": "2026-10-26 16:34"
         },
         {
             "level": 30,
-            "seed": 811410,
+            "seed": 180452,
             "difficulty": 8,
             "layout": "Branch",
             "movingLine": true,
             "movingCircle": true,
-            "date": "2026-10-24 18:27"
+            "parking": true,
+            "parkingFloors": 4,
+            "parkingWidth": 40.0,
+            "ice": false,
+            "iceCount": 1,
+            "date": "2026-10-26 16:35"
         },
         {
             "level": 31,
-            "seed": 7042,
+            "seed": 363716,
             "difficulty": 8,
             "layout": "Plaza",
             "movingLine": true,
             "movingCircle": true,
-            "date": "2026-10-24 18:27"
+            "parking": false,
+            "parkingFloors": 4,
+            "parkingWidth": 40.0,
+            "ice": false,
+            "iceCount": 1,
+            "date": "2026-10-26 16:35"
         },
         {
             "level": 32,
-            "seed": 896097,
+            "seed": 293483,
             "difficulty": 8,
             "layout": "Cross",
             "movingLine": true,
             "movingCircle": true,
-            "date": "2026-10-24 18:27"
+            "parking": false,
+            "parkingFloors": 4,
+            "parkingWidth": 40.0,
+            "ice": false,
+            "iceCount": 1,
+            "date": "2026-10-26 16:35"
         },
         {
             "level": 33,
-            "seed": 2670,
+            "seed": 974329,
             "difficulty": 8,
             "layout": "Hook",
             "movingLine": true,
             "movingCircle": true,
-            "date": "2026-10-24 18:27"
+            "parking": false,
+            "parkingFloors": 4,
+            "parkingWidth": 40.0,
+            "ice": true,
+            "iceCount": 1,
+            "date": "2026-10-26 16:35"
         },
         {
             "level": 34,
-            "seed": 347565,
+            "seed": 549471,
             "difficulty": 9,
             "layout": "Open",
             "movingLine": true,
             "movingCircle": true,
-            "date": "2026-10-24 18:27"
+            "parking": false,
+            "parkingFloors": 4,
+            "parkingWidth": 40.0,
+            "ice": true,
+            "iceCount": 1,
+            "date": "2026-10-26 16:35"
         },
         {
             "level": 35,
-            "seed": 696204,
+            "seed": 798936,
             "difficulty": 9,
             "layout": "Cross",
             "movingLine": true,
             "movingCircle": true,
-            "date": "2026-10-24 18:27"
+            "parking": false,
+            "parkingFloors": 4,
+            "parkingWidth": 40.0,
+            "ice": true,
+            "iceCount": 2,
+            "date": "2026-10-26 16:35"
         },
         {
             "level": 36,
-            "seed": 696277,
+            "seed": 880373,
             "difficulty": 9,
             "layout": "Ring",
             "movingLine": true,
             "movingCircle": true,
-            "date": "2026-10-24 18:27"
+            "parking": false,
+            "parkingFloors": 4,
+            "parkingWidth": 40.0,
+            "ice": true,
+            "iceCount": 2,
+            "date": "2026-10-26 16:35"
         },
         {
             "level": 37,
-            "seed": 421690,
+            "seed": 774931,
             "difficulty": 9,
             "layout": "Plaza",
             "movingLine": true,
             "movingCircle": true,
-            "date": "2026-10-24 18:27"
+            "parking": false,
+            "parkingFloors": 4,
+            "parkingWidth": 40.0,
+            "ice": true,
+            "iceCount": 3,
+            "date": "2026-10-26 16:35"
         },
         {
             "level": 38,
-            "seed": 988180,
+            "seed": 656514,
             "difficulty": 10,
             "layout": "Hook",
             "movingLine": true,
             "movingCircle": true,
-            "date": "2026-10-24 18:27"
+            "parking": false,
+            "parkingFloors": 4,
+            "parkingWidth": 40.0,
+            "ice": true,
+            "iceCount": 3,
+            "date": "2026-10-26 16:35"
         },
         {
             "level": 39,
-            "seed": 703031,
+            "seed": 121970,
             "difficulty": 10,
             "layout": "Open",
             "movingLine": true,
             "movingCircle": true,
-            "date": "2026-10-24 18:27"
+            "parking": false,
+            "parkingFloors": 4,
+            "parkingWidth": 40.0,
+            "ice": true,
+            "iceCount": 1,
+            "date": "2026-10-26 16:35"
         },
         {
             "level": 40,
-            "seed": 35018,
+            "seed": 866025,
             "difficulty": 10,
             "layout": "Ring",
             "movingLine": true,
             "movingCircle": true,
-            "date": "2026-10-24 18:27"
+            "parking": true,
+            "parkingFloors": 4,
+            "parkingWidth": 40.0,
+            "ice": true,
+            "iceCount": 2,
+            "date": "2026-10-26 16:36"
         }
     ]
 }

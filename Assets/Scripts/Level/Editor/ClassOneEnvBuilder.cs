@@ -1,4 +1,4 @@
-#if UNITY_EDITOR
+﻿#if UNITY_EDITOR
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -184,7 +184,8 @@ private static void ApplyGroundTheme(Transform ground, int theme)
         public readonly List<MechItem> mechanics = new List<MechItem>();
         public readonly List<RampItem> ramps = new List<RampItem>();
         public bool hasStacked;                       // E4: üst üste binen çok katlı otopark
-        public float stackedX, stackedZ, stackedYaw;  // yapı çerçevesinin başlangıcı ve yönü
+        public float stackedX, stackedZ, stackedYaw;
+        public int stackedFloors; public float stackedWidth;   // 0 = varsayilan (2 kat, 30 m)  // yapı çerçevesinin başlangıcı ve yönü
     }
 
     private struct Edge { public char dir; public float coord, mid; }
@@ -359,6 +360,8 @@ private static void ApplyGroundTheme(Transform ground, int theme)
                     if (Mathf.Abs(sy % 90f) > 0.01f && Mathf.Abs(sy % 90f - 90f) > 0.01f) throw new InvalidOperationException("stacked yaw 0/90/180/270 olmalı: " + line);
                     cur.hasStacked = true;
                     cur.stackedX = F(t[1]); cur.stackedZ = F(t[2]); cur.stackedYaw = Mathf.Round(sy / 90f) * 90f % 360f;
+                    cur.stackedFloors = t.Length > 4 ? Mathf.Clamp(int.Parse(t[4], CultureInfo.InvariantCulture), 2, 4) : 2;
+                    cur.stackedWidth = t.Length > 5 ? Mathf.Clamp(F(t[5]), 20f, 40f) : 30f;
                     break;
                 }
                 case "decor":
@@ -464,6 +467,15 @@ private static void ApplyGroundTheme(Transform ground, int theme)
             case "barrier_moving": return PiecesRoot + "/Barriers/Barrier_Moving_Striped_3m.prefab";
             default: return null;
         }
+    }
+
+    private const string CityKitRoot = "Assets/ThirdParty/Kenney/kenney_city-kit-commercial_2.1";
+    private const float CityBuildingScale = 8f;   // Kenney modelleri ~1-2 birim, oyun ölçeğinde 8-17 m genişlik / 7-44 m yükseklik
+
+    /// <summary>"building_skyscraper_a" -> ".../building-skyscraper-a.fbx"</summary>
+    private static string CityBuildingPath(string kind)
+    {
+        return CityKitRoot + "/" + kind.Replace('_', '-') + ".fbx";
     }
 
     private static string DecorPath(string kind)
@@ -625,7 +637,6 @@ private static void ApplyGroundTheme(Transform ground, int theme)
         switch (kind)
         {
             case "oneway": return PiecesRoot + "/Mechanics/OneWayGate.prefab";   // D2 (prefab yoksa OneWayGatePrefabBuilder üretir)
-            case "boom": return PiecesRoot + "/Mechanics/BoomBarrier.prefab";   // D3 (prefab yoksa BoomBarrierPrefabBuilder üretir)
             case "ice": return PiecesRoot + "/Mechanics/IcePatch.prefab";   // D4 (prefab yoksa IcePatchPrefabBuilder üretir)
             default: return null;
         }
@@ -643,7 +654,6 @@ private static void ApplyGroundTheme(Transform ground, int theme)
         if (m.kind == "cone") return PlaceConeCluster(m, group);   // D1: yeni prefab gerekmez, mevcut Cone.prefab kümelenir
         string p = MechanicPrefabFor(m.kind);
         if (m.kind == "oneway" && p != null && AssetDatabase.LoadAssetAtPath<GameObject>(p) == null) Debug.Log(OneWayGatePrefabBuilder.Build());
-        if (m.kind == "boom" && p != null && AssetDatabase.LoadAssetAtPath<GameObject>(p) == null) Debug.Log(BoomBarrierPrefabBuilder.Build());
         if (m.kind == "ice" && p != null && AssetDatabase.LoadAssetAtPath<GameObject>(p) == null) Debug.Log(IcePatchPrefabBuilder.Build());
         if (p == null)
         {
@@ -680,20 +690,13 @@ private static void ApplyGroundTheme(Transform ground, int theme)
     /// <summary>Her mekaniğin bileşen ayarı (D1-D4). Parametreler MechArg ile okunur.</summary>
     private static void ConfigureMechanic(GameObject inst, MechItem m)
     {
-        if (m.kind == "boom")
-        {
-            var boom = inst.GetComponent<BoomBarrier>();
-            if (boom != null)
-            {
-                var bso = new SerializedObject(boom);
-                bso.FindProperty("senseTime").floatValue = Mathf.Max(0f, MechArg(m, "wait", 0.8f));
-                bso.ApplyModifiedPropertiesWithoutUndo();
-            }
-        }
         if (m.kind == "ice")
         {
             // Boyut kökün ölçeğiyle verilir (x = koridor genişliği, z = akış yönündeki uzunluk); prefab birim boyutludur.
-            inst.transform.localScale = new Vector3(Mathf.Clamp(MechArg(m, "w", 9.6f), 2f, 14f), 1f, Mathf.Clamp(MechArg(m, "len", 6f), 2f, 14f));
+            float iceW = Mathf.Clamp(MechArg(m, "w", 8.6f), 2f, 14f);
+            float iceLen = Mathf.Clamp(MechArg(m, "len", 6f), 2f, 14f);
+            inst.transform.localScale = new Vector3(iceW, 1f, iceLen);
+            TileIceVisual(inst.transform, iceW, iceLen);
             var ice = inst.GetComponent<IceZone>();
             if (ice != null)
             {
@@ -713,6 +716,28 @@ private static void ApplyGroundTheme(Transform ground, int theme)
             }
         }
     }
+
+/// <summary>
+    /// Buz şeridinin görseli: Kenney snow-tile-wide-straight karoları (2 x 1 m) şeridi kaplayacak şekilde döşenir.
+    /// Kök, ölçeği (w, 1, len) olan tetikleyicidir; karolar bu ölçeği ters çarpanla dengeler, böylece bozulmadan görünürler.
+    /// Karolar şeride tam oturması için hafifçe esnetilir, yükseklik ~5 cm tutulur (araç tekerlekleri gömülmesin, collider yok).
+    /// </summary>
+    private const string IceTilePath = "Assets/ThirdParty/Kenney/kenney_tower-defense-kit/snow-tile-wide-straight.fbx";
+private static void TileIceVisual(Transform root, float w, float len)
+    {
+        GameObject tile = AssetDatabase.LoadAssetAtPath<GameObject>(IceTilePath);
+        if (tile == null) { Debug.LogWarning("Buz karosu bulunamadı: " + IceTilePath); return; }
+
+        // Tek büyük karo: kök ölçeği (w, 1, len) olduğundan yerel ölçek ters çarpanla dengelenir (karo 2 x 1 m).
+        var t = (GameObject)PrefabUtility.InstantiatePrefab(tile, root);
+        t.name = "IceVisual";
+        foreach (var c in t.GetComponentsInChildren<Collider>()) UnityEngine.Object.DestroyImmediate(c);
+        foreach (var r in t.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        t.transform.localPosition = new Vector3(0f, 0.005f, 0f);
+        t.transform.localRotation = Quaternion.identity;
+        t.transform.localScale = new Vector3(0.5f, 0.25f, 1f);   // dünya boyutu: 2*0.5*w = w, 1*1*len = len, yükseklik ~5 cm
+    }
+
 
     private static GameObject Load(string path)
     {
@@ -880,6 +905,12 @@ private static void ApplyGroundTheme(Transform ground, int theme)
             }
             foreach (Item d in spec.decor)
             {
+                if (d.kind.StartsWith("building_"))   // tema 1 şehir arka planı: Kenney binaları (çarpışmasız, yalnızca görsel)
+                {
+                    GameObject bld = Place(CityBuildingPath(d.kind), decor, d.x, d.z, d.yaw);
+                    bld.transform.localScale = Vector3.one * CityBuildingScale;
+                    continue;
+                }
                 string extra = ExtraDecorPath(d.kind, spec.theme, d.x, d.z);   // C5: çalı ve ağaç noktalarının bir kısmı ek dekora döner
                 if (extra != null) { Place(extra, decor, d.x, d.z, ThemedYaw(d.x, d.z)); continue; }
                 string themed = ThemedDecorPath(d.kind, spec.theme);
@@ -999,7 +1030,7 @@ private static void ApplyGroundTheme(Transform ground, int theme)
 
             // Çok katlı otopark (E4): rampa, üst kat döşemesi, korkuluk, kolon; üst kattaki hedef ve araçlar yukarı alınır
             if (spec.hasStacked)
-                Debug.Log("Çok katlı otopark: " + StackedRampBuilder.Apply(root.transform, StackedRampBuilder.StandardParams(new Vector2(spec.stackedX, spec.stackedZ), spec.stackedYaw)));
+                Debug.Log("Çok katlı otopark: " + StackedRampBuilder.Apply(root.transform, StackedRampBuilder.StandardParams(new Vector2(spec.stackedX, spec.stackedZ), spec.stackedYaw, spec.stackedFloors >= 2 ? spec.stackedFloors : 2, spec.stackedWidth > 0f ? spec.stackedWidth : 30f)));
 
             // Doğma noktası
             Transform spawn = root.transform.Find("CarSpawnPoint");

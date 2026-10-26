@@ -35,6 +35,14 @@ public class HudController : MonoBehaviour
     [SerializeField] private Color timerWarningColor = new Color(1f, 0.35f, 0.30f, 1f);
     [Tooltip("Kalan süre bu değerin altına düşünce süre kırmızıya döner.")]
     [SerializeField] private float warningSeconds = 10f;
+    [Tooltip("Kalan süre bu değerin altına düşünce her saniye başında tik-tak sesi çalar ve süre yazısı vurgulanıp yanıp söner.")]
+    [SerializeField] private float urgentSeconds = 5f;
+    [Tooltip("Son saniyelerde her saniye başında yazının ilk büyüme oranı (0 = büyüme yok).")]
+    [SerializeField] private float urgentPunchScale = 0.3f;
+
+    [Header("Seviye başlangıç banner'ı")]
+    [Tooltip("Kapalıyken banner yalnızca yeni bir seviyeye girince görünür; aynı seviyeyi R ya da yeniden başlat ile tekrar başlatınca görünmez.")]
+    [SerializeField] private bool bannerOnRestart = false;
 
     [Header("Butonlar")]
     [SerializeField] private Button pauseButton;
@@ -52,6 +60,12 @@ public class HudController : MonoBehaviour
     private LevelManager manager;
     private CarCollisionTracker tracker;
     private int lastShownSecond = -1;
+    private HudStarBreakFx starFx;
+    private bool urgentActive;
+    private LevelBanner banner;
+    private LevelData lastBannerLevel;
+    private SfxLibrary sfxLibrary;
+
 
     /// <summary>Oyun şu an duraklatılmış mı?</summary>
     public bool IsPaused { get; private set; }
@@ -69,6 +83,14 @@ public class HudController : MonoBehaviour
         if (pausePanel != null) pausePanel.SetActive(false);
         if (settingsScreen != null) settingsScreen.SetActive(false);
         if (timerRoot != null) timerRoot.SetActive(false);
+
+        // Yıldız kaybı efekti (sallanma, çatlak, parçalanma). Prefab'a dokunmadan çalışma anında eklenir.
+        starFx = GetComponent<HudStarBreakFx>();
+        if (starFx == null) starFx = gameObject.AddComponent<HudStarBreakFx>();
+
+        // Seviye başlangıç banner'ı. Prefab'a dokunmadan çalışma anında kurulur; yazı tipi seviye etiketinden alınır.
+        banner = LevelBanner.Create(transform, levelLabel != null ? levelLabel.font : null);
+
     }
 
     private void OnEnable()
@@ -77,10 +99,12 @@ public class HudController : MonoBehaviour
         TryBind();
     }
 
-    private void OnDisable()
+private void OnDisable()
     {
         Localization.LanguageChanged -= RefreshTexts;
         Unbind();
+        if (starFx != null) starFx.CancelAll();
+        if (banner != null) banner.Hide();
 
         // HUD kapanırken oyun donuk kalmasın.
         if (IsPaused) SetPaused(false);
@@ -110,7 +134,7 @@ public class HudController : MonoBehaviour
         manager.LevelStarted += OnLevelStarted;
         manager.LevelCompleted += OnLevelEnded;
         manager.LevelFailed += OnLevelEnded;
-        manager.LevelContinued += OnLevelStarted;
+        manager.LevelContinued += OnLevelContinued;
 
         if (manager.State == LevelState.Playing)
             OnLevelStarted(manager.CurrentLevel);
@@ -123,7 +147,7 @@ public class HudController : MonoBehaviour
             manager.LevelStarted -= OnLevelStarted;
             manager.LevelCompleted -= OnLevelEnded;
             manager.LevelFailed -= OnLevelEnded;
-            manager.LevelContinued -= OnLevelStarted;
+            manager.LevelContinued -= OnLevelContinued;
             manager = null;
         }
         UnbindTracker();
@@ -146,13 +170,33 @@ public class HudController : MonoBehaviour
 
     private void OnLevelStarted(LevelData level)
     {
+        HandleLevelBegin(level);
+
+        // Banner: yeni seviyede her zaman; aynı seviyenin yeniden başlatılmasında yalnızca ayar açıksa.
+        if (banner != null && level != null && (bannerOnRestart || level != lastBannerLevel))
+            banner.Show(level);
+        lastBannerLevel = level;
+    }
+
+    /// <summary>"Devam et" ile başarısız seviyeye dönüşte banner gösterilmez.</summary>
+    private void OnLevelContinued(LevelData level)
+    {
+        HandleLevelBegin(level);
+    }
+
+    private void HandleLevelBegin(LevelData level)
+    {
         // Yeni seviye ya da yeniden başlatma: duraklatma kalksın.
         if (IsPaused) SetPaused(false);
+
+        // Önceki seviyeden kalan yıldız efekti varsa kes; yıldızlar normal dönüş ve ölçeğe dönsün.
+        if (starFx != null) starFx.CancelAll();
 
         BindTracker(manager != null ? manager.Tracker : null);
 
         if (timerRoot != null) timerRoot.SetActive(level != null && level.IsTimed);
         lastShownSecond = -1;
+        ResetTimerVisual();
         if (pauseButton != null) pauseButton.interactable = true;
 
         RefreshTexts();
@@ -207,7 +251,7 @@ public class HudController : MonoBehaviour
         collisionLabel.text = Localization.Get("ui.collisions") + ": " + tracker.CollisionCount + "/" + tracker.MaxCollisions;
     }
 
-    private void RefreshStars(int pulseIndex)
+private void RefreshStars(int pulseIndex)
     {
         int max = tracker != null ? tracker.MaxCollisions : starImages.Length;
         int remaining = tracker != null ? tracker.Stars : starImages.Length;
@@ -221,7 +265,11 @@ public class HudController : MonoBehaviour
             star.color = i < remaining ? starOnColor : starOffColor;
 
             if (i == pulseIndex && isActiveAndEnabled)
-                StartCoroutine(PulseRoutine(star.rectTransform));
+            {
+                // Kaybedilen yıldız: sallanır, çatlar, parçalanır. Efekt yoksa eski büyüyüp küçülme nabzına dön.
+                if (starFx != null) starFx.Play(star, starOnColor, starOffColor);
+                else StartCoroutine(PulseRoutine(star.rectTransform));
+            }
         }
 
         RefreshCollisionLabel();
@@ -234,11 +282,61 @@ public class HudController : MonoBehaviour
 
         float remaining = manager.TimeRemaining;
         int seconds = Mathf.CeilToInt(Mathf.Max(0f, remaining));
-        if (seconds == lastShownSecond) return;
-        lastShownSecond = seconds;
+        bool urgent = manager.State == LevelState.Playing && seconds > 0 && remaining <= urgentSeconds;
+        bool secondChanged = seconds != lastShownSecond;
 
-        timerText.text = (seconds / 60).ToString("00") + ":" + (seconds % 60).ToString("00");
+        if (secondChanged)
+        {
+            bool firstShow = lastShownSecond < 0;
+            lastShownSecond = seconds;
+            timerText.text = (seconds / 60).ToString("00") + ":" + (seconds % 60).ToString("00");
+            if (urgent && !firstShow) PlayTick(seconds);
+        }
+
+        if (urgent)
+        {
+            urgentActive = true;
+            ApplyUrgentPulse(seconds, remaining);
+        }
+        else if (secondChanged || urgentActive)
+        {
+            ResetTimerVisual();
+        }
+    }
+
+    /// <summary>
+    /// Son saniyelerde süre yazısı: her saniye başında beyaz ve büyük başlar, saniye ilerledikçe küçülüp kırmızıya döner.
+    /// Kalan süreden hesaplanır (kare başına durum tutmaz); duraklatınca kendiliğinden donar.
+    /// </summary>
+    private void ApplyUrgentPulse(int seconds, float remaining)
+    {
+        float phase = Mathf.Clamp01(seconds - remaining); // 0 = saniyenin başı, 1 = sonu
+        float punch = 1f - phase;
+        punch = punch * punch * punch;
+
+        timerText.rectTransform.localScale = Vector3.one * (1f + urgentPunchScale * punch);
+        timerText.color = Color.Lerp(Color.white, timerWarningColor, Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(phase / 0.45f)));
+    }
+
+    /// <summary>Süre yazısını normal ölçeğe ve süreye uygun renge döndürür.</summary>
+    private void ResetTimerVisual()
+    {
+        urgentActive = false;
+        if (timerText == null) return;
+
+        timerText.rectTransform.localScale = Vector3.one;
+        float remaining = manager != null ? manager.TimeRemaining : float.MaxValue;
         timerText.color = remaining <= warningSeconds ? timerWarningColor : timerNormalColor;
+    }
+
+    private void PlayTick(int secondsLeft)
+    {
+        if (sfxLibrary == null) sfxLibrary = Resources.Load<SfxLibrary>("SfxLibrary");
+        if (sfxLibrary == null || sfxLibrary.TimerTick == null) return;
+
+        // Süre azaldıkça tik hafifçe tizleşir.
+        float t = urgentSeconds > 0f ? Mathf.Clamp01((urgentSeconds - secondsLeft) / urgentSeconds) : 1f;
+        AudioManager.PlaySfx(sfxLibrary.TimerTick, sfxLibrary.TimerTickVolume, Mathf.Lerp(0.95f, 1.25f, t));
     }
 
     private static IEnumerator PulseRoutine(RectTransform target)

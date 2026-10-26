@@ -84,6 +84,7 @@ public class LevelEndController : MonoBehaviour
     private void OnDisable()
     {
         Unbind();
+        ParkCelebration.Cancel();
         StopAllCoroutines();
         session++;
         adPending = false;
@@ -126,7 +127,9 @@ public class LevelEndController : MonoBehaviour
 
     private void OnLevelCompleted(LevelResult result)
     {
-        Show(result);
+        // Önce kutlama (konfeti + kısa ağır çekim), bitince ekran açılır. Yeniden başlatılırsa Hide() iptal eder.
+        Transform carTransform = manager != null && manager.Car != null ? manager.Car.transform : null;
+        ParkCelebration.Play(carTransform, result.stars, result.perfectPark, LevelRewards.PerfectBonusFor(result), () => Show(result));
     }
 
     // ---------------------------------------------------------------- EKRAN
@@ -137,7 +140,7 @@ public class LevelEndController : MonoBehaviour
         session++;
 
         currentResult = result;
-        baseCoins = LevelRewards.CoinsForStars(result.stars);
+        baseCoins = LevelRewards.CoinsForResult(result);
         shownCoins = 0;
         doubled = false;
         adPending = false;
@@ -167,6 +170,12 @@ public class LevelEndController : MonoBehaviour
 
     private void Hide()
     {
+        ParkCelebration.Cancel();
+        HideInternal();
+    }
+
+    private void HideInternal()
+    {
         StopAllCoroutines();
         session++;
         adPending = false;
@@ -183,6 +192,7 @@ public class LevelEndController : MonoBehaviour
             bool isEarned = i < earned;
             star.color = isEarned ? starOnColor : starOffColor;
             star.rectTransform.localScale = isEarned ? Vector3.zero : Vector3.one;
+            star.rectTransform.localRotation = Quaternion.identity;
         }
     }
 
@@ -221,9 +231,14 @@ public class LevelEndController : MonoBehaviour
             t += Time.unscaledDeltaTime;
             float k = Mathf.Clamp01(t / starPopDuration);
             target.localScale = Vector3.one * EaseOutBack(k);
+            target.localRotation = Quaternion.Euler(0f, 0f, Mathf.Lerp(-35f, 0f, 1f - (1f - k) * (1f - k)));
             yield return null;
         }
-        if (target != null) target.localScale = Vector3.one;
+        if (target != null)
+        {
+            target.localScale = Vector3.one;
+            target.localRotation = Quaternion.identity;
+        }
     }
 
     private IEnumerator CountCoinsRoutine(int from, int to)
@@ -320,12 +335,14 @@ public class LevelEndController : MonoBehaviour
     private void OnNextClicked()
     {
         if (adPending || manager == null) return;
-        manager.NextLevel();
+        if (SceneFader.IsBusy) return;
+        SceneFader.Dip(() => { if (manager != null) manager.NextLevel(); });
     }
 
     private void OnRestartClicked()
     {
         if (adPending || manager == null) return;
-        manager.Restart();
+        if (SceneFader.IsBusy) return;
+        SceneFader.Dip(() => { if (manager != null) manager.Restart(); });
     }
 }

@@ -7,10 +7,10 @@ using UnityEngine;
 /// Zemin ve temel öğeleri ClassOneEnvBuilder üretir (alan, doğma noktası, hedef sırası, zemin kat salonundaki park halindeki arabalar);
 /// rampa, üst kat döşemesi, korkuluklar ve kolonları StackedRampBuilder ekler. LevelLayoutChecker 'Slabs' grubunu görünce çok katlı moda geçer.
 ///
-/// Düzen (seviye yerel metre, +Z yukarı): alan x -15..15, z 0..55. Doğma noktası (6,5; 2,5) zemin katta.
-///   Rampa x=10, z 9..30 (21 m, 3 m yükselir, ~9,5°), Deck z 30..38 (x 5..15, üst yüzey 3 m).
-///   Üst kat döşemesi x -15..15, z 30..55 (zemin katın 3 m üstünde). Hedef sırası (5 slot) üst katta kuzey duvarına yakın (z=50).
-///   Zemin katta döşemenin altında: 3 kolon (z=44) ve park halindeki 2 araç (z=38).
+/// Düzen (seviye yerel metre, +Z yukarı): alan x -15..15, z 0..60. Doğma noktası (6,5; 2,5) zemin katta.
+///   A rampası x=10, z 12..33 (21 m, 3 m yükselir, ~9,5°), Deck z 33..36 (üst yüzey 3 m). Rampa kendi üstündeki döşemede açılan boşluktan çıkar.
+///   Üst kat döşemesi x -15..15, z 0..60 (zemin katın 3 m üstünde, boşluk dışında). Hedef sırası (5 slot) üst katta kuzey duvarında (z=55).
+///   Zemin katta döşemenin altında: 3 kolon (z=49) ve park halindeki 2 araç (z=44).
 ///
 /// Menü: Parking School/Level/Build Multi-Story Prototype (yeniden çalıştırılırsa prefab baştan üretilir).
 /// Çıktı: Assets/Prefabs/Level/Prototypes/Level_Proto_MultiStory.prefab
@@ -23,9 +23,9 @@ public static class MultiStoryPrototypeBuilder
 
     private const string Spec =
         "level 99 spawn=6.5,2.5,0 minGears=1\n" +
-        "area -15 0 15 55\n" +
-        "slot perp 5 -7 50 0 target=3\n" +
-        "slot perp 3 -7 38 0 empty=1\n";
+        "area -15 0 15 60\n" +
+        "slot perp 5 -7 55 0 target=3\n" +
+        "slot perp 3 -7 44 0 empty=1\n";
 
     [MenuItem("Parking School/Level/Build Multi-Story Prototype")]
     private static void BuildMenu()

@@ -28,6 +28,18 @@ public class CameraShake : MonoBehaviour
     [Tooltip("Shake() süre vermeden çağrılırsa kullanılacak süre (sn).")]
     [Min(0.05f)] [SerializeField] private float defaultDuration = 0.35f;
 
+    [Header("FOV vuruşu (3. kişi kamerada)")]
+    [Tooltip("Shake(1.0) çağrısında görüş açısına geçici eklenen en büyük derece. 0 = kapalı.")]
+    [Min(0f)] [SerializeField] private float maxFovPunch = 3.5f;
+
+    [Tooltip("FOV vuruşunun sönme hızı (1/sn). Büyük değer = daha çabuk söner.")]
+    [Min(0.1f)] [SerializeField] private float fovPunchDecay = 7f;
+
+    private float fovPunch;
+
+    /// <summary>Kameranın o an eklemesi gereken geçici FOV (derece). FollowCamera okur.</summary>
+    public float FovPunch => fovPunch;
+
     private float trauma;
     private float decayPerSecond;
     private float seed;
@@ -53,6 +65,7 @@ public class CameraShake : MonoBehaviour
         if (strength <= 0f) return;
 
         trauma = Mathf.Clamp01(trauma + strength);
+        fovPunch = Mathf.Max(fovPunch, strength * maxFovPunch);
         // Mevcut trauma'yı verilen sürede sıfıra indirecek hız; yeni çağrı daha hızlı sönmeyi gerektiriyorsa onu al.
         decayPerSecond = Mathf.Max(decayPerSecond, trauma / duration);
     }
@@ -62,12 +75,15 @@ public class CameraShake : MonoBehaviour
     {
         trauma = 0f;
         decayPerSecond = 0f;
+        fovPunch = 0f;
     }
 
     private void LateUpdate()
     {
         float dt = Time.deltaTime;
-        if (dt <= 0f || trauma <= 0f) return;
+        if (dt <= 0f) return;
+        if (fovPunch > 0.001f) fovPunch *= Mathf.Exp(-fovPunchDecay * dt); else fovPunch = 0f;
+        if (trauma <= 0f) return;
 
         float intensity = trauma * trauma;
         float t = Time.time * frequency;

@@ -87,6 +87,17 @@ public class ParkingTarget : MonoBehaviour
     [Tooltip("Şartlar (içeride + yavaş/durmuş) kesintisiz bu kadar saniye sürerse park tamamlanır.")]
     [Min(0.1f)] [SerializeField] private float holdSeconds = 1f;
 
+    [Header("Mükemmel park (ödül şartı; park şartı DEĞİLDİR)")]
+    [Tooltip("Mükemmel park için park anında izin verilen en büyük açı farkı (derece).")]
+    [Range(0.5f, 20f)] [SerializeField] private float perfectMaxAngle = 4f;
+
+    [Tooltip("Mükemmel park için park anında alan çizgisinin dışına izin verilen en büyük taşma (m). 0 = araç tamamen çizgilerin içinde.")]
+    [Min(0f)] [SerializeField] private float perfectMaxOverflow = 0f;
+
+    [Header("Geri bildirim")]
+    [Tooltip("Alanın içindeki araç bu hızın (km/h) üstündeyse doluluk 0 sayılır; parkSpeedKmh altında 1'e ulaşır.")]
+    [Min(1f)] [SerializeField] private float occupancySlowKmh = 12f;
+
     [Header("Görünüm")]
     [Tooltip("Zemine yatık, 9-slice (Sliced) SpriteRenderer. Boyut koddan ayarlanır.")]
     [SerializeField] private SpriteRenderer glow;
@@ -121,6 +132,12 @@ public class ParkingTarget : MonoBehaviour
     /// <summary>Oyuncu alana yanlış yönde park etmeye çalıştığında tetiklenir.</summary>
     public event Action<ParkingTarget> WrongDirection;
 
+    /// <summary>Park şartları ilk kez sağlandığında (araç alana "oturdu", sayaç başladı) tetiklenir.</summary>
+    public event Action<ParkingTarget> Settled;
+
+    /// <summary>Sayaç başladıktan sonra şartlar bozulup sayaç sıfırlandığında tetiklenir (araç kıpırdadı ya da çıktı).</summary>
+    public event Action<ParkingTarget> HoldBroken;
+
     private float wrongTimer;
     private float nextWarningTime;
     private float warningUntil;
@@ -138,6 +155,16 @@ public class ParkingTarget : MonoBehaviour
     private bool completed;
     private ParkingEvaluation lastEvaluation;
 
+    // Geri bildirim durumu
+    private const float OccupancyOverflowRange = 1f;   // Bu kadar (m) dışarı taşan araçta doluluk 0.
+    private float occupancyTarget;
+    private float occupancy;
+    private float pulsePhase;
+    private float settleFlash;
+    private bool perfect;
+    private ParkingEvaluation completedEvaluation;
+    private static readonly Color perfectColor = new Color(1f, 0.86f, 0.25f, 1f);
+
     public float SlotWidth => slotWidth;
     public float SlotLength => slotLength;
     public bool IsCompleted => completed;
@@ -150,6 +177,27 @@ public class ParkingTarget : MonoBehaviour
 
     /// <summary>Son fizik adımındaki şart durumu.</summary>
     public ParkingEvaluation LastEvaluation => lastEvaluation;
+
+    /// <summary>
+    /// Doluluk (0..1): araç alanın içinde ve ne kadar yavaşsa o kadar yüksek. Alan boşken 0, park tamamlanınca 1.
+    /// Alanın nabzını ve ekrandaki göstergeyi sürer; park şartı değildir.
+    /// </summary>
+    public float Occupancy => completed ? 1f : occupancy;
+
+    /// <summary>Park şartları şu an sağlanıyor ve sayaç işliyor mu?</summary>
+    public bool IsHolding => !completed && holdTimer > 0f;
+
+    /// <summary>Alanın trigger'ındaki araç (yoksa null).</summary>
+    public CarController TrackedCar => trackedCar;
+
+    /// <summary>
+    /// Park "mükemmel" mi? Park tamamlandığı anda açı farkı ve taşma eşiklerini birlikte sağlayan park.
+    /// Park tamamlanmadan false. Yalnızca ödül şartıdır; park şartı değildir.
+    /// </summary>
+    public bool IsPerfect => completed && perfect;
+
+    /// <summary>Park tamamlandığı andaki ölçümler (tamamlanmadıysa varsayılan).</summary>
+    public ParkingEvaluation CompletedEvaluation => completedEvaluation;
 
     // ------------------------------------------------------------------ KURULUM
 
@@ -259,6 +307,7 @@ public class ParkingTarget : MonoBehaviour
     private void OnDisable()
     {
         insideColliders.Clear();
+        holdTimer = 0f; // Kapanırken "sayaç bozuldu" olayı atılmasın.
         ClearTrackedCar();
     }
 
@@ -271,10 +320,13 @@ public class ParkingTarget : MonoBehaviour
 
     private void ClearTrackedCar()
     {
+        bool wasHolding = holdTimer > 0f && !completed;
         trackedCar = null;
         holdTimer = 0f;
         wrongTimer = 0f;
+        occupancyTarget = 0f;
         lastEvaluation = default(ParkingEvaluation);
+        if (wasHolding) HoldBroken?.Invoke(this);
     }
 
     // ------------------------------------------------------------------ DEĞERLENDİRME
@@ -294,6 +346,7 @@ public class ParkingTarget : MonoBehaviour
         if (completed || trackedCar == null) return;
 
         lastEvaluation = Evaluate(trackedCar);
+        occupancyTarget = ComputeOccupancyTarget(lastEvaluation);
         // Yanlış yönde park girişimi: alanın içinde durmuş ama yön kuralına uymuyor.
         if (lastEvaluation.inside && lastEvaluation.stopped && !lastEvaluation.directionOk)
         {
@@ -312,19 +365,39 @@ public class ParkingTarget : MonoBehaviour
 
         if (lastEvaluation.AllMet)
         {
+            bool starting = holdTimer <= 0f;
             holdTimer += Time.fixedDeltaTime;
+            if (starting)
+            {
+                settleFlash = 1f;
+                Settled?.Invoke(this);
+            }
             if (holdTimer >= holdSeconds) Complete();
         }
-        else
+        else if (holdTimer > 0f)
         {
             holdTimer = 0f;
+            HoldBroken?.Invoke(this);
         }
+    }
+
+    /// <summary>İçeride olma (taşmaya göre) ve yavaşlık (hıza göre) çarpımı, 0..1.</summary>
+    private float ComputeOccupancyTarget(ParkingEvaluation e)
+    {
+        if (!hasFootprint) return 0f;
+        float insideFactor = 1f - Mathf.Clamp01((e.overflow - edgeTolerance) / OccupancyOverflowRange);
+        float span = Mathf.Max(0.1f, occupancySlowKmh - parkSpeedKmh);
+        float speedFactor = 1f - Mathf.Clamp01((e.speedKmh - parkSpeedKmh) / span);
+        return insideFactor * speedFactor;
     }
 
     private void Complete()
     {
         completed = true;
         holdTimer = holdSeconds;
+        completedEvaluation = lastEvaluation;
+        // Mükemmel park: o an hem düz hem çizgilerin içinde. Parked olayından ÖNCE hesaplanır (LevelManager okur).
+        perfect = lastEvaluation.angleError <= perfectMaxAngle && lastEvaluation.overflow <= perfectMaxOverflow;
         Parked?.Invoke(this);
     }
 
@@ -337,6 +410,11 @@ public class ParkingTarget : MonoBehaviour
         warningUntil = 0f;
         nextWarningTime = 0f;
         lastEvaluation = default(ParkingEvaluation);
+        completedEvaluation = default(ParkingEvaluation);
+        perfect = false;
+        occupancy = 0f;
+        occupancyTarget = 0f;
+        settleFlash = 0f;
         hasFootprint = false;
         footprintCar = null;
         if (insideColliders.Count == 0) trackedCar = null;
@@ -533,22 +611,36 @@ public class ParkingTarget : MonoBehaviour
 
     private void Update()
     {
+        // Doluluk yumuşak izlenir: yükselirken yavaşça, boşalırken hızlıca.
+        float occTarget = completed ? 1f : occupancyTarget;
+        float occRate = occTarget > occupancy ? 2.5f : 4f;
+        occupancy = Mathf.MoveTowards(occupancy, occTarget, occRate * Time.deltaTime);
+        settleFlash = Mathf.MoveTowards(settleFlash, 0f, Time.deltaTime / 0.25f);
+
         if (glow == null) return;
 
         Color baseColor;
         float alpha;
         if (completed)
         {
-            baseColor = completedColor;
+            baseColor = perfect ? perfectColor : completedColor;
             alpha = 1f;
         }
         else
         {
             float p = HoldProgress;
             baseColor = Color.Lerp(idleColor, holdColor, p);
-            float speed = pulseSpeed * (1f + 2f * p);
-            float pulse = 0.5f + 0.5f * Mathf.Sin(Time.time * speed * Mathf.PI * 2f);
-            alpha = 1f - pulseAmount + pulseAmount * pulse;
+
+            // Nabız: araç içeri girip yavaşladıkça (doluluk) ve sayaç doldukça hızlanır ve belirginleşir.
+            // Faz biriktirilir; hız değişince nabız sıçramaz.
+            float speed = pulseSpeed * (1f + 1.5f * occupancy + 1.5f * p);
+            pulsePhase += speed * Time.deltaTime * Mathf.PI * 2f;
+            float pulse = 0.5f + 0.5f * Mathf.Sin(pulsePhase);
+            float amount = Mathf.Min(0.5f, pulseAmount * (1f + 0.8f * occupancy));
+            alpha = 1f - amount + amount * pulse;
+
+            // Oturma anında kısa beyaz parlama.
+            baseColor = Color.Lerp(baseColor, Color.white, settleFlash * 0.7f);
         }
 
         baseColor.a = alpha;

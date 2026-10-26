@@ -18,7 +18,7 @@ using UnityEngine;
 ///      Soft     = impactSoft (koni, çalı; "light" seviyesi dosya olarak yok, orta seviye kısılıp inceltilerek çalınır)
 ///      Wood     = impactWood (bariyer, bank, ağaç)
 ///  - Lastik: BigSoundBank/TireScreech (Long, Short)
-///  - Başarı: Kenney Steel jingles (1 / 2 / 3 yıldız), Başarısızlık: Kenney Hit jingles
+///  - Başarı (1 / 2 / 3 yıldız) ve başarısızlık: ElevenLabs jingle'ları, Assets/Audio/Jingles (Jingle_Success_1Star/2Star/3Star, Jingle_Fail_1/2)
 ///  - Arayüz: Kenney UIPack/Sounds
 ///  - Menü müziği: OpenGameArt/Music/relax_background1.ogg
 ///
@@ -35,6 +35,8 @@ public static class SfxLibraryBuilder
     private const string UiFolder = "Assets/ThirdParty/Kenney/UIPack/Sounds/";
     private const string MusicFolder = "Assets/ThirdParty/OpenGameArt/Music/";
     private const string RpgFolder = "Assets/ThirdParty/Kenney/Audio_RPGAudio/";
+    private const string AudioJingleFolder = "Assets/Audio/Jingles/"; // ElevenLabs ile üretilen seviye sonu jingle'ları
+
 
     private const string LibraryPath = "Assets/Resources/SfxLibrary.asset";
     private const string CarPrefabFolder = "Assets/Prefabs/Cars";
@@ -99,13 +101,13 @@ public static class SfxLibraryBuilder
         // --- Seviye sonu ---
         // Başarı jingle'ları en uzun (en "kutlama" hissi veren) Steel klipleri; 3 yıldız en uzunu.
         SetClips(so, "successJingles",
-            Load(JingleFolder + "Steel jingles/jingles_STEEL12.ogg"),  // 1 yıldız
-            Load(JingleFolder + "Steel jingles/jingles_STEEL01.ogg"),  // 2 yıldız
-            Load(JingleFolder + "Steel jingles/jingles_STEEL07.ogg")); // 3 yıldız
+            Load(AudioJingleFolder + "Jingle_Success_1Star.wav"),  // 1 yıldız
+            Load(AudioJingleFolder + "Jingle_Success_2Star.wav"),  // 2 yıldız
+            Load(AudioJingleFolder + "Jingle_Success_3Star.wav")); // 3 yıldız
 
         SetClips(so, "failJingles",
-            Load(JingleFolder + "Hit jingles/jingles_HIT04.ogg"),
-            Load(JingleFolder + "Hit jingles/jingles_HIT11.ogg"));
+            Load(AudioJingleFolder + "Jingle_Fail_1.wav"),
+            Load(AudioJingleFolder + "Jingle_Fail_2.wav"));
 
         AudioClip doorClose = FindProjectClip("Car_Door_Close");
         if (doorClose != null) SetClips(so, "doorCloseClips", doorClose);
@@ -123,6 +125,7 @@ public static class SfxLibraryBuilder
         SetClip(so, "uiClick", Load(UiFolder + "click-a.ogg"));
         SetClip(so, "uiToggle", Load(UiFolder + "switch-a.ogg"));
         SetClip(so, "uiSlider", Load(UiFolder + "tap-a.ogg"));
+        SetClip(so, "timerTick", Load(UiFolder + "tap-a.ogg"));
 
         // --- Müzik (7.4) ---
         SetClip(so, "menuMusic", Load(MusicFolder + "relax_background1.ogg"));

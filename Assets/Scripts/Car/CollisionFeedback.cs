@@ -40,6 +40,12 @@ public class CollisionFeedback : MonoBehaviour
     [Tooltip("Sarsıntının sönme süresi (sn).")]
     [Min(0.05f)] [SerializeField] private float shakeDuration = 0.35f;
 
+    [Tooltip("Çarpma hızı (m/s) bu değere ulaşınca hız çarpanı en yüksek olur.")]
+    [Min(0.1f)] [SerializeField] private float speedForMaxShake = 8f;
+
+    [Tooltip("Sarsıntı gücü, şiddet sınıfı içinde çarpma hızına göre bu aralıkta çarpılır (x = yavaş, y = hızlı).")]
+    [SerializeField] private Vector2 shakeSpeedScale = new Vector2(0.8f, 1.2f);
+
     [Header("Çarpılan nesnenin yanıp sönmesi")]
     [SerializeField] private bool flashHitObject = true;
 
@@ -57,6 +63,58 @@ public class CollisionFeedback : MonoBehaviour
 
     [Tooltip("Bir nesne için bundan fazla renderer bulunursa yanıp sönme uygulanmaz.")]
     [Min(1)] [SerializeField] private int maxFlashRenderers = 24;
+
+    [Header("Vuruş hissi (hit stop)")]
+    [Tooltip("Orta/ağır çarpmada zamanı gerçek zamanla çok kısa süre neredeyse durdurur.")]
+    [SerializeField] private bool hitStop = true;
+
+    [Tooltip("Orta çarpmada donma süresi (ms, gerçek zaman). 0 = bu şiddette hit stop yok.")]
+    [Range(0f, 150f)] [SerializeField] private float mediumHitStopMs = 40f;
+
+    [Tooltip("Ağır çarpmada donma süresi (ms, gerçek zaman).")]
+    [Range(0f, 150f)] [SerializeField] private float heavyHitStopMs = 70f;
+
+    [Tooltip("Donma sırasındaki timeScale. Tam 0 yapma: motor sesi 0'ı duraklatma sayar.")]
+    [Range(0.01f, 0.5f)] [SerializeField] private float hitStopTimeScale = 0.05f;
+
+    [Header("Çarpma vignette'i")]
+    [Tooltip("Çarpmada ekran kenarlarında kısa kırmızı nabız (hafif/orta/ağır şiddete göre).")]
+    [SerializeField] private bool impactVignette = true;
+
+    [Header("Çarpılan nesneyi itme")]
+    [Tooltip("Koni gibi hafif dinamik nesneler çarpma yönünde ek bir itme, hafif sıçrama ve devrilme alır.")]
+    [SerializeField] private bool pushHitObjects = true;
+
+    [Tooltip("Bu hızın (m/s) altındaki temaslarda itme ve sallanma olmaz.")]
+    [Min(0f)] [SerializeField] private float reactMinImpactSpeed = 0.7f;
+
+    [Tooltip("Bu kütleden (kg) ağır dinamik nesneler itilmez (başka araç, ağır engel).")]
+    [Min(0.1f)] [SerializeField] private float pushMaxMass = 20f;
+
+    [Tooltip("Nesneye eklenen hız = çarpma hızı x bu çarpan (m/s); aşağıdaki aralıkla sınırlanır.")]
+    [Min(0f)] [SerializeField] private float pushSpeedFactor = 0.4f;
+
+    [Tooltip("Eklenen hızın alt ve üst sınırı (m/s).")]
+    [SerializeField] private Vector2 pushSpeedRange = new Vector2(0.6f, 3.5f);
+
+    [Tooltip("Eklenen hızın ne kadarı yukarı doğru (hafif sıçrama).")]
+    [Range(0f, 1f)] [SerializeField] private float pushHop = 0.35f;
+
+    [Tooltip("Devirme: eklenen hız başına açısal hız (rad/sn). Büyük değer = daha çabuk devrilir.")]
+    [Min(0f)] [SerializeField] private float pushTopple = 2.2f;
+
+    [Tooltip("Aynı nesneye iki itme arasındaki en kısa süre (sn). Sürtünürken sürekli itmeyi önler.")]
+    [Min(0f)] [SerializeField] private float pushCooldown = 0.35f;
+
+    [Header("Yumuşak dekor (çalı, çiçek)")]
+    [Tooltip("Statik ve ceza vermeyen çalı/çiçek, çarpmada eğilip yaylanır (yalnızca görsel).")]
+    [SerializeField] private bool wobbleSoftDecor = true;
+
+    [Tooltip("Adında bu sözcüklerden biri geçen dekorlar yaylanır.")]
+    [SerializeField] private string[] softDecorKeywords = { "Bush", "Flowers" };
+
+    [Tooltip("Adında bu sözcüklerden biri geçen dekorlar yaylanmaz (ör. çalı + kaya).")]
+    [SerializeField] private string[] softDecorExclude = { "Rock" };
 
     // --- Yer tutucu olaylar -------------------------------------------------------------------
 
@@ -106,6 +164,8 @@ public class CollisionFeedback : MonoBehaviour
     private readonly List<Renderer> rendererBuffer = new List<Renderer>();
     private MaterialPropertyBlock scratch;
     private CarCollisionTracker tracker;
+    private readonly Dictionary<int, float> lastPush = new Dictionary<int, float>();
+
 
     private void Awake()
     {
@@ -119,36 +179,149 @@ public class CollisionFeedback : MonoBehaviour
         tracker.CollisionCounted += OnCollisionCounted;
     }
 
-    private void OnDisable()
+private void OnDisable()
     {
         if (tracker != null) tracker.CollisionCounted -= OnCollisionCounted;
         RestoreAll();
+        HitStop.Cancel(); // Araç kapanırken zaman donuk kalmasın.
     }
 
-    private void OnCollisionCounted(CarCollisionInfo info)
+private void OnCollisionCounted(CarCollisionInfo info)
     {
-        if (shakeCamera) DoShake(info.severity);
+        if (shakeCamera) DoShake(info);
         if (flashHitObject && info.other != null) StartFlash(info.other);
+        if (impactVignette) ImpactVignette.Pulse(info.severity);
 
         SoundRequested?.Invoke(info);
         ParticlesRequested?.Invoke(info);
+
+        // Hit stop en sona: olay dinleyicileri normal zaman ölçeğini görsün.
+        if (hitStop) DoHitStop(info);
+    }
+
+    // --- Hit stop ----------------------------------------------------------------------------------
+
+    private void DoHitStop(CarCollisionInfo info)
+    {
+        float ms;
+        switch (info.severity)
+        {
+            case CollisionSeverity.Heavy: ms = heavyHitStopMs; break;
+            case CollisionSeverity.Medium: ms = mediumHitStopMs; break;
+            default: return; // Hafif çarpmada donma yok.
+        }
+
+        HitStop.Trigger(ms / 1000f, hitStopTimeScale);
+    }
+
+    // --- Çarpılan nesnenin tepkisi (itme, yaylanma) -----------------------------------------------
+    // Ceza sayılan çarpmalardan bağımsızdır: çalı gibi ceza vermeyen nesneler de tepki verir.
+
+    private void OnCollisionEnter(Collision collision)
+    {
+        if (!pushHitObjects && !wobbleSoftDecor) return;
+        if (collision.contactCount == 0) return;
+
+        Collider other = collision.collider;
+        if (other == null || other.transform.IsChildOf(transform)) return;
+
+        ContactPoint contact = collision.GetContact(0);
+        Vector3 normal = contact.normal;
+        if (Mathf.Abs(normal.y) > 0.7f) return; // Zemin ve eğim: tepki yok.
+
+        float impact = Mathf.Abs(Vector3.Dot(collision.relativeVelocity, normal));
+        if (impact < reactMinImpactSpeed) return;
+
+        // İtme yönü: araçtan nesneye, yatay. Normalin işareti iki yönde de gelebilir; nesne tarafına bakanı seç.
+        Vector3 toOther = other.bounds.center - transform.position;
+        toOther.y = 0f;
+        Vector3 dir = new Vector3(normal.x, 0f, normal.z);
+        if (dir.sqrMagnitude < 1e-4f) dir = toOther;
+        if (Vector3.Dot(dir, toOther) < 0f) dir = -dir;
+        if (dir.sqrMagnitude < 1e-4f) return;
+        dir.Normalize();
+
+        Rigidbody body = other.attachedRigidbody;
+        if (body != null)
+        {
+            if (pushHitObjects) PushBody(body, dir, impact);
+        }
+        else if (wobbleSoftDecor)
+        {
+            WobbleSoftDecor(other, dir, impact);
+        }
+    }
+
+    /// <summary>Hafif dinamik nesneye (koni) çarpma yönünde ek hız, hafif sıçrama ve devrilme verir.</summary>
+    private void PushBody(Rigidbody body, Vector3 dir, float impact)
+    {
+        if (body.isKinematic || body.mass > pushMaxMass) return;
+
+        int id = body.GetInstanceID();
+        float now = Time.time;
+        if (lastPush.TryGetValue(id, out float last) && now - last < pushCooldown) return;
+        if (lastPush.Count > 64) lastPush.Clear();
+        lastPush[id] = now;
+
+        float dv = Mathf.Clamp(impact * pushSpeedFactor, pushSpeedRange.x, pushSpeedRange.y);
+        body.AddForce(dir * dv + Vector3.up * (dv * pushHop), ForceMode.VelocityChange);
+
+        // Devirme: üst kısım itme yönüne doğru yatar (eksen = yukarı x yön). Hafif rastgele dönüş doğallık katar.
+        Vector3 axis = Vector3.Cross(Vector3.up, dir);
+        body.AddTorque(axis * (dv * pushTopple) + Vector3.up * UnityEngine.Random.Range(-1.5f, 1.5f), ForceMode.VelocityChange);
+    }
+
+    /// <summary>Statik, ceza vermeyen yumuşak dekoru (çalı, çiçek) görsel olarak yaylandırır.</summary>
+    private void WobbleSoftDecor(Collider other, Vector3 dir, float impact)
+    {
+        if (other.GetComponentInParent<IgnoreCollisionPenalty>() == null) return;
+
+        LevelPiece piece = other.GetComponentInParent<LevelPiece>();
+        Transform root = piece != null ? piece.transform : other.transform;
+        if (!IsSoftDecor(root.name)) return;
+
+        SoftHitWobble.Bump(root, dir, impact);
+    }
+
+    private bool IsSoftDecor(string objectName)
+    {
+        if (softDecorExclude != null)
+        {
+            for (int i = 0; i < softDecorExclude.Length; i++)
+            {
+                string k = softDecorExclude[i];
+                if (!string.IsNullOrEmpty(k) && objectName.IndexOf(k, StringComparison.OrdinalIgnoreCase) >= 0) return false;
+            }
+        }
+
+        if (softDecorKeywords != null)
+        {
+            for (int i = 0; i < softDecorKeywords.Length; i++)
+            {
+                string k = softDecorKeywords[i];
+                if (!string.IsNullOrEmpty(k) && objectName.IndexOf(k, StringComparison.OrdinalIgnoreCase) >= 0) return true;
+            }
+        }
+
+        return false;
     }
 
     // --- Kamera sarsıntısı -------------------------------------------------------------------------
 
-    private void DoShake(CollisionSeverity severity)
+    private void DoShake(CarCollisionInfo info)
     {
         if (cameraShake == null) cameraShake = FindFirstObjectByType<CameraShake>();
         if (cameraShake == null) return;
 
         float strength;
-        switch (severity)
+        switch (info.severity)
         {
             case CollisionSeverity.Heavy: strength = heavyShake; break;
             case CollisionSeverity.Medium: strength = mediumShake; break;
             default: strength = lightShake; break;
         }
 
+        strength *= Mathf.Lerp(shakeSpeedScale.x, shakeSpeedScale.y, Mathf.Clamp01(info.impactSpeed / speedForMaxShake));
         cameraShake.Shake(strength, shakeDuration);
     }
 

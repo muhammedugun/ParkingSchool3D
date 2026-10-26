@@ -23,14 +23,14 @@ public static class IcePatchPrefabBuilder
         Debug.Log(Build());
     }
 
-    public static string Build()
+public static string Build()
     {
         if (AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath) != null) return "IcePatch prefabı zaten var.";
 
         if (!AssetDatabase.IsValidFolder(FolderPath)) AssetDatabase.CreateFolder("Assets/Prefabs/Level/Pieces", "Mechanics");
 
-        Material mat = EnsureMaterial();
-
+        // Görsel (Kenney snow-tile-wide-straight karoları) yerleştirme sırasında ClassOneEnvBuilder.ConfigureMechanic tarafından döşenir;
+        // prefab yalnızca tetikleyici bölgeyi taşır.
         var root = new GameObject("IcePatch");
         try
         {
@@ -40,17 +40,6 @@ public static class IcePatchPrefabBuilder
             zone.isTrigger = true;
             zone.center = new Vector3(0f, 1f, 0f);
             zone.size = new Vector3(1f, 2f, 1f);   // kökün ölçeğiyle büyür; yükseklik ölçeği 1 kalır
-
-            GameObject visual = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            visual.name = "Visual";
-            Object.DestroyImmediate(visual.GetComponent<Collider>());   // görsel katı olmasın, yalnızca kök trigger'ı çalışsın
-            visual.transform.SetParent(root.transform, false);
-            visual.transform.localPosition = new Vector3(0f, SurfaceHeight, 0f);
-            visual.transform.localScale = new Vector3(1f, SurfaceThickness, 1f);
-
-            var mr = visual.GetComponent<MeshRenderer>();
-            mr.sharedMaterial = mat;
-            mr.shadowCastingMode = ShadowCastingMode.Off;
 
             PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
         }
@@ -63,24 +52,6 @@ public static class IcePatchPrefabBuilder
     }
 
     /// <summary>Açık mavi, parlak (yüksek smoothness) URP/Lit materyal. Tüm temalarda (çim, asfalt, kum, kar) okunur kalması için doygun bir cam göbeği tonu.</summary>
-    private static Material EnsureMaterial()
-    {
-        var mat = AssetDatabase.LoadAssetAtPath<Material>(MaterialPath);
-        if (mat != null) return mat;
 
-        Shader shader = Shader.Find("Universal Render Pipeline/Lit");
-        if (shader == null) shader = Shader.Find("Standard");
-        mat = new Material(shader) { name = "Level_Ice" };
-
-        Color ice = new Color(0.62f, 0.86f, 0.96f);
-        if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", ice);
-        if (mat.HasProperty("_Color")) mat.SetColor("_Color", ice);
-        if (mat.HasProperty("_Smoothness")) mat.SetFloat("_Smoothness", 0.92f);
-        if (mat.HasProperty("_Glossiness")) mat.SetFloat("_Glossiness", 0.92f);
-        if (mat.HasProperty("_Metallic")) mat.SetFloat("_Metallic", 0.1f);
-
-        AssetDatabase.CreateAsset(mat, MaterialPath);
-        return mat;
-    }
 }
 #endif

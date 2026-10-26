@@ -106,6 +106,20 @@ public class LevelFailedController : MonoBehaviour
 
     private void OnLevelFailed(LevelResult result)
     {
+        // Çarpma yüzünden kaybedince önce kısa vuruş anı (hit stop + sarsıntı + çarpma noktası işareti), sonra ekran.
+        // Süre dolunca anında açılır: oyuncu çarpmadığı için vurulacak bir an yoktur.
+        if (result.failReason == LevelFailReason.TooManyCollisions)
+        {
+            StopAllCoroutines();
+            session++;
+            int mySession = session;
+            FailImpact.Play(() =>
+            {
+                if (this != null && mySession == session) Show(result);
+            });
+            return;
+        }
+
         Show(result);
     }
 
@@ -137,6 +151,7 @@ public class LevelFailedController : MonoBehaviour
 
     private void Hide()
     {
+        FailImpact.Cancel();
         StopAllCoroutines();
         session++;
         adPending = false;

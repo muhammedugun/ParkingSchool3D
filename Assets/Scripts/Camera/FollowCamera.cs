@@ -81,10 +81,60 @@ public class FollowCamera : MonoBehaviour
     private float baseFov;
     private float speedBlend;
     private float smoothedSlope;
+    private CameraShake cameraShake;
+
+    [Header("Park nefesi")]
+    [Tooltip("Park tamamlanıp motor kapanınca kameranın hafifçe yaklaşması: görüş açısından (FOV) düşülen en fazla derece. 0 = kapalı.")]
+    [Min(0f)] [SerializeField] private float parkBreathFov = 3f;
+
+    [Tooltip("Nefes eğrisinin süreleri (zoom-in, bekleme, bırakma).")]
+    [SerializeField] private ParkBreath parkBreath = new ParkBreath();
+
+    [Header("Başarısızlık yakınlaşması (çarpma yüzünden kaybedince)")]
+    [Tooltip("Tam yakınlaşmada görüş açısından (FOV) düşülen derece. 0 = FOV değişmez.")]
+    [Min(0f)] [SerializeField] private float failZoomFov = 14f;
+
+    [Tooltip("Tam yakınlaşmada kameranın aracın arkasındaki mesafesinin çarpanı (1 = değişmez, 0.6 = %40 yaklaşır).")]
+    [Range(0.3f, 1f)] [SerializeField] private float failZoomDistanceScale = 0.6f;
+
+    [Tooltip("Tam yakınlaşmada bakış noktasının ileriye kayma çarpanı. Küçük değer = araç ekranın ortasına gelir.")]
+    [Range(0f, 1f)] [SerializeField] private float failZoomLookAheadScale = 0.3f;
+
+    private float failZoomRaw;
+    private float failZoomTarget;
+    private float failZoomRate = 2f;
+
+    /// <summary>Çarpma yüzünden başarısızlıkta araca yakınlaşır (smoothstep). Seviye yeniden başlayana kadar yakın kalır. Kamera aktif değilse hiçbir şey yapmaz.</summary>
+    public void PlayFailZoom(float seconds)
+    {
+        if (!isActiveAndEnabled) return;
+        failZoomRate = 1f / Mathf.Max(0.05f, seconds);
+        failZoomTarget = 1f;
+    }
+
+    /// <summary>Yakınlaşmayı hemen keser ve normal görüşe döndürür.</summary>
+    public void CancelFailZoom()
+    {
+        failZoomTarget = 0f;
+        failZoomRaw = 0f;
+    }
 
 
 
     public Transform Target => target;
+
+    /// <summary>Park sonrası "nefes verme" hareketini başlatır: FOV yavaşça daralır (zoom-in), sonra normale döner. Kamera aktif değilse hiçbir şey yapmaz.</summary>
+    public void PlayParkBreath()
+    {
+        if (!isActiveAndEnabled || parkBreathFov <= 0f) return;
+        parkBreath.Play();
+    }
+
+    /// <summary>Nefes hareketini hemen keser (seviye yeniden başlarken).</summary>
+    public void CancelParkBreath()
+    {
+        parkBreath.Cancel();
+    }
 
     /// <summary>Hedefi değiştirir. snap = true ise kamera hemen yeni konumuna geçer (spawn / yeniden başlatma).</summary>
     public void SetTarget(Transform newTarget, bool snap = true)
@@ -106,6 +156,8 @@ public void Snap()
         reverseYaw = 0f;
         speedBlend = 0f;
         smoothedSlope = Mathf.Clamp(target.forward.y, -0.5f, 0.5f);
+        parkBreath.Cancel();
+        CancelFailZoom();
         hasState = true;
         Apply();
     }
@@ -114,6 +166,7 @@ private void OnEnable()
     {
         if (cam == null) cam = GetComponent<Camera>();
         if (cam != null) baseFov = cam.fieldOfView;
+        if (cameraShake == null) cameraShake = GetComponent<CameraShake>();
         if (target != null) Snap();
     }
 
@@ -132,6 +185,10 @@ private void LateUpdate()
 
         float dt = Time.deltaTime;
         if (dt <= 0f) return;
+
+        // Nefes gerçek zamanlıdır (kutlamanın ağır çekiminde de aynı sürede akar); duraklatılınca (dt = 0) yukarıda zaten çıkılır.
+        parkBreath.Tick(Mathf.Min(Time.unscaledDeltaTime, 0.1f));
+        failZoomRaw = Mathf.MoveTowards(failZoomRaw, failZoomTarget, Mathf.Min(Time.unscaledDeltaTime, 0.1f) * failZoomRate);
 
         float posK = positionLag > 0.0001f ? 1f - Mathf.Exp(-dt / positionLag) : 1f;
         smoothedPosition = Vector3.Lerp(smoothedPosition, target.position, posK);
@@ -164,6 +221,11 @@ private void Apply()
         float dist = distance + extraDistance * speedBlend;
         float ahead = lookAhead + extraLookAhead * speedBlend;
 
+        // Başarısızlık yakınlaşması: kamera yaklaşır, bakış noktası araca iner.
+        float fz = failZoomRaw * failZoomRaw * (3f - 2f * failZoomRaw);
+        dist *= Mathf.Lerp(1f, failZoomDistanceScale, fz);
+        ahead *= Mathf.Lerp(1f, failZoomLookAheadScale, fz);
+
         Quaternion yawRotation = Quaternion.Euler(0f, smoothedYaw + reverseYaw, 0f);
         Vector3 cameraPosition = smoothedPosition + yawRotation * new Vector3(0f, height, -dist);
         Vector3 focusPoint = smoothedPosition + yawRotation * new Vector3(0f, lookHeight, ahead);
@@ -172,6 +234,6 @@ private void Apply()
         Vector3 toFocus = focusPoint - cameraPosition;
         transform.SetPositionAndRotation(cameraPosition, Quaternion.LookRotation(toFocus, Vector3.up));
 
-        if (cam != null && baseFov > 0f) cam.fieldOfView = baseFov + extraFov * speedBlend;
+        if (cam != null && baseFov > 0f) cam.fieldOfView = baseFov + extraFov * speedBlend + (cameraShake != null ? cameraShake.FovPunch : 0f) - parkBreathFov * parkBreath.Amount - failZoomFov * fz;
     }
 }

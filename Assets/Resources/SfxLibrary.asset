@@ -127,12 +127,12 @@ MonoBehaviour:
   tireScreechLong: {fileID: 8300000, guid: fc38102bbf9f42f47976095e43f74bab, type: 3}
   tireScreechShort: {fileID: 8300000, guid: 01855cad4c0d36b4182a39fe1a8db4aa, type: 3}
   successJingles:
-  - {fileID: 8300000, guid: 954f25b2e2fea2a44b4e5f0515c57833, type: 3}
-  - {fileID: 8300000, guid: 702bb8ce51d7ab246a7854efe2692c18, type: 3}
-  - {fileID: 8300000, guid: 75a441dfe953d7244a0eada22ae0d096, type: 3}
+  - {fileID: 8300000, guid: 1bee82ed4759b5747b357b06cf70b48d, type: 3}
+  - {fileID: 8300000, guid: 31cf58cd291c40643b294a03f2b69113, type: 3}
+  - {fileID: 8300000, guid: 41c8508abc0b7a7479afdbcf6e05e5df, type: 3}
   failJingles:
-  - {fileID: 8300000, guid: e29fa99e60ccaab4882c5124ecc2fe60, type: 3}
-  - {fileID: 8300000, guid: a00eae912fb2dcb4c859a8aa4f5eb660, type: 3}
+  - {fileID: 8300000, guid: e4ec67ea9259fd149b3964704a259b01, type: 3}
+  - {fileID: 8300000, guid: 6c83184db342e924086f48f6d16a1920, type: 3}
   doorCloseClips:
   - {fileID: 8300000, guid: 2be36958cde346a4888ec70fedaec5d5, type: 3}
   - {fileID: 8300000, guid: 91b6b2679c287ef4ebf48db16dad4d90, type: 3}
@@ -147,5 +147,7 @@ MonoBehaviour:
   uiToggle: {fileID: 8300000, guid: 0f5543faa2ba330499746768eb9502ad, type: 3}
   uiSlider: {fileID: 8300000, guid: d8854dcce22ed6d47b52052e5d108755, type: 3}
   uiVolume: 0.7
+  timerTick: {fileID: 8300000, guid: d8854dcce22ed6d47b52052e5d108755, type: 3}
+  timerTickVolume: 0.6
   menuMusic: {fileID: 8300000, guid: d71261396a6c0894f9eb9c21f1272bc1, type: 3}
   menuMusicFadeSeconds: 1

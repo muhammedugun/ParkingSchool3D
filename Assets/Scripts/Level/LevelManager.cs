@@ -36,6 +36,9 @@ public struct LevelResult
 
     /// <summary>Bu seviyede ödüllü reklamla kaç kez "devam et" kullanıldı (yıldız/ödül dengesi için).</summary>
     public int continuesUsed;
+
+    /// <summary>Mükemmel park mı? (Park anında düz ve çizgilerin içinde; yalnızca ödül şartı.) Başarısız seviyede false.</summary>
+    public bool perfectPark;
 }
 
 /// <summary>
@@ -140,6 +143,9 @@ public class LevelManager : MonoBehaviour
     private ParkingTarget target;
     private bool inputAcquired;
 
+    // Araç doğma animasyonu sürerken (sn): sürüş girişi kapalı, süre sayacı durur.
+    private float spawnLockRemaining;
+
     // Devam et: kısa konum geçmişi (güvenli konuma dönmek için).
     private struct PoseSample
     {
@@ -232,6 +238,18 @@ public class LevelManager : MonoBehaviour
     {
         if (State != LevelState.Playing) return;
 
+        // Doğma animasyonu: araç havadan yerine otururken sürüş ve süre beklesin.
+        if (spawnLockRemaining > 0f)
+        {
+            spawnLockRemaining -= Time.deltaTime;
+            if (spawnLockRemaining <= 0f)
+            {
+                spawnLockRemaining = 0f;
+                if (carInput != null) carInput.InputEnabled = true;
+            }
+            return;
+        }
+
         ElapsedSeconds += Time.deltaTime;
         SamplePose();
 
@@ -311,6 +329,16 @@ public class LevelManager : MonoBehaviour
         lastCollisionTime = -999f;
         lastFailReason = LevelFailReason.None;
         ResetPoseHistory();
+        // Doğma animasyonu (seviye başı, R, yeniden başlat, sonraki seviye hepsinde LoadLevel'dan geçer).
+        spawnLockRemaining = 0f;
+        var bodyMotion = carObject.GetComponent<CarBodyMotion>();
+        if (bodyMotion != null)
+        {
+            bodyMotion.PlaySpawn();
+            spawnLockRemaining = bodyMotion.SpawnDuration;
+            if (spawnLockRemaining > 0f && carInput != null) carInput.InputEnabled = false;
+        }
+
         State = LevelState.Playing;
 
         LevelStarted?.Invoke(data);
@@ -481,6 +509,7 @@ public class LevelManager : MonoBehaviour
         // Sonuç hesaplanmadan önce sayım kapatılırsa yıldız değişmez; sayaç zaten sabit kalır.
         int collisions = tracker != null ? tracker.CollisionCount : 0;
         int stars = success && tracker != null ? tracker.Stars : 0;
+        bool perfect = success && target != null && target.IsPerfect;
 
         if (tracker != null) tracker.SetCounting(false);
         if (carInput != null) carInput.InputEnabled = false;
@@ -494,7 +523,8 @@ public class LevelManager : MonoBehaviour
             stars = stars,
             collisions = collisions,
             elapsedSeconds = ElapsedSeconds,
-            continuesUsed = continuesUsed
+            continuesUsed = continuesUsed,
+            perfectPark = perfect
         };
 
         if (!success)

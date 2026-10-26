@@ -27,7 +27,7 @@ MonoBehaviour:
   engineRevClip: {fileID: 8300000, guid: 9d29c1b48a8c18e4c964428081d2c5ad, type: 3}
   engineIdlePitch: 1
   engineMaxPitch: 1.9
-  engineIdleVolume: 0.4
-  engineMaxVolume: 0.7
+  engineIdleVolume: 0.08
+  engineMaxVolume: 0.17
   engineLoopCrossfade: 0
   price: 0

@@ -159,6 +159,11 @@ public class SfxLibrary : ScriptableObject
 
     [Range(0f, 1f)] [SerializeField] private float uiVolume = 0.7f;
 
+    [Tooltip("Süreli seviyelerde son saniyelerde her saniye başında çalan tik sesi.")]
+    [SerializeField] private AudioClip timerTick;
+
+    [Range(0f, 1f)] [SerializeField] private float timerTickVolume = 0.6f;
+
     [Header("Müzik")]
     [Tooltip("Ana menü müziği (döngü). Sürüş sırasında müzik çalmaz.")]
     [SerializeField] private AudioClip menuMusic;
@@ -222,6 +227,8 @@ public class SfxLibrary : ScriptableObject
     public AudioClip UiToggle => uiToggle;
     public AudioClip UiSlider => uiSlider;
     public float UiVolume => uiVolume;
+    public AudioClip TimerTick => timerTick;
+    public float TimerTickVolume => timerTickVolume;
     public AudioClip MenuMusic => menuMusic;
     public float MenuMusicFadeSeconds => menuMusicFadeSeconds;
 }

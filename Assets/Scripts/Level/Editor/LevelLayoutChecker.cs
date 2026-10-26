@@ -250,7 +250,7 @@ public static class LevelLayoutChecker
             RampLink k = links[i];
             if (f != k.a && f != k.b) continue;
             Vector2 l = RampToLocal(k.px, k.pz, k.yaw, x, z);
-            if (Mathf.Abs(l.x) <= k.W + 0.8f && l.y >= -1f && l.y <= k.L - 2.5f) return f == k.a ? k.b : k.a;
+            if (Mathf.Abs(l.x) <= k.W + 0.8f && l.y >= 2f && l.y <= k.L - 2.5f) return f == k.a ? k.b : k.a;   // E4 zikzak: üst katın boşluk korkuluğu (rampa başlangıcının hemen arkasında, 3 m yukarıda) rampa girişini kapatmasın diye alt sınır -1 yerine 2 m
         }
         return -1;
     }
