@@ -373,6 +373,14 @@ public static class LevelDecorBuilder
         root.AddComponent<LevelPiece>().Configure(LevelPieceType.Decor, b.size, b.center, false, MetricTolerance.Comfortable);
         if (soft) root.AddComponent<IgnoreCollisionPenalty>();
 
+        // Bitki örtüsü (ağaç, çalı, çiçek, palmiye) hafifçe sallansın
+        string nm = root.name;
+        if (folderName == "Trees" || folderName == "Bushes" || nm.StartsWith("Decor_Extra_Flowers") || nm.StartsWith("Decor_Extra_Palm"))
+        {
+            Transform vm = root.transform.Find("Model");
+            if (vm != null && vm.GetComponent<MenuSway>() == null) vm.gameObject.AddComponent<MenuSway>();
+        }
+
         string folder = DecorRoot + "/" + folderName;
         EnsureFolder(folder);
         string path = folder + "/" + root.name + ".prefab";

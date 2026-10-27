@@ -149,10 +149,33 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: d349f083ae2ab73458c5d6bf7baed9f0, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3126615199162818791}
   m_SourcePrefab: {fileID: 100100000, guid: d349f083ae2ab73458c5d6bf7baed9f0, type: 3}
 --- !u!4 &390933569570378462 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: d349f083ae2ab73458c5d6bf7baed9f0, type: 3}
   m_PrefabInstance: {fileID: 208952838468531509}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1019837365506852964 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: d349f083ae2ab73458c5d6bf7baed9f0, type: 3}
+  m_PrefabInstance: {fileID: 208952838468531509}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &3126615199162818791
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1019837365506852964}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 476f72f85bdd9e844848d592dc539936, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MenuSway
+  axisAmplitudeDegrees: {x: 0.8, y: 0, z: 1.2}
+  speed: 0.35
+  phaseOffset: 0

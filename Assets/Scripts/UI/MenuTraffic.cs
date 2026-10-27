@@ -68,13 +68,19 @@ public class MenuTraffic : MonoBehaviour
         var holder = new GameObject("TrafficHolder");
         holder.SetActive(false);
         GameObject car = Instantiate(prefab, holder.transform);
-        MenuCarDisplay.StripToVisual(car);
+        MenuCarDisplay.StripToVisual(car, true);
         car.transform.SetParent(transform, false);
         Destroy(holder);
 
         car.name = prefab.name;
         car.transform.localPosition = new Vector3(x, 0f, laneZ);
         car.transform.localRotation = Quaternion.Euler(0f, dir > 0 ? 90f : -90f, 0f);
+        BlobShadow carShadow = car.GetComponent<BlobShadow>();
+        if (carShadow != null)
+        {
+            carShadow.Build();
+            carShadow.SetFollowing(true);
+        }
         spawned.Add(car);
 
         var wheels = new List<Transform>();

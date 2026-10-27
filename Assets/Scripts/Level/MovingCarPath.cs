@@ -76,20 +76,13 @@ public class MovingCarPath : MonoBehaviour
 
     public enum CircleMode
     {
-        Constant,   // sabit hızla dönen (eski davranış)
-        StopAndGo,  // belli süre döner, belli süre durur
-        Surge       // hızlanıp yavaşlayarak döner
+        Constant = 0,   // sabit hızla dönen (eski davranış)
+        Surge = 2       // hızlanıp yavaşlayarak döner (2: eski kayıtlı değerler korunur)
     }
 
     [Header("Daire davranışı (yalnızca daire)")]
-    [Tooltip("Constant: sabit hız (eski davranış). StopAndGo: aralıklı durur. Surge: hızlanıp yavaşlar.")]
+    [Tooltip("Constant: sabit hız (eski davranış). Surge: hızlanıp yavaşlar.")]
     [SerializeField] private CircleMode circleMode = CircleMode.Constant;
-
-    [Tooltip("StopAndGo: her turda hareket süresi (sn).")]
-    [Min(0.1f)] [SerializeField] private float circleMoveTime = 3f;
-
-    [Tooltip("StopAndGo: her turda durma süresi (sn).")]
-    [Min(0f)] [SerializeField] private float circleStopTime = 1.5f;
 
     [Tooltip("Surge: en yavaş an, hızın çarpanı.")]
     [Min(0.05f)] [SerializeField] private float surgeMin = 0.35f;
@@ -149,16 +142,11 @@ public class MovingCarPath : MonoBehaviour
         clockwise = isClockwise;
     }
 
-    /// <summary>Daire arabasının davranışını ayarlar. mode: 0 sabit, 1 aralıklı durur (p1 hareket sn, p2 durma sn), 2 hızlanıp yavaşlar (p1 en düşük çarpan, p2 en yüksek çarpan, p3 döngü sn). Negatif ya da 0 değerler varsayılanı korur.</summary>
+    /// <summary>Daire arabasının davranışını ayarlar. mode: 0 sabit (1 de sabit sayılır, aralıklı durma kaldırıldı), 2 hızlanıp yavaşlar (p1 en düşük çarpan, p2 en yüksek çarpan, p3 döngü sn). Negatif ya da 0 değerler varsayılanı korur.</summary>
     public void ConfigureCircleBehavior(int mode, float p1, float p2, float p3)
     {
-        circleMode = mode == 1 ? CircleMode.StopAndGo : (mode == 2 ? CircleMode.Surge : CircleMode.Constant);
-        if (circleMode == CircleMode.StopAndGo)
-        {
-            if (p1 > 0f) circleMoveTime = p1;
-            if (p2 >= 0f) circleStopTime = p2;
-        }
-        else if (circleMode == CircleMode.Surge)
+        circleMode = mode == 2 ? CircleMode.Surge : CircleMode.Constant;
+        if (circleMode == CircleMode.Surge)
         {
             if (p1 > 0f) surgeMin = p1;
             if (p2 > 0f) surgeMax = Mathf.Max(surgeMin, p2);
@@ -340,14 +328,6 @@ private void FixedUpdate()
         if (circleMode == CircleMode.Constant) return speed * dt;
 
         circleTimer += dt;
-        if (circleMode == CircleMode.StopAndGo)
-        {
-            float moveT = Mathf.Max(0.1f, circleMoveTime);
-            float stopT = Mathf.Max(0f, circleStopTime);
-            float t = Mathf.Repeat(circleTimer, moveT + stopT);
-            return t < moveT ? speed * dt : 0f;
-        }
-
         float period = Mathf.Max(0.5f, surgePeriod);
         float k = 0.5f + 0.5f * Mathf.Sin(circleTimer / period * 2f * Mathf.PI);
         return speed * Mathf.Lerp(surgeMin, Mathf.Max(surgeMin, surgeMax), k) * dt;

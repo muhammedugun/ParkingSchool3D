@@ -44,11 +44,13 @@ public class MenuCarDisplay : MonoBehaviour
 
         GameObject car = Instantiate(data.Model, holder.transform);
         car.name = data.Model.name;
-        StripToVisual(car);
+        StripToVisual(car, true);
 
         car.transform.SetParent(transform, false);
         car.transform.localPosition = Vector3.zero;
         car.transform.localRotation = Quaternion.identity;
+        BlobShadow carShadow = car.GetComponent<BlobShadow>();
+        if (carShadow != null) carShadow.Build();
         Destroy(holder);
 
         current = car;
@@ -61,12 +63,12 @@ public class MenuCarDisplay : MonoBehaviour
     }
 
     /// <summary>Scriptleri, collider'ları ve rigidbody'yi siler. Önce sonradan eklenenler silinir (RequireComponent bağımlılıkları için).</summary>
-    public static void StripToVisual(GameObject car)
+    public static void StripToVisual(GameObject car, bool keepBlobShadow = false)
     {
         MonoBehaviour[] scripts = car.GetComponentsInChildren<MonoBehaviour>(true);
         for (int i = scripts.Length - 1; i >= 0; i--)
         {
-            if (scripts[i] != null) DestroyImmediate(scripts[i]);
+            if (scripts[i] != null && !(keepBlobShadow && scripts[i] is BlobShadow)) DestroyImmediate(scripts[i]);
         }
 
         AudioSource[] sources = car.GetComponentsInChildren<AudioSource>(true);

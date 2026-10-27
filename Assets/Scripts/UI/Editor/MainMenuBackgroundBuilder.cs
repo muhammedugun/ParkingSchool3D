@@ -85,7 +85,7 @@ public static class MainMenuBackgroundBuilder
         holder.SetActive(false);
         GameObject inst = (GameObject)PrefabUtility.InstantiatePrefab(prefab, holder.transform);
         PrefabUtility.UnpackPrefabInstance(inst, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
-        MenuCarDisplay.StripToVisual(inst);
+        MenuCarDisplay.StripToVisual(inst, true);
         inst.transform.SetParent(parent, false);
         Object.DestroyImmediate(holder);
 
@@ -135,13 +135,13 @@ public static class MainMenuBackgroundBuilder
 
         RenderSettings.skybox = sky;
         RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
-        RenderSettings.ambientSkyColor = new Color(0.55f, 0.70f, 0.95f);
-        RenderSettings.ambientEquatorColor = new Color(0.76f, 0.79f, 0.82f);
-        RenderSettings.ambientGroundColor = new Color(0.42f, 0.41f, 0.38f);
-        RenderSettings.fog = true;
+        RenderSettings.ambientSkyColor = new Color(0.66f, 0.80f, 1.00f);
+        RenderSettings.ambientEquatorColor = new Color(0.78f, 0.80f, 0.76f);
+        RenderSettings.ambientGroundColor = new Color(0.46f, 0.48f, 0.42f);
+        RenderSettings.fog = false;
         RenderSettings.fogMode = FogMode.ExponentialSquared;
-        RenderSettings.fogDensity = 0.0035f;
-        RenderSettings.fogColor = new Color(0.78f, 0.87f, 0.97f);
+        RenderSettings.fogDensity = 0.01f;
+        RenderSettings.fogColor = new Color(0.5f, 0.5f, 0.5f);
 
         var sunGo = GameObject.Find("Sun");
         if (sunGo != null)
@@ -150,8 +150,8 @@ public static class MainMenuBackgroundBuilder
             l.type = LightType.Directional;
             l.color = new Color(1f, 0.97f, 0.92f);
             l.intensity = 1.3f;
-            l.shadows = LightShadows.Soft;
-            l.shadowStrength = 0.85f;
+            l.shadows = LightShadows.None;
+            l.shadowStrength = 1f;
             sunGo.transform.rotation = Quaternion.Euler(62f, 322f, 0f);
             RenderSettings.sun = l;
         }

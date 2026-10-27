@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 3054349008475579053}
   - component: {fileID: 5432715474390257782}
   - component: {fileID: 274128592219748830}
+  - component: {fileID: 7036329466238463127}
   m_Layer: 0
   m_Name: Model
   m_TagString: Untagged
@@ -90,6 +91,21 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!114 &7036329466238463127
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1007118005996168129}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 476f72f85bdd9e844848d592dc539936, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MenuSway
+  axisAmplitudeDegrees: {x: 0.8, y: 0, z: 1.2}
+  speed: 0.4
+  phaseOffset: 0
 --- !u!1 &7784578094620363864
 GameObject:
   m_ObjectHideFlags: 0

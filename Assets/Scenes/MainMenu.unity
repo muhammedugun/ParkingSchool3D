@@ -14,19 +14,19 @@ OcclusionCullingSettings:
 RenderSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 10
-  m_Fog: 1
-  m_FogColor: {r: 0.78, g: 0.87, b: 0.97, a: 1}
+  m_Fog: 0
+  m_FogColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
   m_FogMode: 3
-  m_FogDensity: 0.0035
+  m_FogDensity: 0.01
   m_LinearFogStart: 0
   m_LinearFogEnd: 300
-  m_AmbientSkyColor: {r: 0.55, g: 0.7, b: 0.95, a: 1}
-  m_AmbientEquatorColor: {r: 0.76, g: 0.79, b: 0.82, a: 1}
-  m_AmbientGroundColor: {r: 0.42, g: 0.41, b: 0.38, a: 1}
+  m_AmbientSkyColor: {r: 0.66, g: 0.8, b: 1, a: 1}
+  m_AmbientEquatorColor: {r: 0.78, g: 0.8, b: 0.76, a: 1}
+  m_AmbientGroundColor: {r: 0.46, g: 0.48, b: 0.42, a: 1}
   m_AmbientIntensity: 1
   m_AmbientMode: 1
   m_SubtractiveShadowColor: {r: 0.42, g: 0.478, b: 0.627, a: 1}
-  m_SkyboxMaterial: {fileID: 2100000, guid: 79f203d14c906ab4fb402039255d0c08, type: 2}
+  m_SkyboxMaterial: {fileID: 2100000, guid: e60b097da5d9fff46b3ec4d823dbb2dc, type: 2}
   m_HaloStrength: 0.5
   m_FlareStrength: 1
   m_FlareFadeSpeed: 3
@@ -4278,17 +4278,17 @@ Light:
   m_Enabled: 1
   serializedVersion: 12
   m_Type: 1
-  m_Color: {r: 1, g: 0.97, b: 0.92, a: 1}
-  m_Intensity: 1.3
+  m_Color: {r: 1, g: 0.96, b: 0.88, a: 1}
+  m_Intensity: 1.1
   m_Range: 10
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
   m_CookieSize2D: {x: 0.5, y: 0.5}
   m_Shadows:
-    m_Type: 2
+    m_Type: 0
     m_Resolution: -1
     m_CustomResolution: -1
-    m_Strength: 0.85
+    m_Strength: 1
     m_Bias: 0.05
     m_NormalBias: 0.4
     m_NearPlane: 0.2
@@ -4341,7 +4341,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 803051196}
   serializedVersion: 2
-  m_LocalRotation: {x: -0.48697808, y: 0.27906632, z: -0.16767997, w: -0.81046766}
+  m_LocalRotation: {x: -0.4082179, y: 0.2345698, z: -0.10938169, w: -0.8754261}
   m_LocalPosition: {x: 0, y: 10, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -13546,7 +13546,7 @@ MonoBehaviour:
     m_Bits: 1
   m_VolumeTrigger: {fileID: 0}
   m_VolumeFrameworkUpdateModeOption: 2
-  m_RenderPostProcessing: 1
+  m_RenderPostProcessing: 0
   m_Antialiasing: 0
   m_AntialiasingQuality: 2
   m_StopNaN: 0
@@ -15299,7 +15299,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: d2d57d913f3f16741aab78d6bc2a8959, type: 2}
+  - {fileID: 2100000, guid: 31859365dfea3c748b8c25bfd403c220, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -15355,6 +15355,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6740224828924686653}
+  - component: {fileID: 6740224828924686654}
   m_Layer: 0
   m_Name: Cone
   m_TagString: Untagged
@@ -15629,7 +15630,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: d2d57d913f3f16741aab78d6bc2a8959, type: 2}
+  - {fileID: 2100000, guid: 31859365dfea3c748b8c25bfd403c220, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -15709,6 +15710,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 9093351493067545621}
+  - component: {fileID: 9093351493067545622}
   m_Layer: 0
   m_Name: Decor_Tree_Default
   m_TagString: Untagged
@@ -15899,6 +15901,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3547754336839718489}
+  - component: {fileID: 3547754336839718490}
   m_Layer: 0
   m_Name: Decor_Tree_Simple
   m_TagString: Untagged
@@ -16383,6 +16386,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6150606016725788597}
+  - component: {fileID: 6150606016725788598}
   m_Layer: 0
   m_Name: Parked_Suv
   m_TagString: Untagged
@@ -16758,7 +16762,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: d2d57d913f3f16741aab78d6bc2a8959, type: 2}
+  - {fileID: 2100000, guid: 31859365dfea3c748b8c25bfd403c220, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -16806,6 +16810,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8803911096755660001}
+  - component: {fileID: 8803911096755660002}
   m_Layer: 0
   m_Name: Decor_Tree_Default
   m_TagString: Untagged
@@ -17778,6 +17783,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4157448276660516864}
+  - component: {fileID: 4157448276660516865}
   m_Layer: 0
   m_Name: Parked_SuvLuxury
   m_TagString: Untagged
@@ -18157,6 +18163,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6479751118576626293}
+  - component: {fileID: 6479751118576626294}
   m_Layer: 0
   m_Name: Parked_Suv
   m_TagString: Untagged
@@ -18273,6 +18280,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8495177876251388316}
+  - component: {fileID: 8495177876251388317}
   m_Layer: 0
   m_Name: Decor_Tree_Default
   m_TagString: Untagged
@@ -18675,7 +18683,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: d2d57d913f3f16741aab78d6bc2a8959, type: 2}
+  - {fileID: 2100000, guid: 31859365dfea3c748b8c25bfd403c220, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -18873,6 +18881,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8580035030682836870}
+  - component: {fileID: 8580035030682836871}
   m_Layer: 0
   m_Name: Decor_Tree_Default
   m_TagString: Untagged
@@ -19263,7 +19272,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: d2d57d913f3f16741aab78d6bc2a8959, type: 2}
+  - {fileID: 2100000, guid: 31859365dfea3c748b8c25bfd403c220, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -19418,7 +19427,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: d2d57d913f3f16741aab78d6bc2a8959, type: 2}
+  - {fileID: 2100000, guid: 31859365dfea3c748b8c25bfd403c220, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -20044,7 +20053,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: d2d57d913f3f16741aab78d6bc2a8959, type: 2}
+  - {fileID: 2100000, guid: 31859365dfea3c748b8c25bfd403c220, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -21020,7 +21029,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: d2d57d913f3f16741aab78d6bc2a8959, type: 2}
+  - {fileID: 2100000, guid: 31859365dfea3c748b8c25bfd403c220, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -21252,6 +21261,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7942387683049474118}
+  - component: {fileID: 7942387683049474119}
   m_Layer: 0
   m_Name: Decor_Tree_Default
   m_TagString: Untagged
@@ -21409,6 +21419,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2376961423291039107}
+  - component: {fileID: 2376961423291039108}
   m_Layer: 0
   m_Name: Decor_Tree_Simple
   m_TagString: Untagged
@@ -21663,6 +21674,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4929075103598809588}
+  - component: {fileID: 4929075103598809589}
   m_Layer: 0
   m_Name: Decor_Tree_Oak
   m_TagString: Untagged
@@ -21695,7 +21707,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: d2d57d913f3f16741aab78d6bc2a8959, type: 2}
+  - {fileID: 2100000, guid: 31859365dfea3c748b8c25bfd403c220, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -21946,6 +21958,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7537123508572342583}
+  - component: {fileID: 7537123508572342584}
   m_Layer: 0
   m_Name: Decor_Tree_Default
   m_TagString: Untagged
@@ -22341,6 +22354,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2860132946128343368}
+  - component: {fileID: 2860132946128343369}
   m_Layer: 0
   m_Name: Decor_Tree_Simple
   m_TagString: Untagged
@@ -22381,6 +22395,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3294719085346878402}
+  - component: {fileID: 3294719085346878403}
   m_Layer: 0
   m_Name: Decor_Bush_Large
   m_TagString: Untagged
@@ -22761,6 +22776,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2647979670847761445}
+  - component: {fileID: 2647979670847761446}
   m_Layer: 0
   m_Name: Decor_Tree_Simple
   m_TagString: Untagged
@@ -23459,7 +23475,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: d2d57d913f3f16741aab78d6bc2a8959, type: 2}
+  - {fileID: 2100000, guid: 31859365dfea3c748b8c25bfd403c220, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -23604,7 +23620,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: d2d57d913f3f16741aab78d6bc2a8959, type: 2}
+  - {fileID: 2100000, guid: 31859365dfea3c748b8c25bfd403c220, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -23655,6 +23671,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1551943599680010926}
+  - component: {fileID: 1803316273435932347}
   m_Layer: 0
   m_Name: Decor_Tree_Small
   m_TagString: Untagged
@@ -23662,6 +23679,23 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &1803316273435932347
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1803316273435932346}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 0
+  sizeScale: 0.85
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!4 &1811794609991492579
 Transform:
   m_ObjectHideFlags: 0
@@ -23785,6 +23819,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5263401011184124599}
+  - component: {fileID: 5263401011184124600}
   m_Layer: 0
   m_Name: Parked_Suv
   m_TagString: Untagged
@@ -23817,7 +23852,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: d2d57d913f3f16741aab78d6bc2a8959, type: 2}
+  - {fileID: 2100000, guid: 31859365dfea3c748b8c25bfd403c220, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -23955,7 +23990,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: d2d57d913f3f16741aab78d6bc2a8959, type: 2}
+  - {fileID: 2100000, guid: 31859365dfea3c748b8c25bfd403c220, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -24680,6 +24715,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 980505322054131468}
+  - component: {fileID: 2060981401243261693}
   m_Layer: 0
   m_Name: Decor_Bench
   m_TagString: Untagged
@@ -24687,6 +24723,23 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &2060981401243261693
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2060981401243261692}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 1
+  sizeScale: 1.3
+  groundHeight: 0.17
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!1 &2073951977334756691
 GameObject:
   m_ObjectHideFlags: 0
@@ -25536,7 +25589,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: d2d57d913f3f16741aab78d6bc2a8959, type: 2}
+  - {fileID: 2100000, guid: 31859365dfea3c748b8c25bfd403c220, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -25585,7 +25638,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: d2d57d913f3f16741aab78d6bc2a8959, type: 2}
+  - {fileID: 2100000, guid: 31859365dfea3c748b8c25bfd403c220, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -26142,6 +26195,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 221503256979978178}
+  - component: {fileID: 2360248074121767051}
   m_Layer: 0
   m_Name: Decor_Bush_Small
   m_TagString: Untagged
@@ -26149,6 +26203,23 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &2360248074121767051
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2360248074121767050}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 0
+  sizeScale: 1.35
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!1 &2361002434303104234
 GameObject:
   m_ObjectHideFlags: 0
@@ -26158,6 +26229,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1787257902322485257}
+  - component: {fileID: 2361002434303104235}
   m_Layer: 0
   m_Name: Decor_Bush_Large
   m_TagString: Untagged
@@ -26165,6 +26237,23 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &2361002434303104235
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2361002434303104234}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 0
+  sizeScale: 1.35
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!23 &2364385364229273882
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -26269,6 +26358,23 @@ Transform:
   - {fileID: 8870705287267790648}
   m_Father: {fileID: 272921891}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2376961423291039108
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1353896675320925754}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 0
+  sizeScale: 0.85
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!1 &2380736447567522632
 GameObject:
   m_ObjectHideFlags: 0
@@ -26437,7 +26543,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: d2d57d913f3f16741aab78d6bc2a8959, type: 2}
+  - {fileID: 2100000, guid: 31859365dfea3c748b8c25bfd403c220, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -26493,6 +26599,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8208378225877855552}
+  - component: {fileID: 8208378225877855553}
   m_Layer: 0
   m_Name: Parked_Suv
   m_TagString: Untagged
@@ -26617,6 +26724,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1361021248266487778}
+  - component: {fileID: 2444294505295291008}
   m_Layer: 0
   m_Name: Decor_Bush
   m_TagString: Untagged
@@ -26624,6 +26732,23 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &2444294505295291008
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2444294505295291007}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 0
+  sizeScale: 1.35
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!23 &2451609126646241560
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -26731,7 +26856,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: d2d57d913f3f16741aab78d6bc2a8959, type: 2}
+  - {fileID: 2100000, guid: 31859365dfea3c748b8c25bfd403c220, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -27086,6 +27211,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1255257763823758083}
+  - component: {fileID: 2548257016640673979}
   m_Layer: 0
   m_Name: Decor_Tree_Simple
   m_TagString: Untagged
@@ -27093,6 +27219,23 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &2548257016640673979
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2548257016640673978}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 0
+  sizeScale: 0.85
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!4 &2551613948771541481
 Transform:
   m_ObjectHideFlags: 0
@@ -27117,6 +27260,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3455133186789865714}
+  - component: {fileID: 3455133186789865715}
   m_Layer: 0
   m_Name: Decor_Tree_Small
   m_TagString: Untagged
@@ -27531,6 +27675,23 @@ Transform:
   - {fileID: 9176147860901674654}
   m_Father: {fileID: 272921891}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2647979670847761446
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1623876915147415452}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 0
+  sizeScale: 0.85
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!1 &2650790027371518343
 GameObject:
   m_ObjectHideFlags: 0
@@ -27595,6 +27756,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2088053958439143941}
+  - component: {fileID: 2662797949877360359}
   m_Layer: 0
   m_Name: Decor_Bush_Large
   m_TagString: Untagged
@@ -27602,6 +27764,23 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &2662797949877360359
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2662797949877360358}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 0
+  sizeScale: 1.35
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!1 &2665638341774634172
 GameObject:
   m_ObjectHideFlags: 0
@@ -27696,6 +27875,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1620739172889206626}
+  - component: {fileID: 2699543812264524544}
   m_Layer: 0
   m_Name: Decor_Bush
   m_TagString: Untagged
@@ -27703,6 +27883,23 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &2699543812264524544
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2699543812264524543}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 0
+  sizeScale: 1.35
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!1 &2701431562358411810
 GameObject:
   m_ObjectHideFlags: 0
@@ -27818,6 +28015,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8244010358561567928}
+  - component: {fileID: 8244010358561567929}
   m_Layer: 0
   m_Name: Decor_Tree_Oak
   m_TagString: Untagged
@@ -28228,7 +28426,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: d2d57d913f3f16741aab78d6bc2a8959, type: 2}
+  - {fileID: 2100000, guid: 31859365dfea3c748b8c25bfd403c220, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -28424,6 +28622,23 @@ Transform:
   - {fileID: 8959490781010723827}
   m_Father: {fileID: 272921891}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2860132946128343369
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1551371095454032625}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 0
+  sizeScale: 0.85
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!33 &2867867579395580697
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -28605,6 +28820,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 862932736395322816}
+  - component: {fileID: 2894259678401264265}
   m_Layer: 0
   m_Name: Decor_Bush_Small
   m_TagString: Untagged
@@ -28612,6 +28828,23 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &2894259678401264265
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2894259678401264264}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 0
+  sizeScale: 1.35
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!1 &2905308139875189762
 GameObject:
   m_ObjectHideFlags: 0
@@ -28621,6 +28854,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1179891423441770721}
+  - component: {fileID: 2905308139875189763}
   m_Layer: 0
   m_Name: Decor_Bush_Large
   m_TagString: Untagged
@@ -28628,6 +28862,23 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &2905308139875189763
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2905308139875189762}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 0
+  sizeScale: 1.35
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!1 &2907503610767601753
 GameObject:
   m_ObjectHideFlags: 0
@@ -29041,6 +29292,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2716968075008233308}
+  - component: {fileID: 2971156336302818121}
   m_Layer: 0
   m_Name: Decor_Tree_Small
   m_TagString: Untagged
@@ -29048,6 +29300,23 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &2971156336302818121
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2971156336302818120}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 0
+  sizeScale: 0.85
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!4 &2986407063805945558
 Transform:
   m_ObjectHideFlags: 0
@@ -29126,7 +29395,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: d2d57d913f3f16741aab78d6bc2a8959, type: 2}
+  - {fileID: 2100000, guid: 31859365dfea3c748b8c25bfd403c220, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -29322,7 +29591,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: d2d57d913f3f16741aab78d6bc2a8959, type: 2}
+  - {fileID: 2100000, guid: 31859365dfea3c748b8c25bfd403c220, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -29523,6 +29792,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1753300687420926265}
+  - component: {fileID: 3054093278923954817}
   m_Layer: 0
   m_Name: Decor_Tree_Simple
   m_TagString: Untagged
@@ -29530,6 +29800,23 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &3054093278923954817
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3054093278923954816}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 0
+  sizeScale: 0.85
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!4 &3054142318178851268
 Transform:
   m_ObjectHideFlags: 0
@@ -29570,7 +29857,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: d2d57d913f3f16741aab78d6bc2a8959, type: 2}
+  - {fileID: 2100000, guid: 31859365dfea3c748b8c25bfd403c220, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -29646,6 +29933,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5149323984597187841}
+  - component: {fileID: 5149323984597187842}
   m_Layer: 0
   m_Name: Decor_School
   m_TagString: Untagged
@@ -29780,6 +30068,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1870855178743694482}
+  - component: {fileID: 3097963779347554576}
   m_Layer: 0
   m_Name: Decor_Bush
   m_TagString: Untagged
@@ -29787,6 +30076,23 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &3097963779347554576
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3097963779347554575}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 0
+  sizeScale: 1.35
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!23 &3101587549313037699
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -29861,6 +30167,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 631706263441214880}
+  - component: {fileID: 3105227992943317737}
   m_Layer: 0
   m_Name: Decor_Bush_Small
   m_TagString: Untagged
@@ -29868,6 +30175,23 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &3105227992943317737
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3105227992943317736}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 0
+  sizeScale: 1.35
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!4 &3105745865439899355
 Transform:
   m_ObjectHideFlags: 0
@@ -29939,7 +30263,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: d2d57d913f3f16741aab78d6bc2a8959, type: 2}
+  - {fileID: 2100000, guid: 31859365dfea3c748b8c25bfd403c220, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -30129,6 +30453,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2172850964089254928}
+  - component: {fileID: 3175368110263764906}
   m_Layer: 0
   m_Name: Decor_Tree_Simple
   m_TagString: Untagged
@@ -30136,6 +30461,23 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &3175368110263764906
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3175368110263764905}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 0
+  sizeScale: 0.85
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!1 &3182899023142687087
 GameObject:
   m_ObjectHideFlags: 0
@@ -30309,6 +30651,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1749446424967735441}
+  - component: {fileID: 3213202215008226890}
   m_Layer: 0
   m_Name: Parked_Taxi
   m_TagString: Untagged
@@ -30316,6 +30659,23 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &3213202215008226890
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3213202215008226889}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 1
+  sizeScale: 1.4
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!33 &3218600794366040659
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -30588,6 +30948,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2256328842991807808}
+  - component: {fileID: 3271512360903843578}
   m_Layer: 0
   m_Name: Decor_Tree_Simple
   m_TagString: Untagged
@@ -30595,6 +30956,23 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &3271512360903843578
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3271512360903843577}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 0
+  sizeScale: 0.85
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!1 &3281143793441104264
 GameObject:
   m_ObjectHideFlags: 0
@@ -30629,6 +31007,23 @@ Transform:
   - {fileID: 5934969397337056935}
   m_Father: {fileID: 272921891}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &3294719085346878403
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1564819652876824353}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 0
+  sizeScale: 1.35
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!4 &3306678865845624430
 Transform:
   m_ObjectHideFlags: 0
@@ -30669,7 +31064,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: d2d57d913f3f16741aab78d6bc2a8959, type: 2}
+  - {fileID: 2100000, guid: 31859365dfea3c748b8c25bfd403c220, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -30736,6 +31131,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2029915940802783592}
+  - component: {fileID: 3322844825378904786}
   m_Layer: 0
   m_Name: Decor_Tree_Simple
   m_TagString: Untagged
@@ -30743,6 +31139,23 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &3322844825378904786
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3322844825378904785}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 0
+  sizeScale: 0.85
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!4 &3325243208309930909
 Transform:
   m_ObjectHideFlags: 0
@@ -30865,6 +31278,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1650591392718546041}
+  - component: {fileID: 3379527675114125467}
   m_Layer: 0
   m_Name: Decor_Bush_Large
   m_TagString: Untagged
@@ -30872,6 +31286,23 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &3379527675114125467
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3379527675114125466}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 0
+  sizeScale: 1.35
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!1 &3388977321750289790
 GameObject:
   m_ObjectHideFlags: 0
@@ -31061,6 +31492,23 @@ Transform:
   - {fileID: 8154064700443626425}
   m_Father: {fileID: 272921891}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &3455133186789865715
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2556971122873578726}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 0
+  sizeScale: 0.85
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!1 &3455548022834585058
 GameObject:
   m_ObjectHideFlags: 0
@@ -31123,6 +31571,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 745116889808344298}
+  - component: {fileID: 3479508343093820377}
   m_Layer: 0
   m_Name: Decor_Planter
   m_TagString: Untagged
@@ -31130,6 +31579,23 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &3479508343093820377
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3479508343093820376}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 1
+  sizeScale: 1.3
+  groundHeight: 0.17
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!4 &3484234972686377930
 Transform:
   m_ObjectHideFlags: 0
@@ -31357,7 +31823,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: d2d57d913f3f16741aab78d6bc2a8959, type: 2}
+  - {fileID: 2100000, guid: 31859365dfea3c748b8c25bfd403c220, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -31406,6 +31872,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4342243120777227797}
+  - component: {fileID: 4342243120777227798}
   m_Layer: 0
   m_Name: Decor_Tree_Small
   m_TagString: Untagged
@@ -31478,6 +31945,23 @@ Transform:
   - {fileID: 7699921033619948770}
   m_Father: {fileID: 272921891}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &3547754336839718490
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 219145645710730720}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 0
+  sizeScale: 0.85
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!1 &3553148247782216824
 GameObject:
   m_ObjectHideFlags: 0
@@ -31505,6 +31989,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1118867632677522989}
+  - component: {fileID: 3555228512955807482}
   m_Layer: 0
   m_Name: Parked_Van
   m_TagString: Untagged
@@ -31512,6 +31997,23 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &3555228512955807482
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3555228512955807481}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 1
+  sizeScale: 1.4
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!4 &3556826492429497035
 Transform:
   m_ObjectHideFlags: 0
@@ -31709,6 +32211,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 95769547090957504}
+  - component: {fileID: 3628930014190661982}
   m_Layer: 0
   m_Name: Decor_Bush
   m_TagString: Untagged
@@ -31716,6 +32219,23 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &3628930014190661982
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3628930014190661981}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 0
+  sizeScale: 1.35
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!4 &3631206091610092414
 Transform:
   m_ObjectHideFlags: 0
@@ -31740,6 +32260,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3167045823157985318}
+  - component: {fileID: 3632597968408837601}
   m_Layer: 0
   m_Name: Parked_Sedan
   m_TagString: Untagged
@@ -31747,6 +32268,23 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &3632597968408837601
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3632597968408837600}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 1
+  sizeScale: 1.4
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!1 &3639267361136789364
 GameObject:
   m_ObjectHideFlags: 0
@@ -31792,6 +32330,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7309070468408301414}
+  - component: {fileID: 7309070468408301415}
   m_Layer: 0
   m_Name: Decor_Tree_Oak
   m_TagString: Untagged
@@ -32487,7 +33026,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: d2d57d913f3f16741aab78d6bc2a8959, type: 2}
+  - {fileID: 2100000, guid: 31859365dfea3c748b8c25bfd403c220, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -32634,6 +33173,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 861716684099120923}
+  - component: {fileID: 3829431401912883152}
   m_Layer: 0
   m_Name: Parked_Van
   m_TagString: Untagged
@@ -32641,6 +33181,23 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &3829431401912883152
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3829431401912883151}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 1
+  sizeScale: 1.4
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!33 &3840585775975575107
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -32674,7 +33231,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: d2d57d913f3f16741aab78d6bc2a8959, type: 2}
+  - {fileID: 2100000, guid: 31859365dfea3c748b8c25bfd403c220, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -32738,7 +33295,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: d2d57d913f3f16741aab78d6bc2a8959, type: 2}
+  - {fileID: 2100000, guid: 31859365dfea3c748b8c25bfd403c220, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -32771,6 +33328,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 965350769968483829}
+  - component: {fileID: 3849442756293693719}
   m_Layer: 0
   m_Name: Decor_Bush_Large
   m_TagString: Untagged
@@ -32778,6 +33336,23 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &3849442756293693719
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3849442756293693718}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 0
+  sizeScale: 1.35
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!4 &3852617763186228243
 Transform:
   m_ObjectHideFlags: 0
@@ -32987,7 +33562,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: d2d57d913f3f16741aab78d6bc2a8959, type: 2}
+  - {fileID: 2100000, guid: 31859365dfea3c748b8c25bfd403c220, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -33035,6 +33610,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5342830583191980964}
+  - component: {fileID: 5342830583191980965}
   m_Layer: 0
   m_Name: Decor_Tree_Default
   m_TagString: Untagged
@@ -33377,6 +33953,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5452493676255823469}
+  - component: {fileID: 5452493676255823470}
   m_Layer: 0
   m_Name: Decor_Tree_Default
   m_TagString: Untagged
@@ -33450,6 +34027,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8056745414875200183}
+  - component: {fileID: 8056745414875200184}
   m_Layer: 0
   m_Name: Decor_Tree_Oak
   m_TagString: Untagged
@@ -33499,6 +34077,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3815779425135993130}
+  - component: {fileID: 4069962996073622847}
   m_Layer: 0
   m_Name: Decor_Tree_Small
   m_TagString: Untagged
@@ -33506,6 +34085,23 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &4069962996073622847
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4069962996073622846}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 0
+  sizeScale: 0.85
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!1 &4074882485457998913
 GameObject:
   m_ObjectHideFlags: 0
@@ -33703,6 +34299,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7231341497901464525}
+  - component: {fileID: 7231341497901464526}
   m_Layer: 0
   m_Name: Cone
   m_TagString: Untagged
@@ -33884,6 +34481,23 @@ Transform:
   - {fileID: 4256219876740473723}
   m_Father: {fileID: 524489408}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &4157448276660516865
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 615183583867439637}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 1
+  sizeScale: 1.4
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!23 &4158404932081996221
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -34036,6 +34650,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7939084719312052456}
+  - component: {fileID: 7939084719312052457}
   m_Layer: 0
   m_Name: Decor_Tree_Oak
   m_TagString: Untagged
@@ -34145,6 +34760,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5056736244420227719}
+  - component: {fileID: 5056736244420227720}
   m_Layer: 0
   m_Name: Decor_Tree_Default
   m_TagString: Untagged
@@ -34366,6 +34982,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3913146876437075278}
+  - component: {fileID: 4233802264864381275}
   m_Layer: 0
   m_Name: Decor_Tree_Small
   m_TagString: Untagged
@@ -34373,6 +34990,23 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &4233802264864381275
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4233802264864381274}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 0
+  sizeScale: 0.85
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!33 &4240307923945549714
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -34654,6 +35288,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 378229866157205222}
+  - component: {fileID: 4318405994360167987}
   m_Layer: 0
   m_Name: Parked_Van
   m_TagString: Untagged
@@ -34661,6 +35296,23 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &4318405994360167987
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4318405994360167986}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 1
+  sizeScale: 1.4
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!4 &4333732623450996882
 Transform:
   m_ObjectHideFlags: 0
@@ -34751,6 +35403,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3505887351737346816}
+  - component: {fileID: 4334819211774568213}
   m_Layer: 0
   m_Name: Decor_Tree_Small
   m_TagString: Untagged
@@ -34758,6 +35411,23 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &4334819211774568213
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4334819211774568212}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 0
+  sizeScale: 0.85
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!4 &4342243120777227797
 Transform:
   m_ObjectHideFlags: 0
@@ -34774,6 +35444,23 @@ Transform:
   - {fileID: 7104614143297330526}
   m_Father: {fileID: 272921891}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &4342243120777227798
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3516618613090230785}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 0
+  sizeScale: 0.85
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!23 &4346496196255398726
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -35783,6 +36470,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4333732623450996882}
+  - component: {fileID: 4622380749774611998}
   m_Layer: 0
   m_Name: Decor_Tree_Default
   m_TagString: Untagged
@@ -35790,6 +36478,23 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &4622380749774611998
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4622380749774611997}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 0
+  sizeScale: 0.85
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!4 &4626351797627282546
 Transform:
   m_ObjectHideFlags: 0
@@ -36868,6 +37573,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5654681330983692581}
+  - component: {fileID: 5654681330983692582}
   m_Layer: 0
   m_Name: Decor_Tree_Small
   m_TagString: Untagged
@@ -37351,6 +38057,23 @@ Transform:
   - {fileID: 9073709410149720699}
   m_Father: {fileID: 272921891}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &4929075103598809589
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1421227780990677275}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 0
+  sizeScale: 0.85
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!1 &4937304457140376934
 GameObject:
   m_ObjectHideFlags: 0
@@ -37600,6 +38323,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8537917637221669089}
+  - component: {fileID: 8537917637221669090}
   m_Layer: 0
   m_Name: Decor_Bush
   m_TagString: Untagged
@@ -37906,6 +38630,23 @@ Transform:
   - {fileID: 6824891034669462861}
   m_Father: {fileID: 272921891}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &5056736244420227720
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4191829547357328392}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 0
+  sizeScale: 0.85
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!4 &5057654011629667868
 Transform:
   m_ObjectHideFlags: 0
@@ -37930,6 +38671,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8386695223583053420}
+  - component: {fileID: 8386695223583053421}
   m_Layer: 0
   m_Name: Decor_Tree_Simple
   m_TagString: Untagged
@@ -38310,6 +39052,23 @@ Transform:
   - {fileID: 447694065357821988}
   m_Father: {fileID: 1587280317}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &5149323984597187842
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3072189023302951203}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 1
+  sizeScale: 1.05
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!23 &5159945637581305425
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -38835,6 +39594,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4928242259921982162}
+  - component: {fileID: 5254457058177949383}
   m_Layer: 0
   m_Name: Decor_Tree_Small
   m_TagString: Untagged
@@ -38842,6 +39602,23 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &5254457058177949383
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5254457058177949382}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 0
+  sizeScale: 0.85
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!33 &5257919897191461179
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -38893,6 +39670,23 @@ Transform:
   - {fileID: 8786906040253763172}
   m_Father: {fileID: 524489408}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &5263401011184124600
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1822959260890225521}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 1
+  sizeScale: 1.4
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!1 &5266612023109678008
 GameObject:
   m_ObjectHideFlags: 0
@@ -39383,6 +40177,23 @@ Transform:
   - {fileID: 5962287573815151726}
   m_Father: {fileID: 272921891}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &5342830583191980965
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3901507105449487659}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 0
+  sizeScale: 0.85
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!23 &5348737611747213767
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -39969,6 +40780,23 @@ Transform:
   - {fileID: 5994545034357162407}
   m_Father: {fileID: 272921891}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &5452493676255823470
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4011117430610862306}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 0
+  sizeScale: 0.85
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!1 &5455557817098514412
 GameObject:
   m_ObjectHideFlags: 0
@@ -40874,7 +41702,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: d2d57d913f3f16741aab78d6bc2a8959, type: 2}
+  - {fileID: 2100000, guid: 31859365dfea3c748b8c25bfd403c220, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -40907,6 +41735,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8502377324294992741}
+  - component: {fileID: 8502377324294992742}
   m_Layer: 0
   m_Name: Decor_Bush_Large
   m_TagString: Untagged
@@ -40923,6 +41752,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1246618360108971464}
+  - component: {fileID: 5618065514849600791}
   m_Layer: 0
   m_Name: Cone
   m_TagString: Untagged
@@ -40930,6 +41760,23 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &5618065514849600791
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5618065514849600790}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 0
+  sizeScale: 2.1
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!23 &5622680437785371022
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -41258,6 +42105,23 @@ Transform:
   - {fileID: 1198908864597826158}
   m_Father: {fileID: 272921891}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &5654681330983692582
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4825114790745253169}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 0
+  sizeScale: 0.85
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!4 &5659000620769069861
 Transform:
   m_ObjectHideFlags: 0
@@ -41335,7 +42199,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: d2d57d913f3f16741aab78d6bc2a8959, type: 2}
+  - {fileID: 2100000, guid: 31859365dfea3c748b8c25bfd403c220, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -41526,6 +42390,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6202813358170658492}
+  - component: {fileID: 6202813358170658493}
   m_Layer: 0
   m_Name: Parked_Sedan
   m_TagString: Untagged
@@ -43256,6 +44121,23 @@ Transform:
   - {fileID: 7323223244282178406}
   m_Father: {fileID: 524489408}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6150606016725788598
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 368308952930401907}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 1
+  sizeScale: 1.4
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!33 &6151477979943664811
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -43440,6 +44322,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7389431019794397528}
+  - component: {fileID: 7389431019794397529}
   m_Layer: 0
   m_Name: Decor_Bush
   m_TagString: Untagged
@@ -43981,6 +44864,23 @@ Transform:
   - {fileID: 8643080472473824518}
   m_Father: {fileID: 524489408}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6202813358170658493
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5732763590879366010}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 1
+  sizeScale: 1.4
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!1 &6204467696841234938
 GameObject:
   m_ObjectHideFlags: 0
@@ -44174,6 +45074,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6513134698364568484}
+  - component: {fileID: 6513134698364568485}
   m_Layer: 0
   m_Name: Decor_Tree_Small
   m_TagString: Untagged
@@ -44768,6 +45669,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8855453676731690196}
+  - component: {fileID: 8855453676731690197}
   m_Layer: 0
   m_Name: Decor_Bush_Small
   m_TagString: Untagged
@@ -45002,6 +45904,23 @@ Transform:
   - {fileID: 7572438180322059942}
   m_Father: {fileID: 524489408}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6479751118576626294
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 696821887310902195}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 1
+  sizeScale: 1.4
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!1 &6482259148750329556
 GameObject:
   m_ObjectHideFlags: 0
@@ -45061,6 +45980,23 @@ Transform:
   - {fileID: 340402715424321775}
   m_Father: {fileID: 272921891}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6513134698364568485
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6263516849510600624}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 0
+  sizeScale: 0.85
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!4 &6517170834936249000
 Transform:
   m_ObjectHideFlags: 0
@@ -45408,6 +46344,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7571406828072215215}
+  - component: {fileID: 7571406828072215216}
   m_Layer: 0
   m_Name: Decor_Tree_Simple
   m_TagString: Untagged
@@ -45711,6 +46648,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 519095204683101044}
+  - component: {fileID: 6625020186672380797}
   m_Layer: 0
   m_Name: Decor_Container_Blue
   m_TagString: Untagged
@@ -45718,6 +46656,23 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &6625020186672380797
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6625020186672380796}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 1
+  sizeScale: 1.3
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!33 &6628558832992479762
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -45787,7 +46742,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: d2d57d913f3f16741aab78d6bc2a8959, type: 2}
+  - {fileID: 2100000, guid: 31859365dfea3c748b8c25bfd403c220, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -46129,6 +47084,23 @@ Transform:
   - {fileID: 4805948546008442157}
   m_Father: {fileID: 1661548914}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6740224828924686654
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 86015754833428963}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 0
+  sizeScale: 2.1
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!23 &6744433557143094491
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -46408,6 +47380,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7381495928909941902}
+  - component: {fileID: 7381495928909941903}
   m_Layer: 0
   m_Name: Decor_Bush_Large
   m_TagString: Untagged
@@ -46424,6 +47397,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 9031311858752169590}
+  - component: {fileID: 9031311858752169591}
   m_Layer: 0
   m_Name: Decor_Bush_Small
   m_TagString: Untagged
@@ -46538,6 +47512,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 652751707317875194}
+  - component: {fileID: 6832429764650799382}
   m_Layer: 0
   m_Name: Decor_Tree_Oak
   m_TagString: Untagged
@@ -46545,6 +47520,23 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &6832429764650799382
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6832429764650799381}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 0
+  sizeScale: 0.85
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!33 &6842901583328295677
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -46952,6 +47944,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3513382758451510265}
+  - component: {fileID: 6955004361628639808}
   m_Layer: 0
   m_Name: Parked_Suv
   m_TagString: Untagged
@@ -46959,6 +47952,23 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &6955004361628639808
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6955004361628639807}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 1
+  sizeScale: 1.4
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!33 &6955570510601324324
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -47050,6 +48060,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5910652419932694376}
+  - component: {fileID: 6993644321708327670}
   m_Layer: 0
   m_Name: Decor_Bush
   m_TagString: Untagged
@@ -47057,6 +48068,23 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &6993644321708327670
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6993644321708327669}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 0
+  sizeScale: 1.35
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!23 &6996202265634492206
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -47522,6 +48550,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8904017456563882029}
+  - component: {fileID: 8904017456563882030}
   m_Layer: 0
   m_Name: Parked_Sedan
   m_TagString: Untagged
@@ -47667,6 +48696,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8331727966328254833}
+  - component: {fileID: 8331727966328254834}
   m_Layer: 0
   m_Name: Decor_Bench
   m_TagString: Untagged
@@ -47986,6 +49016,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 485121980964483824}
+  - component: {fileID: 7150133670219915628}
   m_Layer: 0
   m_Name: Parked_Delivery
   m_TagString: Untagged
@@ -47993,6 +49024,23 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &7150133670219915628
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7150133670219915627}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 1
+  sizeScale: 1.4
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!4 &7153331890385347081
 Transform:
   m_ObjectHideFlags: 0
@@ -48195,6 +49243,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6197904985136595370}
+  - component: {fileID: 7220899363323064852}
   m_Layer: 0
   m_Name: Decor_Tree_Simple
   m_TagString: Untagged
@@ -48202,6 +49251,23 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &7220899363323064852
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7220899363323064851}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 0
+  sizeScale: 0.85
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!4 &7231341497901464525
 Transform:
   m_ObjectHideFlags: 0
@@ -48218,6 +49284,23 @@ Transform:
   - {fileID: 8890911329159000029}
   m_Father: {fileID: 1661548914}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7231341497901464526
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4098665840068053779}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 0
+  sizeScale: 2.1
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!4 &7243476136369642152
 Transform:
   m_ObjectHideFlags: 0
@@ -48548,6 +49631,23 @@ Transform:
   - {fileID: 6693710031716295913}
   m_Father: {fileID: 272921891}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7309070468408301415
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3652885827079468937}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 0
+  sizeScale: 0.85
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!1 &7310615238042718204
 GameObject:
   m_ObjectHideFlags: 0
@@ -48583,6 +49683,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1843169044035162834}
+  - component: {fileID: 7319823203512923230}
   m_Layer: 0
   m_Name: Decor_Tree_Default
   m_TagString: Untagged
@@ -48590,6 +49691,23 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &7319823203512923230
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7319823203512923229}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 0
+  sizeScale: 0.85
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!23 &7320566739099811136
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -48877,7 +49995,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: d2d57d913f3f16741aab78d6bc2a8959, type: 2}
+  - {fileID: 2100000, guid: 31859365dfea3c748b8c25bfd403c220, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -49002,7 +50120,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: d2d57d913f3f16741aab78d6bc2a8959, type: 2}
+  - {fileID: 2100000, guid: 31859365dfea3c748b8c25bfd403c220, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -49107,6 +50225,23 @@ Transform:
   - {fileID: 1843196853709003243}
   m_Father: {fileID: 272921891}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7381495928909941903
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6808947667207606381}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 0
+  sizeScale: 1.35
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!1 &7384237158084177485
 GameObject:
   m_ObjectHideFlags: 0
@@ -49210,6 +50345,23 @@ Transform:
   - {fileID: 1436476288851522096}
   m_Father: {fileID: 272921891}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7389431019794397529
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6162113030405921989}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 0
+  sizeScale: 1.35
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!4 &7397676890438573023
 Transform:
   m_ObjectHideFlags: 0
@@ -49349,6 +50501,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6848493928737463376}
+  - component: {fileID: 7423293736900739252}
   m_Layer: 0
   m_Name: Decor_Bush_Large
   m_TagString: Untagged
@@ -49356,6 +50509,23 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &7423293736900739252
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7423293736900739251}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 0
+  sizeScale: 1.35
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!4 &7427777495674442414
 Transform:
   m_ObjectHideFlags: 0
@@ -49607,6 +50777,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3484234972686377930}
+  - component: {fileID: 7459330616573674278}
   m_Layer: 0
   m_Name: Decor_Tree_Oak
   m_TagString: Untagged
@@ -49614,6 +50785,23 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &7459330616573674278
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7459330616573674277}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 0
+  sizeScale: 0.85
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!33 &7471923909860887454
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -49722,7 +50910,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: d2d57d913f3f16741aab78d6bc2a8959, type: 2}
+  - {fileID: 2100000, guid: 31859365dfea3c748b8c25bfd403c220, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -49930,6 +51118,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5447676361286194349}
+  - component: {fileID: 7514733021341174758}
   m_Layer: 0
   m_Name: Decor_Bush_Small
   m_TagString: Untagged
@@ -49937,6 +51126,23 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &7514733021341174758
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7514733021341174757}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 0
+  sizeScale: 1.35
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!1 &7516661493117050618
 GameObject:
   m_ObjectHideFlags: 0
@@ -50068,6 +51274,23 @@ Transform:
   - {fileID: 8071291706542739197}
   m_Father: {fileID: 272921891}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7537123508572342584
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1484008596768927672}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 0
+  sizeScale: 0.85
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!1 &7538401439266516613
 GameObject:
   m_ObjectHideFlags: 0
@@ -50077,6 +51300,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5806163051997508198}
+  - component: {fileID: 7538401439266516614}
   m_Layer: 0
   m_Name: Decor_Bush_Large
   m_TagString: Untagged
@@ -50084,6 +51308,23 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &7538401439266516614
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7538401439266516613}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 0
+  sizeScale: 1.35
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!23 &7543180827912114949
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -50109,7 +51350,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: d2d57d913f3f16741aab78d6bc2a8959, type: 2}
+  - {fileID: 2100000, guid: 31859365dfea3c748b8c25bfd403c220, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -50225,6 +51466,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6472398474251307323}
+  - component: {fileID: 7559642741382937391}
   m_Layer: 0
   m_Name: Parked_SuvLuxury
   m_TagString: Untagged
@@ -50232,6 +51474,23 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &7559642741382937391
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7559642741382937390}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 1
+  sizeScale: 1.4
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!33 &7565245653833681550
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -50271,6 +51530,23 @@ Transform:
   - {fileID: 3671753946568929300}
   m_Father: {fileID: 272921891}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7571406828072215216
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6567834222205178134}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 0
+  sizeScale: 0.85
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!1 &7571440878601903182
 GameObject:
   m_ObjectHideFlags: 0
@@ -51047,6 +52323,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6004598135069827470}
+  - component: {fileID: 7735764222633999726}
   m_Layer: 0
   m_Name: Decor_Bush_Large
   m_TagString: Untagged
@@ -51054,6 +52331,23 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &7735764222633999726
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7735764222633999725}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 0
+  sizeScale: 1.35
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!4 &7744369571164906164
 Transform:
   m_ObjectHideFlags: 0
@@ -51409,6 +52703,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4292646151963323372}
+  - component: {fileID: 7803658972595981060}
   m_Layer: 0
   m_Name: Decor_Tree_Oak
   m_TagString: Untagged
@@ -51416,6 +52711,23 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &7803658972595981060
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7803658972595981059}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 0
+  sizeScale: 0.85
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!1 &7810100265242615417
 GameObject:
   m_ObjectHideFlags: 0
@@ -52065,6 +53377,23 @@ Transform:
   - {fileID: 6315900933309911911}
   m_Father: {fileID: 272921891}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7939084719312052457
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4175940690220711943}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 0
+  sizeScale: 0.85
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!4 &7942387683049474118
 Transform:
   m_ObjectHideFlags: 0
@@ -52081,6 +53410,23 @@ Transform:
   - {fileID: 8548614303184326540}
   m_Father: {fileID: 272921891}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7942387683049474119
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1312935173106495177}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 0
+  sizeScale: 0.85
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!1 &7944450441914818654
 GameObject:
   m_ObjectHideFlags: 0
@@ -52090,6 +53436,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6218962245214158013}
+  - component: {fileID: 7944450441914818655}
   m_Layer: 0
   m_Name: Decor_Bush_Large
   m_TagString: Untagged
@@ -52097,6 +53444,23 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &7944450441914818655
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7944450441914818654}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 0
+  sizeScale: 1.35
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!4 &7947691087194583004
 Transform:
   m_ObjectHideFlags: 0
@@ -52547,7 +53911,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: d2d57d913f3f16741aab78d6bc2a8959, type: 2}
+  - {fileID: 2100000, guid: 31859365dfea3c748b8c25bfd403c220, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -52620,6 +53984,23 @@ Transform:
   - {fileID: 6216254283831691576}
   m_Father: {fileID: 272921891}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8056745414875200184
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4040274048641636952}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 0
+  sizeScale: 0.85
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!4 &8057876008259958031
 Transform:
   m_ObjectHideFlags: 0
@@ -53207,6 +54588,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5310951982819228916}
+  - component: {fileID: 8194897738544029720}
   m_Layer: 0
   m_Name: Decor_Bush_Large
   m_TagString: Untagged
@@ -53214,6 +54596,23 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &8194897738544029720
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8194897738544029719}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 0
+  sizeScale: 1.35
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!23 &8203485257137213270
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -53305,6 +54704,23 @@ Transform:
   - {fileID: 4688251238716842387}
   m_Father: {fileID: 524489408}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8208378225877855553
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2426644283744400518}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 1
+  sizeScale: 1.4
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!4 &8208882282460625070
 Transform:
   m_ObjectHideFlags: 0
@@ -53347,6 +54763,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1009485730737157251}
+  - component: {fileID: 8215434323651924493}
   m_Layer: 0
   m_Name: Decor_Tree_Default
   m_TagString: Untagged
@@ -53354,6 +54771,23 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &8215434323651924493
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8215434323651924492}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 0
+  sizeScale: 0.85
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!33 &8224452300736994793
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -53442,6 +54876,23 @@ Transform:
   - {fileID: 5468292079868086071}
   m_Father: {fileID: 272921891}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8244010358561567929
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2717424493538890839}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 0
+  sizeScale: 0.85
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!33 &8246061515925334286
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -53892,6 +55343,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4617549438797215611}
+  - component: {fileID: 8294616507278791399}
   m_Layer: 0
   m_Name: Decor_Bush
   m_TagString: Untagged
@@ -53899,6 +55351,23 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &8294616507278791399
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8294616507278791398}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 0
+  sizeScale: 1.35
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!1 &8295564676882784129
 GameObject:
   m_ObjectHideFlags: 0
@@ -53908,6 +55377,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5822165894076399817}
+  - component: {fileID: 8295564676882784130}
   m_Layer: 0
   m_Name: Decor_Bush_Small
   m_TagString: Untagged
@@ -53915,6 +55385,23 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &8295564676882784130
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8295564676882784129}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 0
+  sizeScale: 1.35
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!4 &8304087937341858411
 Transform:
   m_ObjectHideFlags: 0
@@ -54093,6 +55580,23 @@ Transform:
   - {fileID: 4691426603657021015}
   m_Father: {fileID: 1661548914}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8331727966328254834
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7107060360327132289}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 1
+  sizeScale: 1.3
+  groundHeight: 0.17
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!23 &8341389357049675258
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -54317,6 +55821,23 @@ Transform:
   - {fileID: 3423928105418687703}
   m_Father: {fileID: 272921891}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8386695223583053421
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5068008458543277525}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 0
+  sizeScale: 0.85
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!1 &8391641316393455789
 GameObject:
   m_ObjectHideFlags: 0
@@ -54483,6 +56004,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5099200592552027039}
+  - component: {fileID: 8427738916311912487}
   m_Layer: 0
   m_Name: Decor_Tree_Simple
   m_TagString: Untagged
@@ -54490,6 +56012,23 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &8427738916311912487
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8427738916311912486}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 0
+  sizeScale: 0.85
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!1 &8431823936861489713
 GameObject:
   m_ObjectHideFlags: 0
@@ -54499,6 +56038,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 649265066939067582}
+  - component: {fileID: 8431823936861489714}
   m_Layer: 0
   m_Name: Decor_Tree_Default
   m_TagString: Untagged
@@ -54506,6 +56046,23 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &8431823936861489714
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8431823936861489713}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 0
+  sizeScale: 0.85
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!1 &8434924087884989331
 GameObject:
   m_ObjectHideFlags: 0
@@ -54541,6 +56098,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3688206233555002796}
+  - component: {fileID: 8441007246878499948}
   m_Layer: 0
   m_Name: Decor_Dumpster
   m_TagString: Untagged
@@ -54548,6 +56106,23 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &8441007246878499948
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8441007246878499947}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 1
+  sizeScale: 1.3
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!33 &8442958508605695193
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -54612,7 +56187,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: d2d57d913f3f16741aab78d6bc2a8959, type: 2}
+  - {fileID: 2100000, guid: 31859365dfea3c748b8c25bfd403c220, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -54724,6 +56299,23 @@ Transform:
   - {fileID: 7890077479535291990}
   m_Father: {fileID: 272921891}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8495177876251388317
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 713138113232391955}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 0
+  sizeScale: 0.85
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!23 &8496218134644594301
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -54808,6 +56400,23 @@ Transform:
   - {fileID: 728049959071016448}
   m_Father: {fileID: 272921891}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8502377324294992742
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5616245482964217734}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 0
+  sizeScale: 1.35
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!1 &8514601362708803763
 GameObject:
   m_ObjectHideFlags: 0
@@ -54873,6 +56482,23 @@ Transform:
   - {fileID: 224948072705102729}
   m_Father: {fileID: 272921891}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8537917637221669090
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5004756620364594556}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 0
+  sizeScale: 1.35
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!4 &8541744779798686423
 Transform:
   m_ObjectHideFlags: 0
@@ -55126,6 +56752,23 @@ Transform:
   - {fileID: 8037140312893167692}
   m_Father: {fileID: 272921891}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8580035030682836871
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 798004063780796681}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 0
+  sizeScale: 0.85
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!1 &8583106391793228105
 GameObject:
   m_ObjectHideFlags: 0
@@ -55188,6 +56831,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2844585914837041978}
+  - component: {fileID: 8592541870513462013}
   m_Layer: 0
   m_Name: Parked_Suv
   m_TagString: Untagged
@@ -55195,6 +56839,23 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &8592541870513462013
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8592541870513462012}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 1
+  sizeScale: 1.4
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!1 &8602448664503780872
 GameObject:
   m_ObjectHideFlags: 0
@@ -55500,7 +57161,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: d2d57d913f3f16741aab78d6bc2a8959, type: 2}
+  - {fileID: 2100000, guid: 31859365dfea3c748b8c25bfd403c220, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -56164,6 +57825,23 @@ Transform:
   - {fileID: 7112879884531639083}
   m_Father: {fileID: 272921891}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8803911096755660002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 444935446397928046}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 0
+  sizeScale: 0.85
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!33 &8804755725818663156
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -56510,6 +58188,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8514727109176992164}
+  - component: {fileID: 8837564207444028849}
   m_Layer: 0
   m_Name: Decor_Tree_Small
   m_TagString: Untagged
@@ -56517,6 +58196,23 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &8837564207444028849
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8837564207444028848}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 0
+  sizeScale: 0.85
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!1 &8837951240842160530
 GameObject:
   m_ObjectHideFlags: 0
@@ -56565,6 +58261,23 @@ Transform:
   - {fileID: 6612225204955731123}
   m_Father: {fileID: 272921891}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8855453676731690197
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6428709405611864988}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 0
+  sizeScale: 1.35
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!1 &8856809548380943734
 GameObject:
   m_ObjectHideFlags: 0
@@ -56968,6 +58681,23 @@ Transform:
   - {fileID: 6518923853261681559}
   m_Father: {fileID: 524489408}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8904017456563882030
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7064849626686887403}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 1
+  sizeScale: 1.4
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!33 &8906809746258468263
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -57018,6 +58748,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 567814906335793034}
+  - component: {fileID: 8926192422382987526}
   m_Layer: 0
   m_Name: Decor_Tree_Default
   m_TagString: Untagged
@@ -57025,6 +58756,23 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &8926192422382987526
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8926192422382987525}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 0
+  sizeScale: 0.85
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!4 &8935534988720240514
 Transform:
   m_ObjectHideFlags: 0
@@ -57065,7 +58813,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: d2d57d913f3f16741aab78d6bc2a8959, type: 2}
+  - {fileID: 2100000, guid: 31859365dfea3c748b8c25bfd403c220, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -57344,6 +59092,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4963542855070528975}
+  - component: {fileID: 9001676742982707501}
   m_Layer: 0
   m_Name: Decor_Bush_Large
   m_TagString: Untagged
@@ -57351,6 +59100,23 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &9001676742982707501
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9001676742982707500}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 0
+  sizeScale: 1.35
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!33 &9006161423934047808
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -57691,6 +59457,23 @@ Transform:
   - {fileID: 6661415042781781521}
   m_Father: {fileID: 272921891}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &9031311858752169591
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6811152784105404734}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 0
+  sizeScale: 1.35
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!33 &9032188334228568990
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -57878,6 +59661,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 145413846943097659}
+  - component: {fileID: 9080911676572534197}
   m_Layer: 0
   m_Name: Decor_Tree_Default
   m_TagString: Untagged
@@ -57885,6 +59669,23 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &9080911676572534197
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9080911676572534196}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 0
+  sizeScale: 0.85
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!4 &9093351493067545621
 Transform:
   m_ObjectHideFlags: 0
@@ -57901,6 +59702,23 @@ Transform:
   - {fileID: 7397676890438573023}
   m_Father: {fileID: 272921891}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &9093351493067545622
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 158592526678620826}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 0
+  sizeScale: 0.85
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!33 &9093547529120261114
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -57998,6 +59816,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8266094643257697079}
+  - component: {fileID: 9095063066468953892}
   m_Layer: 0
   m_Name: Decor_Tree_Small
   m_TagString: Untagged
@@ -58005,6 +59824,23 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &9095063066468953892
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9095063066468953891}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 0
+  sizeScale: 0.85
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!4 &9098239028390936210
 Transform:
   m_ObjectHideFlags: 0
@@ -58144,7 +59980,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: d2d57d913f3f16741aab78d6bc2a8959, type: 2}
+  - {fileID: 2100000, guid: 31859365dfea3c748b8c25bfd403c220, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -58203,6 +60039,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5558122937025866396}
+  - component: {fileID: 9157158710385514790}
   m_Layer: 0
   m_Name: Decor_Tree_Simple
   m_TagString: Untagged
@@ -58210,6 +60047,23 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &9157158710385514790
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9157158710385514789}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 0
+  sizeScale: 0.85
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!1 &9163877521832790004
 GameObject:
   m_ObjectHideFlags: 0
@@ -58366,6 +60220,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5433511195098017732}
+  - component: {fileID: 9202942587264813341}
   m_Layer: 0
   m_Name: Parked_Taxi
   m_TagString: Untagged
@@ -58373,6 +60228,23 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &9202942587264813341
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9202942587264813340}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaf99029d885b12419f2987133d6574c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlobShadow
+  shape: 1
+  sizeScale: 1.4
+  groundHeight: 0.02
+  sunOffset: 0.2
+  maxSunOffset: 1.5
 --- !u!23 &9206066086823846691
 MeshRenderer:
   m_ObjectHideFlags: 0

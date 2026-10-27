@@ -282,17 +282,17 @@
         },
         {
             "level": 21,
-            "seed": 480841,
+            "seed": 90879,
             "difficulty": 6,
-            "layout": "Plaza",
+            "layout": "Ring",
             "movingLine": true,
             "movingCircle": true,
-            "parking": false,
+            "parking": true,
             "parkingFloors": 2,
-            "parkingWidth": 30.0,
+            "parkingWidth": 20.0,
             "ice": false,
             "iceCount": 1,
-            "date": "2026-10-26 16:33"
+            "date": "2026-10-27 12:51"
         },
         {
             "level": 22,

@@ -81,13 +81,10 @@ public static class LevelPieceBuilder
         
 // --- Kaldırım
         created.Add(BuildCurb(mats, "Curb_Straight_5m", 5f, 0.6f, 0.15f));
-        created.Add(BuildCurb(mats, "Curb_Straight_2_5m", 2.5f, 0.6f, 0.15f));
         created.Add(BuildCurb(mats, "Sidewalk_Slab_5x2", 5f, 2f, 0.15f));
-        created.Add(BuildCurb(mats, "Sidewalk_Slab_2_5x2", 2.5f, 2f, 0.15f));
 
         // --- Çit
         created.Add(BuildFence(mats, "Fence_Metal_5m", 5f));
-        created.Add(BuildFence(mats, "Fence_Metal_2_5m", 2.5f));
 
         // --- Duvar
         GameObject wall25 = null;
@@ -533,9 +530,81 @@ public static class LevelPieceBuilder
 
         GameObject go = CreatePieceObject(name, mb, true);
         AddBox(go, new Vector3(0f, height * 0.5f, 0f), new Vector3(length, height, width));
+        if (name.StartsWith("Curb_")) AddCurbWall(go, length, width);
         GameObject prefab = SavePrefab(go, "Curbs", LevelPieceType.Curb,
             new Vector3(length, height, width), new Vector3(0f, height * 0.5f, 0f), false, MetricTolerance.Comfortable);
         return Report("Curbs", prefab);
+    }
+
+    // Kaldırıma çıkılmasını engelleyen görünmez duvar: yüksek, sürtünmesiz collider + çarpınca beliren saydam duvar.
+    // Değerler Curb_Straight_5m prefab'ındaki elle ayarlanmış hâlle aynıdır (WallGlow ölçüsü ve rengi dahil).
+    private const float CurbWallHeight = 1f;
+    private const string CurbSlideMaterialPath = PieceRoot + "/Curbs/CurbWall_Slide.asset";
+    private const string CurbGlowMaterialPath = PieceRoot + "/Curbs/CurbWall_Glow.mat";
+
+    private static void AddCurbWall(GameObject go, float length, float width)
+    {
+        var box = go.GetComponent<BoxCollider>();
+        box.center = new Vector3(0f, CurbWallHeight * 0.5f, 0f);
+        box.size = new Vector3(length, CurbWallHeight, width);
+        box.sharedMaterial = EnsureCurbSlideMaterial();
+
+        GameObject glowGo = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        glowGo.name = "WallGlow";
+        Object.DestroyImmediate(glowGo.GetComponent<Collider>());
+        glowGo.transform.SetParent(go.transform, false);
+        glowGo.transform.localPosition = new Vector3(0f, 0.5f, 0f);
+        glowGo.transform.localScale = new Vector3(length, 2.5f, 0.15f);
+
+        var glow = glowGo.GetComponent<MeshRenderer>();
+        glow.sharedMaterial = EnsureCurbGlowMaterial();
+        glow.shadowCastingMode = ShadowCastingMode.Off;
+        glow.receiveShadows = false;
+        glow.enabled = false;
+
+        var feedback = go.AddComponent<CurbWallFeedback>();
+        var so = new SerializedObject(feedback);
+        so.FindProperty("glow").objectReferenceValue = glow;
+        so.FindProperty("color").colorValue = new Color(0.557f, 0.557f, 0.557f, 1f);
+        so.ApplyModifiedPropertiesWithoutUndo();
+    }
+
+    private static PhysicsMaterial EnsureCurbSlideMaterial()
+    {
+        var mat = AssetDatabase.LoadAssetAtPath<PhysicsMaterial>(CurbSlideMaterialPath);
+        if (mat != null) return mat;
+        mat = new PhysicsMaterial("CurbWall_Slide")
+        {
+            dynamicFriction = 0f,
+            staticFriction = 0f,
+            bounciness = 0f,
+            frictionCombine = PhysicsMaterialCombine.Minimum,
+            bounceCombine = PhysicsMaterialCombine.Minimum
+        };
+        AssetDatabase.CreateAsset(mat, CurbSlideMaterialPath);
+        return mat;
+    }
+
+    private static Material EnsureCurbGlowMaterial()
+    {
+        var mat = AssetDatabase.LoadAssetAtPath<Material>(CurbGlowMaterialPath);
+        if (mat != null) return mat;
+        mat = new Material(Shader.Find("Universal Render Pipeline/Unlit")) { name = "CurbWall_Glow" };
+        mat.SetFloat("_Surface", 1f);
+        mat.SetFloat("_Blend", 0f);
+        mat.SetFloat("_SrcBlend", 5f);
+        mat.SetFloat("_DstBlend", 10f);
+        mat.SetFloat("_SrcBlendAlpha", 1f);
+        mat.SetFloat("_DstBlendAlpha", 10f);
+        mat.SetFloat("_ZWrite", 0f);
+        mat.SetFloat("_Cull", 2f);
+        mat.SetColor("_BaseColor", new Color(0.25f, 0.85f, 1f, 0.45f));
+        mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+        mat.SetOverrideTag("RenderType", "Transparent");
+        mat.SetShaderPassEnabled("ShadowCaster", false);
+        mat.renderQueue = 3000;
+        AssetDatabase.CreateAsset(mat, CurbGlowMaterialPath);
+        return mat;
     }
 
     // ============================================================================================ ÇİT
@@ -565,6 +634,8 @@ public static class LevelPieceBuilder
 
         GameObject go = CreatePieceObject(name, mb, true);
         AddBox(go, new Vector3(0f, height * 0.5f, 0f), new Vector3(length, height, 0.12f));
+        // Çite çarpmak ceza sayılmaz; menü yeniden çalışınca bileşen kaybolmasın.
+        go.AddComponent<IgnoreCollisionPenalty>();
         GameObject prefab = SavePrefab(go, "Fences", LevelPieceType.Fence,
             new Vector3(length, height, 0.12f), new Vector3(0f, height * 0.5f, 0f), false, MetricTolerance.Comfortable);
         return Report("Fences", prefab);
