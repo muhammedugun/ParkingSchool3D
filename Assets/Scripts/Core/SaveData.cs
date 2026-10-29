@@ -55,10 +55,19 @@ public class SaveData
     /// <summary>Sahip olunan araçlar (<see cref="CarData.Id"/>).</summary>
     public List<string> ownedCarIds = new List<string> { SaveManager.StarterCarId };
 
+    /// <summary>Reklamla denenen araç (<see cref="CarData.Id"/>). Boş = deneme yok. Araç sahiplik listesinde DEĞİLDİR; deneme seviye bitince sona erer (11.3).</summary>
+    public string trialCarId = string.Empty;
+
+    /// <summary>Deneme başlarken seçili olan araç. Deneme bitince bu araç geri seçilir.</summary>
+    public string trialPreviousCarId = string.Empty;
+
     public List<LevelProgress> levels = new List<LevelProgress>();
 
     /// <summary>Ödülü alınmış başarımlar (<see cref="AchievementDef.Id"/>). Başarımın açık olup olmadığı kayıttan hesaplanır; yalnızca ödülün alındığı burada tutulur.</summary>
     public List<string> claimedAchievementIds = new List<string>();
+
+    /// <summary>"Yeni araç alabilirsin" bildirimi gösterilmiş araçlar (<see cref="CarData.Id"/>). Her araç için bildirim yalnızca bir kez çıkar.</summary>
+    public List<string> carHintShownIds = new List<string>();
 
     public SettingsData settings = new SettingsData();
 
@@ -91,6 +100,7 @@ public class SaveData
     {
         if (version <= 0) version = CurrentVersion;
         if (coins < 0) coins = 0;
+        if (carHintShownIds == null) carHintShownIds = new List<string>();
 
         if (ownedCarIds == null) ownedCarIds = new List<string>();
         var ownedClean = new List<string>();
@@ -102,8 +112,12 @@ public class SaveData
         if (!ownedClean.Contains(SaveManager.StarterCarId)) ownedClean.Insert(0, SaveManager.StarterCarId);
         ownedCarIds = ownedClean;
 
-        if (string.IsNullOrEmpty(selectedCarId) || !ownedCarIds.Contains(selectedCarId))
-            selectedCarId = SaveManager.StarterCarId;
+        // Deneme: araç artık sahipse ya da kimlik boşsa deneme geçersizdir.
+        if (string.IsNullOrEmpty(trialCarId) || ownedCarIds.Contains(trialCarId)) trialCarId = string.Empty;
+        if (string.IsNullOrEmpty(trialPreviousCarId) || !ownedCarIds.Contains(trialPreviousCarId)) trialPreviousCarId = SaveManager.StarterCarId;
+
+        bool selectedUsable = !string.IsNullOrEmpty(selectedCarId) && (ownedCarIds.Contains(selectedCarId) || selectedCarId == trialCarId);
+        if (!selectedUsable) selectedCarId = SaveManager.StarterCarId;
 
         if (levels == null) levels = new List<LevelProgress>();
         var levelsClean = new List<LevelProgress>();

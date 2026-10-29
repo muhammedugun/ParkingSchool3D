@@ -82,6 +82,38 @@ public class ParticleEffects : MonoBehaviour
         _instance = this;
     }
 
+private void Start()
+    {
+        StartCoroutine(PrewarmRoutine());
+    }
+
+    /// <summary>
+    /// Partikül sistemlerini ve shader'larını ilk çarpmadan önce hazırlar (WebGL'de ilk çizimde shader derlenir ve takılma yapar).
+    /// Kamera görünür olunca, görünmeyecek kadar küçük ve kısa ömürlü birer partikül çıkarılır. Yalnızca bir kez çalışır.
+    /// </summary>
+    private System.Collections.IEnumerator PrewarmRoutine()
+    {
+        var wait = new WaitForSeconds(0.5f);
+        Camera cam = Camera.main;
+        while (cam == null || !EnsureSystems())
+        {
+            yield return wait;
+            cam = Camera.main;
+        }
+
+        // Kameranın görüş alanında olsun ki shader gerçekten çizilip derlensin.
+        Vector3 pos = cam.transform.position + cam.transform.forward * 2f;
+
+        var emit = new ParticleSystem.EmitParams();
+        emit.position = pos;
+        emit.velocity = Vector3.zero;
+        emit.startLifetime = 0.1f;
+        emit.startSize = 0.001f;
+        sparks.Emit(emit, 1);
+        dust.Emit(emit, 1);
+    }
+
+
     private void OnEnable()
     {
         CollisionFeedback.ParticlesRequested += OnParticlesRequested;

@@ -81,6 +81,25 @@ public class CollisionSoundSet
             if (clips[i] != null) return true;
         return false;
     }
+
+
+/// <summary>Üç şiddetin tüm kliplerini önceden yükler (WebGL'de ilk çalınışta oluşan takılmayı önler).</summary>
+    public void Preload()
+    {
+        PreloadClips(light);
+        PreloadClips(medium);
+        PreloadClips(heavy);
+    }
+
+    private static void PreloadClips(AudioClip[] clips)
+    {
+        if (clips == null) return;
+        for (int i = 0; i < clips.Length; i++)
+        {
+            AudioClip clip = clips[i];
+            if (clip != null && clip.loadState == AudioDataLoadState.Unloaded) clip.LoadAudioData();
+        }
+    }
 }
 
 /// <summary>
@@ -231,4 +250,15 @@ public class SfxLibrary : ScriptableObject
     public float TimerTickVolume => timerTickVolume;
     public AudioClip MenuMusic => menuMusic;
     public float MenuMusicFadeSeconds => menuMusicFadeSeconds;
+
+
+/// <summary>Tüm yüzey türlerinin çarpma seslerini önceden yükler.</summary>
+    public void PreloadImpactSounds()
+    {
+        if (defaultSurface != null) defaultSurface.Preload();
+        if (vehicleSurface != null) vehicleSurface.Preload();
+        if (metalSurface != null) metalSurface.Preload();
+        if (softSurface != null) softSurface.Preload();
+        if (woodSurface != null) woodSurface.Preload();
+    }
 }

@@ -1,0 +1,87 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+/// <summary>
+/// Platform katmanının (Yandex Games) tek giriş arayüzü (Yapılacaklar 11.2).
+/// Oyun kodu Yandex SDK'sını doğrudan çağırmaz, yalnızca <see cref="PlatformService.Current"/> üzerinden bu arayüzü kullanır.
+///  - Editörde ve WebGL dışı hedeflerde: <see cref="EditorPlatformService"/> (sahte, SDK gerektirmez).
+///  - WebGL derlemesinde: <see cref="YandexPlatformService"/> (gerçek YG2 çağrıları).
+/// Kayıt (<see cref="ISaveStorage"/>) ve dil (<see cref="ILanguageDetector"/>) arayüzleri zaten ayrı olarak var;
+/// bulut kaydı ve dil algılama bağlantıları 11.5'te, ödüllü reklam bağlantısı 11.3'te yapılır.
+/// </summary>
+public interface IPlatformService
+{
+    /// <summary>Platform SDK'sı kullanıma hazır mı? (Editörde her zaman true.)</summary>
+    bool IsReady { get; }
+
+    /// <summary>Bulut kayıt deposu (11.5). Editörde null: yalnızca yerel kayıt kullanılır.</summary>
+    ISaveStorage CloudSaveStorage { get; }
+
+    /// <summary>Platform dil algılayıcısı (11.5). Editörde null: Unity sistem dili kullanılır.</summary>
+    ILanguageDetector LanguageDetector { get; }
+
+    /// <summary>Oyuncu platformda giriş yapmış mı? (11.5, giriş isteğe bağlıdır.)</summary>
+    bool IsAuthorized { get; }
+
+    /// <summary>Giriş penceresini açar. Yalnızca giriş BAŞARILI olursa <paramref name="onLoggedIn"/> çağrılır; reddedilirse çağrılmaz.</summary>
+    void RequestLogin(Action onLoggedIn);
+
+    /// <summary>Ödüllü reklam gösterir. true = ödül hak edildi, false = yüklenmedi / kapatıldı.</summary>
+    void ShowRewardedAd(Action<bool> onFinished);
+
+    /// <summary>Geçiş reklamı gösterir. true = reklam gösterildi, false = gösterilemedi.</summary>
+    void ShowInterstitialAd(Action<bool> onFinished);
+
+    /// <summary>Liderlik tablosuna skor gönderir (oyuncu girişliyse).</summary>
+    void SubmitScore(string leaderboardName, int score);
+
+    /// <summary>Analitik olayı gönderir (Metrica).</summary>
+    void SendAnalytics(string eventName, Dictionary<string, string> data = null);
+
+    /// <summary>Oyun yüklendi ve oynanmaya hazır (Yandex "Game Ready").</summary>
+    void GameReady();
+
+    /// <summary>Oynanış başladı (Yandex Gameplay API).</summary>
+    void GameplayStart();
+
+    /// <summary>Oynanış durdu (menü, reklam, duraklatma vb.).</summary>
+    void GameplayStop();
+}
+
+/// <summary>Platform servisine erişim noktası. Derleme hedefine göre doğru uygulamayı seçer.</summary>
+public static class PlatformService
+{
+    private static IPlatformService _current;
+
+    /// <summary>Etkin platform servisi. İlk erişimde oluşturulur.</summary>
+    public static IPlatformService Current
+    {
+        get
+        {
+            if (_current == null) _current = Create();
+            return _current;
+        }
+    }
+
+    /// <summary>Servisi elle değiştirir (test için). null verilirse hedefe uygun varsayılana döner.</summary>
+    public static void SetService(IPlatformService service)
+    {
+        _current = service;
+    }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        _current = null;
+    }
+
+    private static IPlatformService Create()
+    {
+#if UNITY_WEBGL && !UNITY_EDITOR
+        return new YandexPlatformService();
+#else
+        return new EditorPlatformService();
+#endif
+    }
+}

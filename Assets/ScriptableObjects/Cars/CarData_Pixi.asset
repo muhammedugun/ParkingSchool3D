@@ -31,3 +31,4 @@ MonoBehaviour:
   engineMaxVolume: 0.17
   engineLoopCrossfade: 0
   price: 0
+  icon: {fileID: 21300000, guid: 2662cd6562daac8489615de451f0494c, type: 3}

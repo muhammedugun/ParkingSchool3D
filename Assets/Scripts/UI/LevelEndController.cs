@@ -301,7 +301,7 @@ public class LevelEndController : MonoBehaviour
 
         int mySession = session;
         int bonusCoins = baseCoins;
-        RewardedAds.ShowRewarded(success => OnDoubleAdFinished(success, mySession, bonusCoins));
+        RewardedAds.ShowRewarded(success => OnDoubleAdFinished(success, mySession, bonusCoins), "level_end_double");
     }
 
     private void OnDoubleAdFinished(bool success, int mySession, int bonusCoins)
@@ -336,7 +336,20 @@ public class LevelEndController : MonoBehaviour
     {
         if (adPending || manager == null) return;
         if (SceneFader.IsBusy) return;
-        SceneFader.Dip(() => { if (manager != null) manager.NextLevel(); });
+
+        // İsteğe bağlı giriş: ömür boyu bir kez, akışı engellemeden istenir (11.5).
+        LoginPrompt.TryPromptOnce(manager.CurrentIndex + 1);
+
+        // Seviye geçişinde gerekirse geçiş reklamı gösterilir (11.4), sonra sonraki seviyeye geçilir.
+        adPending = true;
+        int mySession = session;
+        InterstitialAds.OnLevelPassed(manager.CurrentIndex + 1, () =>
+        {
+            if (this == null || mySession != session) return;
+            adPending = false;
+            if (manager == null || SceneFader.IsBusy) return;
+            SceneFader.Dip(() => { if (manager != null) manager.NextLevel(); });
+        });
     }
 
     private void OnRestartClicked()

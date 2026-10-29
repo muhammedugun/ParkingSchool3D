@@ -198,7 +198,7 @@ public class LevelFailedController : MonoBehaviour
         if (retryButton != null) retryButton.interactable = false;
 
         int mySession = session;
-        RewardedAds.ShowRewarded(success => OnContinueAdFinished(success, mySession));
+        RewardedAds.ShowRewarded(success => OnContinueAdFinished(success, mySession), "level_fail_continue");
     }
 
     private void OnContinueAdFinished(bool success, int mySession)

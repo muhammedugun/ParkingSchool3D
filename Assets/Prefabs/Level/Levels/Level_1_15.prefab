@@ -1624,8 +1624,6 @@ MonoBehaviour:
   waitSequence: []
   waitSeed: 1
   circleMode: 0
-  circleMoveTime: 3
-  circleStopTime: 1.5
   surgeMin: 0.35
   surgeMax: 1.6
   surgePeriod: 4
@@ -5814,8 +5812,6 @@ MonoBehaviour:
   waitSequence: []
   waitSeed: 1
   circleMode: 1
-  circleMoveTime: 2.84
-  circleStopTime: 1.74
   surgeMin: 0.35
   surgeMax: 1.6
   surgePeriod: 4
@@ -18591,8 +18587,6 @@ MonoBehaviour:
   waitSequence: []
   waitSeed: 1
   circleMode: 0
-  circleMoveTime: 3
-  circleStopTime: 1.5
   surgeMin: 0.35
   surgeMax: 1.6
   surgePeriod: 4
@@ -24027,7 +24021,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8340958409881204400, guid: c8df3479283521148934013924cf895b, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 27.28
+      value: 22.67
       objectReference: {fileID: 0}
     - target: {fileID: 8340958409881204400, guid: c8df3479283521148934013924cf895b, type: 3}
       propertyPath: m_LocalRotation.w
@@ -24094,7 +24088,7 @@ MonoBehaviour:
   startAngleDeg: 180
   clockwise: 0
   lineStart: {x: 0, y: 0}
-  lineEnd: {x: 0, y: 20}
+  lineEnd: {x: 0, y: 11}
   endWait: 2
   turnDuration: 0.8
   irregularWait: 0
@@ -24102,8 +24096,6 @@ MonoBehaviour:
   waitSequence: []
   waitSeed: 1
   circleMode: 1
-  circleMoveTime: 2.84
-  circleStopTime: 1.74
   surgeMin: 0.35
   surgeMax: 1.6
   surgePeriod: 4
@@ -30506,8 +30498,6 @@ MonoBehaviour:
   waitSequence: []
   waitSeed: 1
   circleMode: 1
-  circleMoveTime: 2.84
-  circleStopTime: 1.74
   surgeMin: 0.35
   surgeMax: 1.6
   surgePeriod: 4

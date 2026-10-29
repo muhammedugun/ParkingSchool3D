@@ -299,6 +299,7 @@ public class LevelManager : MonoBehaviour
         }
 
         levelInstance = newLevel;
+        LevelBatcher.Combine(newLevel);
         target = newTarget;
 
         Transform spawn = root.CarSpawnPoint;

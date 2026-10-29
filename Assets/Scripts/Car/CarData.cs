@@ -76,6 +76,10 @@ public class CarData : ScriptableObject
     [Tooltip("Oyun içi para fiyatı. 0 = başlangıç aracı (ücretsiz).")]
     [Min(0)] [SerializeField] private int price;
 
+    [Header("Görsel")]
+    [Tooltip("Bildirim gibi 2B arayüzlerde gösterilen araç resmi. Garajda 3B önizleme kullanıldığı için orada gerekmez.")]
+    [SerializeField] private Sprite icon;
+
     public string Id => id;
     public string DisplayName => displayName;
     public GameObject Model => model;
@@ -87,6 +91,7 @@ public class CarData : ScriptableObject
     public float BrakeDeceleration => brakeDeceleration;
     public float Mass => mass;
     public int Price => price;
+    public Sprite Icon => icon;
 
     public AudioClip EngineLoop => engineLoop;
     public AudioClip EngineStartClip => engineStartClip;

@@ -89,6 +89,11 @@ public class MovingBarrier : MonoBehaviour
     private float timer;
     private float lastExtension = -1f;
     private MaterialPropertyBlock block;
+    private BlobShadow blobShadow;
+    private bool postRangeReady;
+    private float postMinX;
+    private float postMaxX;
+
 
     /// <summary>Çubuğun uzama oranı: 0 = tamamen çekilmiş (açık), 1 = tam uzamış (kapalı).</summary>
     public float Extension01 { get; private set; } = 1f;
@@ -229,6 +234,50 @@ public class MovingBarrier : MonoBehaviour
                 armCollider.size = new Vector3(length, armHeight, armThickness);
             }
         }
+
+        UpdateShadow(length);
+    }
+
+    /// <summary>Kök gölgesini gövde + çubuğun o anki uzunluğuna göre günceller (gölge çubukla birlikte uzar/kısalır).</summary>
+    private void UpdateShadow(float length)
+    {
+        if (blobShadow == null) blobShadow = GetComponent<BlobShadow>();
+        if (blobShadow == null) return;
+
+        if (!postRangeReady && !TryGetPostRange()) return;
+
+        float minX = postMinX;
+        float maxX = postMaxX;
+        if (length > 0.001f)
+        {
+            minX = Mathf.Min(minX, armStartX);
+            maxX = Mathf.Max(maxX, armStartX + length);
+        }
+
+        blobShadow.SetLocalXRange(minX, maxX);
+    }
+
+    private bool TryGetPostRange()
+    {
+        Transform post = transform.Find("Post");
+        if (post == null) return false;
+
+        MeshFilter filter = post.GetComponent<MeshFilter>();
+        if (filter == null || filter.sharedMesh == null) return false;
+
+        Bounds b = filter.sharedMesh.bounds;
+        postMinX = float.MaxValue;
+        postMaxX = float.MinValue;
+        for (int i = 0; i < 8; i++)
+        {
+            Vector3 corner = b.center + Vector3.Scale(b.extents, new Vector3((i & 1) == 0 ? -1f : 1f, (i & 2) == 0 ? -1f : 1f, (i & 4) == 0 ? -1f : 1f));
+            float x = transform.InverseTransformPoint(post.TransformPoint(corner)).x;
+            postMinX = Mathf.Min(postMinX, x);
+            postMaxX = Mathf.Max(postMaxX, x);
+        }
+
+        postRangeReady = true;
+        return true;
     }
 
     private void ApplyIndicator(MovingBarrierState state, bool warning)

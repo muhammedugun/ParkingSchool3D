@@ -111,7 +111,9 @@ public class GameSfx : MonoBehaviour
     private readonly Dictionary<AudioClip[], int> lastPicked = new Dictionary<AudioClip[], int>();
 
     private AudioClip lastJingle;
-    private AudioClip lastDoorClose;
+    
+    private bool impactSoundsPreloaded;
+private AudioClip lastDoorClose;
 
     private Selectable[] selectableBuffer = new Selectable[64];
     private float nextUiScan;
@@ -208,7 +210,7 @@ public class GameSfx : MonoBehaviour
     }
 
     /// <summary>Seviye (yeniden) başlarken önceki seviyeden kalan bekleyen jingle ve kapı sesi iptal edilir.</summary>
-    private void OnLevelStarted(LevelData level)
+private void OnLevelStarted(LevelData level)
     {
         StopAllCoroutines();
 
@@ -216,6 +218,17 @@ public class GameSfx : MonoBehaviour
         if (lastDoorClose != null) AudioManager.StopSfx(lastDoorClose);
         lastJingle = null;
         lastDoorClose = null;
+
+        // İlk çarpmada ses yükleme/çözme takılması olmasın diye çarpma klipleri bir kez önceden yüklenir.
+        if (!impactSoundsPreloaded)
+        {
+            SfxLibrary lib = Library;
+            if (lib != null)
+            {
+                impactSoundsPreloaded = true;
+                lib.PreloadImpactSounds();
+            }
+        }
     }
 
     private void OnLevelCompleted(LevelResult result)

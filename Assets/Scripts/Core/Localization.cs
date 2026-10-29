@@ -12,6 +12,7 @@ using UnityEngine;
 ///
 /// Başlangıç dili sırası: kayıtlı oyuncu seçimi → platform algılayıcı (<see cref="ILanguageDetector"/>) → İngilizce.
 /// Algılanan dil kaydedilmez; böylece platform dili sonradan (Yandex SDK) devreye girebilir.
+/// Platform algılayıcısı (WebGL'de Yandex dili, editörde sistem dili) varsayılan olarak <see cref="PlatformService"/> üzerinden gelir (11.5).
 /// </summary>
 public static class Localization
 {
@@ -19,7 +20,7 @@ public static class Localization
     private const string TableResourcePath = "Localization/LocalizationTable";
     private const GameLanguage FallbackLanguage = GameLanguage.EN;
 
-    private static ILanguageDetector _detector = new SystemLanguageDetector();
+    private static ILanguageDetector _detector = DefaultDetector();
     private static LocalizationTable _table;
     private static GameLanguage _current = FallbackLanguage;
     private static bool _initialized;
@@ -40,7 +41,7 @@ public static class Localization
     private static void ResetStatics()
     {
         // Editörde "Domain Reload" kapalıyken statik durum sıfırlansın.
-        _detector = new SystemLanguageDetector();
+        _detector = DefaultDetector();
         _table = null;
         _current = FallbackLanguage;
         _initialized = false;
@@ -52,7 +53,7 @@ public static class Localization
     /// </summary>
     public static void SetDetector(ILanguageDetector detector)
     {
-        _detector = detector ?? new SystemLanguageDetector();
+        _detector = detector ?? DefaultDetector();
         if (_initialized && !HasSavedLanguage)
             ApplyLanguage(ResolveInitialLanguage(), save: false);
     }
@@ -110,6 +111,12 @@ public static class Localization
         if (c.StartsWith("ru")) { language = GameLanguage.RU; return true; }
         if (c.StartsWith("en")) { language = GameLanguage.EN; return true; }
         return false;
+    }
+
+    /// <summary>Varsayılan algılayıcı: platformun (Yandex) algılayıcısı, yoksa Unity sistem dili (11.5).</summary>
+    private static ILanguageDetector DefaultDetector()
+    {
+        return PlatformService.Current.LanguageDetector ?? new SystemLanguageDetector();
     }
 
     private static void EnsureInitialized()

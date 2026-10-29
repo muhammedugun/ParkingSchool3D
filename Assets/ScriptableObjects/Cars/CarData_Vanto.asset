@@ -15,7 +15,7 @@ MonoBehaviour:
   id: vanto
   displayName: Vanto
   model: {fileID: 4004763965847258922, guid: c1fe0d53b6bdf0b4b8aaffd0ce4f5267, type: 3}
-  releaseStage: 1
+  releaseStage: 0
   maxSpeedKmh: 50
   acceleration: 2.8
   maxSteerAngle: 29
@@ -31,3 +31,4 @@ MonoBehaviour:
   engineMaxVolume: 0.6
   engineLoopCrossfade: 0
   price: 9000
+  icon: {fileID: 0}

@@ -63,6 +63,7 @@ public class HudController : MonoBehaviour
     private HudStarBreakFx starFx;
     private bool urgentActive;
     private LevelBanner banner;
+    private CarHintToast carHint;
     private LevelData lastBannerLevel;
     private SfxLibrary sfxLibrary;
 
@@ -91,6 +92,9 @@ public class HudController : MonoBehaviour
         // Seviye başlangıç banner'ı. Prefab'a dokunmadan çalışma anında kurulur; yazı tipi seviye etiketinden alınır.
         banner = LevelBanner.Create(transform, levelLabel != null ? levelLabel.font : null);
 
+        // "Yeni araç alabilirsin" bildirimi. Aynı şekilde çalışma anında kurulur.
+        carHint = CarHintToast.Create(transform, levelLabel != null ? levelLabel.font : null);
+
     }
 
     private void OnEnable()
@@ -105,6 +109,7 @@ private void OnDisable()
         Unbind();
         if (starFx != null) starFx.CancelAll();
         if (banner != null) banner.Hide();
+        if (carHint != null) carHint.Hide();
 
         // HUD kapanırken oyun donuk kalmasın.
         if (IsPaused) SetPaused(false);
@@ -176,6 +181,14 @@ private void OnDisable()
         if (banner != null && level != null && (bannerOnRestart || level != lastBannerLevel))
             banner.Show(level);
         lastBannerLevel = level;
+
+        // Para yeni bir aracın fiyatına ulaştıysa (önceki seviyenin ödülüyle) bir kez bildir.
+        CarData hintCar = CarPurchaseHint.FindPendingHintCar();
+        if (carHint != null && hintCar != null)
+        {
+            carHint.Show(hintCar);
+            CarPurchaseHint.MarkShown(hintCar);
+        }
     }
 
     /// <summary>"Devam et" ile başarısız seviyeye dönüşte banner gösterilmez.</summary>

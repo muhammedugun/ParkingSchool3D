@@ -18,24 +18,50 @@ public interface IRewardedAdProvider
 /// <summary>Ödüllü reklam erişim noktası. UI bu sınıf üzerinden reklam ister.</summary>
 public static class RewardedAds
 {
-    private static IRewardedAdProvider _provider = new MockRewardedAdProvider();
+    private static IRewardedAdProvider _provider = new PlatformRewardedAdProvider();
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics()
     {
-        _provider = new MockRewardedAdProvider();
+        _provider = new PlatformRewardedAdProvider();
     }
 
     /// <summary>Reklam sağlayıcısını değiştirir (ör. Yandex). null verilirse sahte sağlayıcıya döner.</summary>
     public static void SetProvider(IRewardedAdProvider provider)
     {
-        _provider = provider ?? new MockRewardedAdProvider();
+        _provider = provider ?? new PlatformRewardedAdProvider();
     }
 
-    /// <summary>Ödüllü reklam gösterir; sonuç <paramref name="onFinished"/> ile bildirilir.</summary>
-    public static void ShowRewarded(Action<bool> onFinished)
+    // Metrica reklam olayları (11.9). Ödüllü reklam kabul oranı = ad_rewarded_watched / ad_rewarded_offered.
+    public const string EventOffered = "ad_rewarded_offered";   // oyuncu teklifi kabul edip reklamı başlattı
+    public const string EventWatched = "ad_rewarded_watched";   // reklam sonuna kadar izlendi, ödül verildi
+    public const string EventDeclined = "ad_rewarded_declined"; // reklam yarıda kapatıldı / hata / gösterilemedi
+
+    /// <summary>
+    /// Ödüllü reklam gösterir; sonuç <paramref name="onFinished"/> ile bildirilir.
+    /// <paramref name="placement"/> reklamın hangi tekliften geldiğini belirtir (Metrica'da yer bazlı kabul oranı için).
+    /// </summary>
+    public static void ShowRewarded(Action<bool> onFinished, string placement = "unknown")
     {
-        _provider.ShowRewarded(onFinished);
+        SendAdEvent(EventOffered, placement);
+
+        // Reklam boyunca oyun ve ses durur; izlenirse geçiş reklamı sayacı sıfırlanır (11.4).
+        FocusPause.SetExternalPause(true);
+        _provider.ShowRewarded(success =>
+        {
+            FocusPause.SetExternalPause(false);
+            if (success) InterstitialAds.ResetCounter();
+            SendAdEvent(success ? EventWatched : EventDeclined, placement);
+            onFinished?.Invoke(success);
+        });
+    }
+
+    private static void SendAdEvent(string eventName, string placement)
+    {
+        PlatformService.Current.SendAnalytics(eventName, new System.Collections.Generic.Dictionary<string, string>
+        {
+            { "placement", placement }
+        });
     }
 }
 
@@ -73,5 +99,17 @@ public class MockRewardedAdProvider : IRewardedAdProvider
             onFinished?.Invoke(true);
             Destroy(gameObject);
         }
+    }
+}
+
+/// <summary>
+/// Varsayılan sağlayıcı: reklamı <see cref="PlatformService.Current"/> üzerinden ister.
+/// Editörde sahte reklam (1 sn), WebGL'de gerçek Yandex ödüllü reklamı çalışır (Yapılacaklar 11.3).
+/// </summary>
+public class PlatformRewardedAdProvider : IRewardedAdProvider
+{
+    public void ShowRewarded(Action<bool> onFinished)
+    {
+        PlatformService.Current.ShowRewardedAd(onFinished);
     }
 }

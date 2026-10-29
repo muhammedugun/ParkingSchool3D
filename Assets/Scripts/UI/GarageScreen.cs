@@ -52,6 +52,17 @@ public class GarageScreen : MonoBehaviour
     [SerializeField] private Image actionIcon;
     [SerializeField] private TMP_Text noteText;
 
+    [Header("Ücretsiz para (11.3)")]
+    [Tooltip("\"Reklam izle, ücretsiz para al\" butonu.")]
+    [SerializeField] private Button freeCoinsButton;
+    [SerializeField] private TMP_Text freeCoinsLabel;
+
+    [Header("Araç denemesi (11.3)")]
+    [Tooltip("Kilitli araç için \"Reklam izle, dene\" butonu.")]
+    [SerializeField] private Button trialButton;
+    [SerializeField] private TMP_Text trialLabel;
+
+
     [Header("Görseller")]
     [SerializeField] private Sprite cardNormalSprite;
     [SerializeField] private Sprite cardViewedSprite;
@@ -64,16 +75,28 @@ public class GarageScreen : MonoBehaviour
     private readonly float[] statMax = new float[StatCount];
     private IReadOnlyList<CarData> cars;
     private int viewedIndex;
+    private bool freeCoinsAdPending;
+    private int freeCoinsShownSecond = -2;
+    private bool trialAdPending;
+
 
     private void Awake()
     {
         if (backButton != null) backButton.onClick.AddListener(Close);
         if (actionButton != null) actionButton.onClick.AddListener(OnActionClicked);
+        if (freeCoinsButton != null) freeCoinsButton.onClick.AddListener(OnFreeCoinsClicked);
+        if (trialButton != null) trialButton.onClick.AddListener(OnTrialClicked);
+
         if (cardTemplate != null) cardTemplate.gameObject.SetActive(false);
     }
 
     private void OnEnable()
     {
+        // Oyuncu garajı keşfetti; "yeni araç alabilirsin" bildirimine artık gerek yok.
+        CarPurchaseHint.MarkAllShown();
+        trialAdPending = false;
+        freeCoinsAdPending = false;
+
         SaveManager.CoinsChanged += OnCoinsChanged;
         SaveManager.SelectedCarChanged += OnSelectedCarChanged;
         SaveManager.DataReplaced += OnDataReplaced;
@@ -83,6 +106,14 @@ public class GarageScreen : MonoBehaviour
         viewedIndex = Mathf.Max(0, IndexOf(SaveManager.SelectedCarId));
         ShowViewedCar();
         RefreshAll();
+    }
+
+    private void Update()
+    {
+        // Bekleme geri sayımı: yazı yalnızca saniye değişince yenilenir.
+        if (freeCoinsButton == null) return;
+        int second = Mathf.CeilToInt(RewardedOffers.FreeCoinsRemainingSeconds);
+        if (second != freeCoinsShownSecond) RefreshFreeCoins();
     }
 
     private void OnDisable()
@@ -175,7 +206,7 @@ public class GarageScreen : MonoBehaviour
         CarData car = Viewed;
         if (car == null || !car.IsAvailableInCurrentRelease) return;
 
-        if (SaveManager.IsCarOwned(car.Id))
+        if (SaveManager.IsCarUsable(car.Id))
         {
             SaveManager.TrySelectCar(car.Id);
         }
@@ -186,6 +217,43 @@ public class GarageScreen : MonoBehaviour
         }
 
         RefreshAll();
+    }
+
+    private void OnFreeCoinsClicked()
+    {
+        if (freeCoinsAdPending || !RewardedOffers.IsFreeCoinsReady) return;
+
+        freeCoinsAdPending = true;
+        RefreshFreeCoins();
+
+        RewardedAds.ShowRewarded(success =>
+        {
+            // Reklam izlendiyse ödül, garaj kapanmış olsa bile verilir. Başarısızsa ceza yok.
+            if (success) RewardedOffers.ClaimFreeCoins();
+
+            freeCoinsAdPending = false;
+            if (this != null && isActiveAndEnabled) RefreshAll();
+        }, "garage_free_coins");
+    }
+
+    private void OnTrialClicked()
+    {
+        CarData car = Viewed;
+        if (trialAdPending || car == null || !car.IsAvailableInCurrentRelease) return;
+        if (SaveManager.IsCarUsable(car.Id)) return;
+
+        trialAdPending = true;
+        string carId = car.Id;
+        RefreshAll();
+
+        RewardedAds.ShowRewarded(success =>
+        {
+            // Reklam izlendiyse deneme, garaj kapanmış olsa bile başlar. Başarısızsa ceza yok.
+            if (success) SaveManager.StartTrial(carId);
+
+            trialAdPending = false;
+            if (this != null && isActiveAndEnabled) RefreshAll();
+        }, "garage_car_trial");
     }
 
     // ---------------------------------------------------------------- YENİLEME
@@ -201,6 +269,21 @@ public class GarageScreen : MonoBehaviour
 
         RefreshCards();
         RefreshDetails();
+        RefreshFreeCoins();
+    }
+
+    private void RefreshFreeCoins()
+    {
+        float remaining = RewardedOffers.FreeCoinsRemainingSeconds;
+        freeCoinsShownSecond = Mathf.CeilToInt(remaining);
+
+        if (freeCoinsLabel != null)
+        {
+            freeCoinsLabel.text = remaining > 0f
+                ? Localization.Get("ui.garage.free_coins_wait", freeCoinsShownSecond)
+                : Localization.Get("ui.garage.free_coins", RewardedOffers.FreeCoinsReward);
+        }
+        if (freeCoinsButton != null) freeCoinsButton.interactable = remaining <= 0f && !freeCoinsAdPending;
     }
 
     private void RefreshCards()
@@ -224,12 +307,17 @@ public class GarageScreen : MonoBehaviour
             }
             else if (car.Id == equippedId)
             {
-                status = Localization.Get("ui.garage.equipped");
+                status = Localization.Get(SaveManager.IsCarTrial(car.Id) ? "ui.garage.trial_equipped" : "ui.garage.equipped");
                 icon = checkSprite;
             }
             else if (SaveManager.IsCarOwned(car.Id))
             {
                 status = Localization.Get("ui.garage.owned");
+                icon = null;
+            }
+            else if (SaveManager.IsCarTrial(car.Id))
+            {
+                status = Localization.Get("ui.garage.trial_tag");
                 icon = null;
             }
             else
@@ -275,6 +363,18 @@ public class GarageScreen : MonoBehaviour
         }
 
         RefreshAction(car);
+        RefreshTrial(car);
+    }
+
+    private void RefreshTrial(CarData car)
+    {
+        // Yalnızca kilitli (sahip olunmayan, denenmeyen) araçta görünür.
+        bool show = car != null && car.IsAvailableInCurrentRelease && !SaveManager.IsCarUsable(car.Id);
+        if (trialButton == null) return;
+
+        trialButton.gameObject.SetActive(show);
+        trialButton.interactable = show && !trialAdPending;
+        if (show && trialLabel != null) trialLabel.text = Localization.Get("ui.garage.trial_watch");
     }
 
     private void RefreshAction(CarData car)
@@ -291,7 +391,7 @@ public class GarageScreen : MonoBehaviour
             icon = lockSprite;
             interactable = false;
         }
-        else if (SaveManager.IsCarOwned(car.Id))
+        else if (SaveManager.IsCarUsable(car.Id))
         {
             bool equipped = car.Id == SaveManager.SelectedCarId;
             label = Localization.Get(equipped ? "ui.garage.equipped" : "ui.garage.select");

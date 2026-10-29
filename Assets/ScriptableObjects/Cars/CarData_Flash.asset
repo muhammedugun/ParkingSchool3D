@@ -15,7 +15,7 @@ MonoBehaviour:
   id: flash
   displayName: Flash
   model: {fileID: 4982422171933800236, guid: beac2e0bfdbde5944bea6b53c8fd3c12, type: 3}
-  releaseStage: 2
+  releaseStage: 0
   maxSpeedKmh: 80
   acceleration: 7.5
   maxSteerAngle: 38
@@ -31,3 +31,4 @@ MonoBehaviour:
   engineMaxVolume: 0.65
   engineLoopCrossfade: 0
   price: 15000
+  icon: {fileID: 0}

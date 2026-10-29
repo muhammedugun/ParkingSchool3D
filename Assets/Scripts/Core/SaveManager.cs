@@ -117,6 +117,9 @@ public static class SaveManager
     /// <summary>Tüm seviyelerdeki en iyi yıldızların toplamı.</summary>
     public static int TotalStars => Data.TotalStars;
 
+    /// <summary>Yandex liderlik tablosunun teknik adı (Yandex konsolunda bu adla oluşturulmalı).</summary>
+    public const string LeaderboardName = "stars";
+
     /// <summary>Seviyenin en iyi yıldızı. Hiç bitirilmediyse 0.</summary>
     public static int GetStars(string levelKey)
     {
@@ -156,6 +159,9 @@ public static class SaveManager
     {
         if (!result.success || result.level == null) return false;
 
+        // Seviye başarıyla bitti: deneme aracıyla oynandıysa deneme sona erer (11.3).
+        EndTrialIfEquipped();
+
         SaveData data = Data;
         string key = result.level.SaveKey;
         int stars = Mathf.Clamp(result.stars, 1, 3);
@@ -176,6 +182,9 @@ public static class SaveManager
 
         MarkDirty();
         ProgressChanged?.Invoke();
+
+        // Toplam yıldız liderlik tablosuna gönderilir (11.5). Editörde yalnızca konsola yazılır.
+        PlatformService.Current.SubmitScore(LeaderboardName, TotalStars);
         return true;
     }
 
@@ -220,10 +229,61 @@ public static class SaveManager
         return !string.IsNullOrEmpty(carId) && Data.ownedCarIds.Contains(carId);
     }
 
+    // ---- Araç denemesi (11.3): reklam izleyen oyuncu kilitli aracı 1 seviye boyunca kullanır.
+
+    /// <summary>Şu an denenen araç (yoksa boş).</summary>
+    public static string TrialCarId => Data.trialCarId;
+
+    public static bool IsCarTrial(string carId)
+    {
+        return !string.IsNullOrEmpty(carId) && Data.trialCarId == carId;
+    }
+
+    /// <summary>Araç sahip olunan ya da denenen araçsa seçilebilir.</summary>
+    public static bool IsCarUsable(string carId)
+    {
+        return IsCarOwned(carId) || IsCarTrial(carId);
+    }
+
+    /// <summary>
+    /// Aracı deneme olarak başlatır ve seçer. Sahip olunan araçta false döner.
+    /// Başka bir araç denemedeyse yerini alır (geri dönülecek araç korunur).
+    /// </summary>
+    public static bool StartTrial(string carId)
+    {
+        if (string.IsNullOrEmpty(carId) || IsCarOwned(carId)) return false;
+
+        SaveData data = Data;
+        bool trialCarEquipped = !string.IsNullOrEmpty(data.trialCarId) && data.selectedCarId == data.trialCarId;
+        if (!trialCarEquipped) data.trialPreviousCarId = data.selectedCarId;
+
+        data.trialCarId = carId;
+        data.selectedCarId = carId;
+        MarkDirty();
+        SelectedCarChanged?.Invoke(carId);
+        return true;
+    }
+
+    /// <summary>Deneme aracı seçiliyken seviye bitince denemeyi bitirir ve önceki araca döner.</summary>
+    private static void EndTrialIfEquipped()
+    {
+        SaveData data = Data;
+        if (string.IsNullOrEmpty(data.trialCarId) || data.selectedCarId != data.trialCarId) return;
+
+        string previous = data.trialPreviousCarId;
+        data.trialCarId = string.Empty;
+        data.selectedCarId = data.ownedCarIds.Contains(previous) ? previous : StarterCarId;
+        MarkDirty();
+        SelectedCarChanged?.Invoke(data.selectedCarId);
+    }
+
     /// <summary>Aracı ücretsiz açar (ödül, test vb.). Zaten sahipse false döner.</summary>
     public static bool UnlockCar(string carId)
     {
         if (string.IsNullOrEmpty(carId) || IsCarOwned(carId)) return false;
+
+        // Deneme aracı satın alınırsa deneme biter, seçim aynı kalır.
+        if (Data.trialCarId == carId) Data.trialCarId = string.Empty;
 
         Data.ownedCarIds.Add(carId);
         MarkDirty();
@@ -243,7 +303,7 @@ public static class SaveManager
     /// <summary>Garajda aracı seçer. Araç açık değilse false döner.</summary>
     public static bool TrySelectCar(string carId)
     {
-        if (!IsCarOwned(carId)) return false;
+        if (!IsCarUsable(carId)) return false;
 
         SaveData data = Data;
         if (data.selectedCarId == carId) return true;
@@ -252,6 +312,21 @@ public static class SaveManager
         MarkDirty();
         SelectedCarChanged?.Invoke(carId);
         return true;
+    }
+
+    /// <summary>"Yeni araç alabilirsin" bildirimi bu araç için daha önce gösterildi mi?</summary>
+    public static bool IsCarHintShown(string carId)
+    {
+        return !string.IsNullOrEmpty(carId) && Data.carHintShownIds.Contains(carId);
+    }
+
+    /// <summary>Bildirimin bu araç için gösterildiğini kaydeder (bir daha çıkmaz).</summary>
+    public static void MarkCarHintShown(string carId)
+    {
+        if (string.IsNullOrEmpty(carId) || IsCarHintShown(carId)) return;
+
+        Data.carHintShownIds.Add(carId);
+        MarkDirty();
     }
 
     // ---------------------------------------------------------------- BAŞARIMLAR

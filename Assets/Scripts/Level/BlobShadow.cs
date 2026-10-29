@@ -61,6 +61,10 @@ private static Mesh sharedQuad;
     private Vector2 worldSize;
     private Vector3 shift;
     private bool hiddenByOwner;
+    private bool hasXRange;
+    private float xMin;
+    private float xMax;
+
 
     /// <summary>Editör üretici aracı ayarlar.</summary>
     public void Configure(BlobShadowShape newShape, float newSizeScale)
@@ -86,6 +90,26 @@ private static Mesh sharedQuad;
         if (visible && follows) Place();
         shadow.gameObject.SetActive(visible && isActiveAndEnabled);
     }
+
+/// <summary>Gölgenin yerel X aralığını (nesne uzayı) çalışma anında geçersiz kılar. Hareketli parçası olan nesneler (örn. MovingBarrier) gölgesini parçayla birlikte büyütüp küçültmek için kullanır.</summary>
+    public void SetLocalXRange(float minX, float maxX)
+    {
+        hasXRange = true;
+        xMin = Mathf.Min(minX, maxX);
+        xMax = Mathf.Max(minX, maxX);
+        if (shadow == null) return;
+        ApplyXRange();
+        Place();
+    }
+
+    private void ApplyXRange()
+    {
+        if (!hasXRange) return;
+        float scaleX = Mathf.Abs(transform.lossyScale.x);
+        localCenter.x = (xMin + xMax) * 0.5f;
+        worldSize.x = Mathf.Max(0.01f, (xMax - xMin) * scaleX * sizeScale);
+    }
+
 
     private void Awake()
     {
@@ -134,6 +158,8 @@ private static Mesh sharedQuad;
         Vector3 scale = transform.lossyScale;
         worldSize = new Vector2(Mathf.Abs(bounds.size.x * scale.x), Mathf.Abs(bounds.size.z * scale.z)) * sizeScale;
         localCenter = new Vector3(bounds.center.x, 0f, bounds.center.z);
+        ApplyXRange();
+
 
         shift = Vector3.zero;
         Light sun = RenderSettings.sun;
