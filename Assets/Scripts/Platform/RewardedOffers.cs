@@ -8,10 +8,10 @@ using UnityEngine;
 public static class RewardedOffers
 {
     /// <summary>Ücretsiz para reklamının verdiği para.</summary>
-    public const int FreeCoinsReward = 100;
+    public static int FreeCoinsReward { get { return EconomyConfig.Instance.freeCoinsReward; } }
 
     /// <summary>İki ücretsiz para ödülü arasındaki bekleme (sn).</summary>
-    public const float FreeCoinsCooldownSeconds = 60f;
+    public static float FreeCoinsCooldownSeconds { get { return EconomyConfig.Instance.freeCoinsCooldownSeconds; } }
 
     private static float _freeCoinsReadyAt = -1f;
 

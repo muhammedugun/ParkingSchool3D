@@ -1,39 +1,27 @@
 using System;
-using UnityEngine;
 
 /// <summary>
 /// İsteğe bağlı giriş (Yapılacaklar 11.5). Oyun girişsiz açılır ve girişsiz oynanır; giriş yalnızca liderlik tablosu
-/// ve bulut kaydı için istenir.
-///  - Otomatik istek: oyuncu <see cref="FirstPromptLevelNumber"/>. seviyeyi bitirip "Sonraki"ne bastığında, ömür boyu yalnızca bir kez.
-///    Oyuncu reddederse (ya da hiç yanıt vermezse) oyun yerel kayıtla aynen devam eder ve bir daha sorulmaz.
-///  - Elle istek: <see cref="RequestNow"/> (ör. ileride ayarlara eklenecek "Giriş yap" butonu).
+/// ve bulut kaydı için kullanılır. Yandex 1.2.1: giriş penceresi yalnızca oyuncunun bilinçli eylemiyle (düğmeyle) açılır,
+/// bu yüzden otomatik istek yoktur. Giriş düğmesi Ayarlar ekranındadır.
 /// Giriş başarılı olursa bulut kaydı eşitlenir (YandexSaveStorage kendisi yapar) ve toplam yıldız liderlik tablosuna yeniden gönderilir.
 /// </summary>
 public static class LoginPrompt
 {
-    /// <summary>Otomatik giriş isteğinin gösterileceği tamamlanan seviye numarası (1 tabanlı).</summary>
-    public const int FirstPromptLevelNumber = 3;
-
-    private const string PromptedKey = "LoginPrompted";
-
-    /// <summary>Seviye geçişinde çağrılır; koşullar uygunsa girişi bir kez ister. Akışı engellemez.</summary>
-    public static void TryPromptOnce(int completedLevelNumber)
+    /// <summary>Giriş penceresini açar (zaten girişliyse yalnızca <paramref name="onLoggedIn"/> çağrılır). Yalnızca oyuncu düğmesinden çağrılmalıdır.</summary>
+    public static void RequestNow(Action onLoggedIn = null)
     {
-        if (completedLevelNumber < FirstPromptLevelNumber) return;
-        if (PlayerPrefs.HasKey(PromptedKey)) return;
-        if (PlatformService.Current.IsAuthorized) return;
+        if (PlatformService.Current.IsAuthorized)
+        {
+            onLoggedIn?.Invoke();
+            return;
+        }
 
-        PlayerPrefs.SetInt(PromptedKey, 1);
-        PlayerPrefs.Save();
-        RequestNow();
-    }
-
-    /// <summary>Giriş penceresini hemen açar (zaten girişliyse bir şey yapmaz).</summary>
-    public static void RequestNow()
-    {
-        if (PlatformService.Current.IsAuthorized) return;
-
-        PlatformService.Current.RequestLogin(OnLoggedIn);
+        PlatformService.Current.RequestLogin(() =>
+        {
+            OnLoggedIn();
+            onLoggedIn?.Invoke();
+        });
     }
 
     private static void OnLoggedIn()

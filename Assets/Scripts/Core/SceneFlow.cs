@@ -6,7 +6,7 @@ using UnityEngine.SceneManagement;
 /// açılacağı da burada taşınır.
 ///
 /// Akış:
-///  Bootstrap → (yeni oyuncu: Game / diğerleri: MainMenu)
+///  Bootstrap → MainMenu (yeni oyuncu dahil herkes)
 ///  MainMenu  → Game (Oyna ya da seviye seçimi: <see cref="LoadGame"/>)
 ///  Game      → MainMenu (duraklatma paneli, seviye sonu ekranları: <see cref="LoadMenu"/>)
 ///

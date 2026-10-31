@@ -7,42 +7,52 @@ using UnityEngine;
 /// </summary>
 public static class CarPurchaseHint
 {
+    /// <summary>"Yeni araç alabilirsin" bildiriminin çıkacağı tek araç: en ucuz araç Sedra. Diğer araçlar için bildirim çıkmaz.</summary>
+    private const string HintCarId = "sedra";
+
     /// <summary>
     /// Bildirimi hak etmiş araç: satın alınabilir, sahip olunmayan, bildirimi gösterilmemiş ve fiyatı paraya yeten araçlar
     /// arasında en ucuzu. Yoksa null.
     /// </summary>
-    public static CarData FindPendingHintCar()
+public static CarData FindPendingHintCar()
     {
         CarCatalog catalog = CarCatalog.Load();
         if (catalog == null) return null;
 
         int coins = SaveManager.Coins;
-        CarData best = null;
 
         for (int i = 0; i < catalog.Count; i++)
         {
             CarData car = catalog.Cars[i];
             if (car == null || string.IsNullOrEmpty(car.Id)) continue;
+            if (car.Id != HintCarId) continue; // Bildirim yalnızca ilk satın alınabilir araç (Sedra) için çıkar.
             if (!car.IsAvailableInCurrentRelease) continue;
             if (car.Price <= 0 || car.Price > coins) continue;
             if (SaveManager.IsCarOwned(car.Id)) continue;
             if (SaveManager.IsCarHintShown(car.Id)) continue;
 
-            if (best == null || car.Price < best.Price) best = car;
+            return car;
         }
 
-        return best;
+        return null;
     }
 
-    /// <summary>Katalogdaki tüm araçlar için bildirimi gösterilmiş sayar (oyuncu garajı açtığında; gelecek sürümlerin araçları dahil).</summary>
-    public static void MarkAllShown()
+    /// <summary>Oyuncu garajı açtığında, o an parası yeten araçların bildirimini gösterilmiş sayar (zaten görüyor). Parası yetmeyen araçlara dokunmaz.</summary>
+public static void MarkAffordableShown()
     {
         CarCatalog catalog = CarCatalog.Load();
         if (catalog == null) return;
 
+        int coins = SaveManager.Coins;
         for (int i = 0; i < catalog.Count; i++)
         {
-            if (catalog.Cars[i] != null) SaveManager.MarkCarHintShown(catalog.Cars[i].Id);
+            CarData car = catalog.Cars[i];
+            if (car == null || string.IsNullOrEmpty(car.Id)) continue;
+
+            // Parası henüz yetmeyen araçlar işaretlenmez; para yettiğinde bildirimleri yine çıksın.
+            if (car.Price > coins) continue;
+
+            SaveManager.MarkCarHintShown(car.Id);
         }
     }
 

@@ -43,6 +43,8 @@ public class LevelEndController : MonoBehaviour
     [SerializeField] private RectTransform coinRow;
     [SerializeField] private TMP_Text coinText;
     [SerializeField] private float coinCountDuration = 0.6f;
+    [Tooltip("Oyuncunun toplam parası (cüzdan). Boşsa gösterilmez.")]
+    [SerializeField] private TMP_Text totalCoinsText;
 
     [Header("Butonlar")]
     [SerializeField] private Button doubleButton;
@@ -59,6 +61,7 @@ public class LevelEndController : MonoBehaviour
     private LevelResult currentResult;
     private int baseCoins;
     private int shownCoins;
+    private int walletBefore;
     private bool doubled;
     private bool adPending;
 
@@ -140,6 +143,7 @@ public class LevelEndController : MonoBehaviour
         session++;
 
         currentResult = result;
+        walletBefore = SaveManager.Coins;
         baseCoins = LevelRewards.CoinsForResult(result);
         shownCoins = 0;
         doubled = false;
@@ -288,6 +292,7 @@ public class LevelEndController : MonoBehaviour
     {
         shownCoins = value;
         if (coinText != null) coinText.text = "+" + value;
+        if (totalCoinsText != null) totalCoinsText.text = Localization.Get("ui.total_coins", walletBefore + value);
     }
 
     // ---------------------------------------------------------------- BUTONLAR
@@ -300,7 +305,7 @@ public class LevelEndController : MonoBehaviour
         if (doubleButton != null) doubleButton.interactable = false;
 
         int mySession = session;
-        int bonusCoins = baseCoins;
+        int bonusCoins = baseCoins * Mathf.Max(0, EconomyConfig.Instance.levelEndAdMultiplier - 1);
         RewardedAds.ShowRewarded(success => OnDoubleAdFinished(success, mySession, bonusCoins), "level_end_double");
     }
 
@@ -323,7 +328,7 @@ public class LevelEndController : MonoBehaviour
 
         doubled = true;
         int from = shownCoins;
-        int to = baseCoins * 2;
+        int to = baseCoins + bonusCoins;
 
         if (doubleButton != null) doubleButton.gameObject.SetActive(false);
 
@@ -336,9 +341,6 @@ public class LevelEndController : MonoBehaviour
     {
         if (adPending || manager == null) return;
         if (SceneFader.IsBusy) return;
-
-        // İsteğe bağlı giriş: ömür boyu bir kez, akışı engellemeden istenir (11.5).
-        LoginPrompt.TryPromptOnce(manager.CurrentIndex + 1);
 
         // Seviye geçişinde gerekirse geçiş reklamı gösterilir (11.4), sonra sonraki seviyeye geçilir.
         adPending = true;

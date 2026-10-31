@@ -15,11 +15,11 @@ MonoBehaviour:
   nameFull: YandexGamesPlatform
   projectSettings:
     showFirstAdv: 0
-    interAdvInterval: 60
+    interAdvInterval: 180
     postponeCallByFail: 0
     setLanguageMod: 1
     useYandexMetrica: 1
-    metricaCounterID: 0
+    metricaCounterID: 113954669
     skipInterAdvAfterReward: 0
     saveLocal: 0
     saveCloud: 1

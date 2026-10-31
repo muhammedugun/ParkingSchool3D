@@ -63,9 +63,11 @@ public static class MainMenuBuilder
         SettingsScreenBuilder.BuildPrefab();
         GarageScreenBuilder.BuildPrefab();
         AchievementsScreenBuilder.BuildPrefab();
+        LeaderboardScreenBuilder.BuildPrefab();
         BuildCatalogs();
         BuildScreenPrefab();
         AchievementsScreenBuilder.AttachToMainMenuPrefab(); // 9.3: başarımlar ekranı + menü rozeti
+        LeaderboardScreenBuilder.AttachToMainMenuPrefab(); // liderlik tablosu ekranı
         MigrateGameScene();
         BuildMenuScene();
         BuildBootstrapScene();

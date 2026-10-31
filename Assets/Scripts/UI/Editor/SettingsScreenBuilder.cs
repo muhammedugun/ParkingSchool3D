@@ -179,6 +179,11 @@ public static class SettingsScreenBuilder
         for (int i = 0; i < CameraKeys.Length; i++)
             cameraViews[i] = AddOptionButton(cameraRow.transform, "Camera_" + i, null, CameraKeys[i]);
 
+        // ── Hesap: giriş düğmesi + durum metni ──
+        GameObject accountRow = AddOptionRow(panel.transform, "AccountRow");
+        Button loginButton = AddOptionButton(accountRow.transform, "LoginButton", null, "ui.login").button;
+        Localize loginStatus = AddAccountStatus(accountRow.transform);
+
         // ── Referansları bağla ──
         var so = new SerializedObject(screen);
         so.FindProperty("backButton").objectReferenceValue = back;
@@ -186,6 +191,8 @@ public static class SettingsScreenBuilder
         so.FindProperty("sfxToggle").objectReferenceValue = sfxToggle;
         WriteOptions(so.FindProperty("languageOptions"), languageViews);
         WriteOptions(so.FindProperty("cameraOptions"), cameraViews);
+        so.FindProperty("loginButton").objectReferenceValue = loginButton;
+        so.FindProperty("loginStatus").objectReferenceValue = loginStatus;
         so.FindProperty("spriteNormal").objectReferenceValue = LoadSprite(UIPack + "Blue/" + ButtonSpriteName);
         so.FindProperty("spriteSelected").objectReferenceValue = LoadSprite(UIPack + "Green/" + ButtonSpriteName);
         so.ApplyModifiedPropertiesWithoutUndo();
@@ -229,6 +236,21 @@ public static class SettingsScreenBuilder
         }
 
         return go.GetComponent<Button>();
+    }
+
+    /// <summary>Giriş düğmesinin yanındaki durum metni ("Liderlik tablosu ve bulut kaydı için" / "Giriş yapıldı").</summary>
+    private static Localize AddAccountStatus(Transform parent)
+    {
+        TextMeshProUGUI text = AddText(parent, "LoginStatus", _fontMedium, "",
+            20, 28, true, new Color(0.92f, 0.95f, 1f), TextAlignmentOptions.MidlineLeft, true);
+        var localize = text.gameObject.AddComponent<Localize>();
+        localize.SetKey("ui.login_hint");
+        var le = text.gameObject.AddComponent<LayoutElement>();
+        le.minWidth = 0;
+        le.preferredWidth = 0;
+        le.flexibleWidth = 1.6f;
+        le.minHeight = le.preferredHeight = 80;
+        return localize;
     }
 
     private static Toggle AddToggle(Transform parent, string name, string key)

@@ -73,7 +73,7 @@ public class CarData : ScriptableObject
     [Range(0f, 0.5f)] [SerializeField] private float engineLoopCrossfade;
 
     [Header("Ekonomi")]
-    [Tooltip("Oyun içi para fiyatı. 0 = başlangıç aracı (ücretsiz).")]
+    [Tooltip("Yedek fiyat. Asıl fiyat EconomyConfig asset'inden okunur (carId eşleşirse bu değer kullanılmaz). 0 = başlangıç aracı (ücretsiz).")]
     [Min(0)] [SerializeField] private int price;
 
     [Header("Görsel")]
@@ -90,7 +90,7 @@ public class CarData : ScriptableObject
     public float MaxSteerAngle => maxSteerAngle;
     public float BrakeDeceleration => brakeDeceleration;
     public float Mass => mass;
-    public int Price => price;
+    public int Price => EconomyConfig.Instance.GetCarPrice(id, price);
     public Sprite Icon => icon;
 
     public AudioClip EngineLoop => engineLoop;

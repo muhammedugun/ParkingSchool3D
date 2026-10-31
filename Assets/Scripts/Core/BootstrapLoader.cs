@@ -3,8 +3,7 @@ using UnityEngine;
 
 /// <summary>
 /// Bootstrap sahnesinin tek işi (Yapılacaklar 8.2): hangi sahneyle başlanacağını seçmek.
-///  - Yeni oyuncu (hiç seviye bitirmemiş): doğrudan Seviye 1 (GDD Bölüm 7, ekran akışı).
-///  - Diğerleri: ana menü.
+///  - Yeni oyuncu dahil herkes: önce ana menü (Seviye 1'e menüdeki Oyna butonuyla geçilir).
 /// Bulut kaydı varsa (WebGL/Yandex, 11.5) önce bulutla eşitlenir (en çok <see cref="CloudSyncTimeoutSeconds"/> sn beklenir),
 /// karar ondan sonra verilir. Bulut gecikirse oyun yerel kayıtla açılır, bulut verisi sonradan gelirse kayıt güncellenir.
 /// </summary>
@@ -29,9 +28,7 @@ public class BootstrapLoader : MonoBehaviour
             }
         }
 
-        if (SaveManager.TotalStars <= 0)
-            SceneFlow.LoadGame(0);
-        else
-            SceneFlow.LoadMenu();
+        // Yeni oyuncu dahil herkes önce ana menüyü görür; Seviye 1'e menüdeki Oyna butonuyla geçilir.
+        SceneFlow.LoadMenu();
     }
 }

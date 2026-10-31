@@ -156,6 +156,7 @@ public static class BlobShadowBuilder
                 float px = (x + 0.5f) / TextureSize - 0.5f;
                 float py = (y + 0.5f) / TextureSize - 0.5f;
                 float a = (shape == BlobShadowShape.Round ? RoundAlpha(px, py) : BoxAlpha(px, py)) * MaxAlpha;
+                if (PlayerSettings.colorSpace == ColorSpace.Gamma) a = LinearLookAlpha(a);
                 pixels[y * TextureSize + x] = new Color32(0, 0, 0, (byte)Mathf.RoundToInt(Mathf.Clamp01(a) * 255f));
             }
         }
@@ -177,6 +178,25 @@ public static class BlobShadowBuilder
         importer.SaveAndReimport();
 
         return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+    }
+
+    /// <summary>
+    /// Gamma renk uzayında (Yandex WebGL derlemesi) alfa karışımı, Linear'a göre daha koyu bir gölge verir.
+    /// Bu dönüşüm, Linear'daki görünümü yakalayacak alfayı hesaplar: 1 - (1 - a)^(1/2.2).
+    /// </summary>
+    private static float LinearLookAlpha(float a)
+    {
+        return 1f - Mathf.Pow(1f - Mathf.Clamp01(a), 1f / 2.2f);
+    }
+
+    /// <summary>Yalnızca gölge dokularını ve materyallerini yeniden üretir (prefab'lara dokunmaz). Renk uzayı değişince çalıştır.</summary>
+    [MenuItem("Parking School/Level/Rebuild Blob Shadow Textures")]
+    public static void RebuildTextures()
+    {
+        EnsureAssets();
+        AssetDatabase.SaveAssets();
+        AssetDatabase.Refresh();
+        Debug.Log("BlobShadowBuilder: gölge dokuları yeniden üretildi (renk uzayı: " + PlayerSettings.colorSpace + ").");
     }
 
     private static float Smooth(float t)

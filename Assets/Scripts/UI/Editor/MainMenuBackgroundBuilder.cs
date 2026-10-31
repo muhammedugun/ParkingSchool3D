@@ -148,8 +148,8 @@ public static class MainMenuBackgroundBuilder
         {
             var l = sunGo.GetComponent<Light>();
             l.type = LightType.Directional;
-            l.color = new Color(1f, 0.97f, 0.92f);
-            l.intensity = 1.3f;
+            l.color = new Color(1f, 0.85f, 0.67f);
+            l.intensity = 0.61f;
             l.shadows = LightShadows.None;
             l.shadowStrength = 1f;
             sunGo.transform.rotation = Quaternion.Euler(62f, 322f, 0f);

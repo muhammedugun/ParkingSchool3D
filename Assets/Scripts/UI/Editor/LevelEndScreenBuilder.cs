@@ -21,14 +21,17 @@ public static class LevelEndScreenBuilder
 
     private static readonly Color StarOffColor = new Color(0.25f, 0.29f, 0.38f, 0.9f);
     private static readonly Color CoinTextColor = new Color(1f, 0.82f, 0.20f, 1f);
+    private static readonly Color TotalTextColor = new Color(0.90f, 0.93f, 0.97f, 1f);
 
     private static Scene _scene;
     private static TMP_FontAsset _fontExtraBold;
+    private static TMP_FontAsset _fontMedium;
 
     [MenuItem("Parking School/UI/Build Level End Screen Prefab")]
     public static void Build()
     {
         _fontExtraBold = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontDir + "Rubik-ExtraBold SDF.asset");
+        _fontMedium = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontDir + "Rubik-Medium SDF.asset");
 
         _scene = EditorSceneManager.NewPreviewScene();
         try
@@ -127,6 +130,34 @@ public static class LevelEndScreenBuilder
         // Ikon yazinin saginda durur (+30 ve yaninda para ikonu).
         coinIcon.transform.SetAsLastSibling();
 
+        // ── Toplam para (cüzdan) ──
+        GameObject totalRow = NewObject("TotalRow", content);
+        var totalLayout = totalRow.AddComponent<HorizontalLayoutGroup>();
+        totalLayout.spacing = 12;
+        totalLayout.childAlignment = TextAnchor.MiddleCenter;
+        totalLayout.childControlWidth = true;
+        totalLayout.childControlHeight = true;
+        totalLayout.childForceExpandWidth = false;
+        totalLayout.childForceExpandHeight = false;
+        var totalRowLe = totalRow.AddComponent<LayoutElement>();
+        totalRowLe.minHeight = totalRowLe.preferredHeight = 56;
+
+        TextMeshProUGUI totalText = AddText(totalRow.transform, "TotalCoinsText", _fontMedium, "",
+            28, 40, true, TotalTextColor, TextAlignmentOptions.Center);
+        var totalLe = totalText.gameObject.AddComponent<LayoutElement>();
+        totalLe.minHeight = totalLe.preferredHeight = 56;
+
+        // Toplamin sagindaki altin ikonu.
+        GameObject totalIcon = NewObject("TotalCoinIcon", totalRow.transform);
+        var totalIconImg = totalIcon.AddComponent<Image>();
+        totalIconImg.sprite = LoadSprite(CoinIconPath);
+        totalIconImg.color = CoinTextColor;
+        totalIconImg.preserveAspect = true;
+        totalIconImg.raycastTarget = false;
+        var totalIconLe = totalIcon.AddComponent<LayoutElement>();
+        totalIconLe.minWidth = totalIconLe.minHeight = 48;
+        totalIconLe.preferredWidth = totalIconLe.preferredHeight = 48;
+
         // ── Butonlar ──
         Button doubleButton = AddTextButton(content, "DoubleButton", "Button_Yellow", "ui.double_reward", "video.png");
         Button nextButton = AddTextButton(content, "NextButton", "Button_Green", "ui.next_level", "next.png");
@@ -142,6 +173,7 @@ public static class LevelEndScreenBuilder
             stars.GetArrayElementAtIndex(i).objectReferenceValue = starImages[i];
         so.FindProperty("coinRow").objectReferenceValue = Rect(coinRow);
         so.FindProperty("coinText").objectReferenceValue = coinText;
+        so.FindProperty("totalCoinsText").objectReferenceValue = totalText;
         so.FindProperty("doubleButton").objectReferenceValue = doubleButton;
         so.FindProperty("nextButton").objectReferenceValue = nextButton;
         so.FindProperty("restartButton").objectReferenceValue = restartButton;

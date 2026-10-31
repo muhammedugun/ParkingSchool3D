@@ -19,7 +19,7 @@ public static class InterstitialAds
     public const int LevelsBetweenAds = 3;
 
     /// <summary>Son reklamdan sonra kaç saniye geçince reklam gösterilir (gerçek zaman).</summary>
-    public const float SecondsBetweenAds = 150f;
+    public const float SecondsBetweenAds = 180f;
 
     private static int _levelsSinceAd;
     private static float _lastAdTime;

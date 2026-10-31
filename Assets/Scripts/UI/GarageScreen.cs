@@ -92,8 +92,9 @@ public class GarageScreen : MonoBehaviour
 
     private void OnEnable()
     {
-        // Oyuncu garajı keşfetti; "yeni araç alabilirsin" bildirimine artık gerek yok.
-        CarPurchaseHint.MarkAllShown();
+        // Oyuncu garajda parasının yettiği araçları zaten görüyor; onlar için "yeni araç alabilirsin" bildirimine gerek yok.
+        // Parası henüz yetmeyen araçlar işaretlenmez, para yettiğinde bildirim çıkar.
+        CarPurchaseHint.MarkAffordableShown();
         trialAdPending = false;
         freeCoinsAdPending = false;
 

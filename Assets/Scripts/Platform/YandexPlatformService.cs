@@ -1,6 +1,8 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using YG;
+using YG.Insides;
+using YG.Utils.LB;
 
 /// <summary>
 /// Yandex Games (YG2 / Plugin Your Games) üzerinden çalışan gerçek platform servisi (Yapılacaklar 11.2).
@@ -15,10 +17,30 @@ public class YandexPlatformService : IPlatformService
     private bool _rewardedBusy;
     private bool _interstitialBusy;
 
+    // Yandex skor yazma isteklerini saniyede ~1 ile sınırlar; bunun altına inmemek için asgari aralık.
+    private const float SubmitMinInterval = 1.1f;
+    private float _lastSubmitTime = -100f;
+    private int _lastSubmittedScore = int.MinValue;
+    private bool _hasPending;
+    private int _pendingScore;
+    private string _pendingName;
+    private bool _flusherCreated;
+
+
+
     public YandexPlatformService()
     {
         // Yandex SDK oyunu duraklat/devam ettirmek isteyince (reklam, sekme değişimi) FocusPause tek duraklatıcı olarak kullanılır (11.6).
         YG2.onPauseGame += OnYandexPause;
+
+        // Bulut kaydı sonradan kazanıp toplam yıldızı değiştirirse (giriş sonrası eşitleme) tablo da güncellensin.
+        SaveManager.DataReplaced += () => SubmitScore(LeaderboardDefaultName, SaveManager.TotalStars);
+        // SDK verisi (oyuncu dili dahil) gelince, oyuncu dil seçmediyse dil Yandex diline göre yeniden çözülür.
+        YG2.onGetSDKData += () =>
+        {
+            if (!Localization.HasSavedLanguage) Localization.SetDetector(_languageDetector);
+        };
+
     }
 
     private static void OnYandexPause(bool pause)
@@ -58,7 +80,8 @@ public class YandexPlatformService : IPlatformService
 
     public void ShowRewardedAd(Action<bool> onFinished)
     {
-        if (_rewardedBusy)
+        // Başka reklam açıkken YG2.RewardedAdvShow sessizce döner; geri çağrı gelmez ve oyun donuk kalırdı.
+        if (_rewardedBusy || YG2.nowAdsShow)
         {
             onFinished?.Invoke(false);
             return;
@@ -66,24 +89,75 @@ public class YandexPlatformService : IPlatformService
 
         _rewardedBusy = true;
         bool rewarded = false;
+        bool opened = false;
+        bool done = false;
+        Action onOpen = null;
         Action onClose = null;
         Action onError = null;
+        AdWatchdog watchdog = null;
 
+        // Ne olursa olsun yalnızca bir kez ve mutlaka çağrılır: oyun reklam sonrası asla kilitli kalmaz.
         Action<bool> finish = result =>
         {
+            if (done) return;
+            done = true;
+            YG2.onOpenRewardedAdv -= onOpen;
             YG2.onCloseRewardedAdv -= onClose;
             YG2.onErrorRewardedAdv -= onError;
+            if (watchdog != null) watchdog.Stop();
             _rewardedBusy = false;
             onFinished?.Invoke(result);
         };
 
+        onOpen = () => opened = true;
         onClose = () => finish(rewarded);
         onError = () => finish(false);
 
+        YG2.onOpenRewardedAdv += onOpen;
         YG2.onCloseRewardedAdv += onClose;
         YG2.onErrorRewardedAdv += onError;
+
+        watchdog = AdWatchdog.Begin(RewardedOpenTimeout, () => opened, () => finish(false));
         YG2.RewardedAdvShow(RewardedAdId, () => rewarded = true);
     }
+    // Reklam hiç açılmazsa (başka reklam açık, SDK/engelleyici sorunu) bu süre sonunda "izlenmedi" sayılır.
+    private const float RewardedOpenTimeout = 8f;
+
+    /// <summary>Reklam süre içinde açılmazsa geri çağrıyı tetikleyen küçük zamanlayıcı (gerçek zamanlı).</summary>
+    private sealed class AdWatchdog : UnityEngine.MonoBehaviour
+    {
+        private bool _stopped;
+
+        public static AdWatchdog Begin(float timeout, Func<bool> hasOpened, Action onTimeout)
+        {
+            var go = new UnityEngine.GameObject("RewardedAdWatchdog");
+            UnityEngine.Object.DontDestroyOnLoad(go);
+            var w = go.AddComponent<AdWatchdog>();
+            w.StartCoroutine(w.Run(timeout, hasOpened, onTimeout));
+            return w;
+        }
+
+        public void Stop() { _stopped = true; }
+
+        private System.Collections.IEnumerator Run(float timeout, Func<bool> hasOpened, Action onTimeout)
+        {
+            float t = 0f;
+            while (t < timeout)
+            {
+                if (_stopped || hasOpened())
+                {
+                    Destroy(gameObject);
+                    yield break;
+                }
+                t += UnityEngine.Time.unscaledDeltaTime;
+                yield return null;
+            }
+
+            if (!_stopped && !hasOpened()) onTimeout?.Invoke();
+            Destroy(gameObject);
+        }
+    }
+
 
     public void ShowInterstitialAd(Action<bool> onFinished)
     {
@@ -122,10 +196,99 @@ public class YandexPlatformService : IPlatformService
         YG2.InterstitialAdvShow();
     }
 
-    public void SubmitScore(string leaderboardName, int score)
+public void SubmitScore(string leaderboardName, int score)
+    {
+        // Yandex yalnızca giriş yapmış oyuncunun skorunu kabul eder.
+        if (!YG2.player.auth) return;
+
+        if (string.IsNullOrEmpty(leaderboardName)) leaderboardName = LeaderboardDefaultName;
+
+        // Aynı skoru tekrar gönderme.
+        if (!_hasPending && score == _lastSubmittedScore) return;
+
+        // Çok sık istek atma: aralık dolmadıysa en son skoru beklet, süre dolunca gönderilir.
+        if (UnityEngine.Time.realtimeSinceStartup - _lastSubmitTime < SubmitMinInterval)
+        {
+            _hasPending = true;
+            _pendingScore = score;
+            _pendingName = leaderboardName;
+            EnsureFlusher();
+            return;
+        }
+
+        SendScore(leaderboardName, score);
+    }
+
+    private void SendScore(string leaderboardName, int score)
+    {
+        _hasPending = false;
+        _lastSubmitTime = UnityEngine.Time.realtimeSinceStartup;
+        _lastSubmittedScore = score;
+        YG2.SetLeaderboard(leaderboardName, score);
+    }
+
+    internal void FlushPending()
+    {
+        if (!_hasPending) return;
+        if (!YG2.player.auth) { _hasPending = false; return; }
+        if (UnityEngine.Time.realtimeSinceStartup - _lastSubmitTime < SubmitMinInterval) return;
+        if (_pendingScore == _lastSubmittedScore) { _hasPending = false; return; }
+        SendScore(_pendingName, _pendingScore);
+    }
+
+    private void EnsureFlusher()
+    {
+        if (_flusherCreated) return;
+        _flusherCreated = true;
+        var go = new UnityEngine.GameObject("YandexScoreFlusher");
+        UnityEngine.Object.DontDestroyOnLoad(go);
+        go.hideFlags = UnityEngine.HideFlags.HideAndDontSave;
+        go.AddComponent<YandexScoreFlusher>().Init(this);
+    }
+
+    private Action<LBData> _leaderboardHandler;
+
+    public void GetLeaderboard(string leaderboardName, int topCount, int aroundCount, Action<List<LeaderboardEntry>> onLoaded)
     {
         if (string.IsNullOrEmpty(leaderboardName)) leaderboardName = LeaderboardDefaultName;
-        YG2.SetLeaderboard(leaderboardName, score);
+        string targetName = leaderboardName;
+
+        // Yanıtı gelmemiş önceki istek varsa bırakılır; yeni istek onun yerini alır.
+        if (_leaderboardHandler != null) YG2.onGetLeaderboard -= _leaderboardHandler;
+
+        Action<LBData> handler = null;
+        handler = data =>
+        {
+            if (data == null || data.technoName != targetName) return;
+
+            YG2.onGetLeaderboard -= handler;
+            if (_leaderboardHandler == handler) _leaderboardHandler = null;
+
+            var list = new List<LeaderboardEntry>();
+            if (data.players != null && data.entries != InfoYG.NO_DATA)
+            {
+                foreach (LBPlayerData p in data.players)
+                {
+                    if (p == null) continue;
+
+                    bool hidden = string.IsNullOrEmpty(p.name) || p.name == "anonymous" || p.name == InfoYG.ANONYMOUS;
+                    list.Add(new LeaderboardEntry
+                    {
+                        rank = p.rank,
+                        name = hidden ? string.Empty : p.name,
+                        score = p.score,
+                        isPlayer = YG2.player.auth && p.uniqueID == YG2.player.id
+                    });
+                }
+            }
+
+            list.Sort((a, b) => a.rank.CompareTo(b.rank));
+            onLoaded?.Invoke(list);
+        };
+
+        _leaderboardHandler = handler;
+        YG2.onGetLeaderboard += handler;
+        YG2.GetLeaderboard(targetName, Math.Max(1, Math.Min(topCount, 20)), Math.Max(1, Math.Min(aroundCount, 10)), "nonePhoto");
     }
 
     public void SendAnalytics(string eventName, Dictionary<string, string> data = null)
@@ -137,4 +300,20 @@ public class YandexPlatformService : IPlatformService
     public void GameReady() { YG2.GameReadyAPI(); }
     public void GameplayStart() { YG2.GameplayStart(); }
     public void GameplayStop() { YG2.GameplayStop(); }
+}
+
+/// <summary>Aralık yüzünden bekletilen liderlik skorunu süre dolunca gönderir.</summary>
+internal class YandexScoreFlusher : UnityEngine.MonoBehaviour
+{
+    private YandexPlatformService _service;
+
+    public void Init(YandexPlatformService service)
+    {
+        _service = service;
+    }
+
+    private void Update()
+    {
+        if (_service != null) _service.FlushPending();
+    }
 }

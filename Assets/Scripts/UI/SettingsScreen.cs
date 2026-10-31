@@ -51,11 +51,16 @@ public class SettingsScreen : MonoBehaviour
     [SerializeField] private Sprite spriteNormal;
     [SerializeField] private Sprite spriteSelected;
 
+    [Header("Hesap")]
+    [SerializeField] private Button loginButton;
+    [SerializeField] private Localize loginStatus;
+
     private void Awake()
     {
         if (backButton != null) backButton.onClick.AddListener(Close);
         if (musicToggle != null) musicToggle.onValueChanged.AddListener(OnMusicToggled);
         if (sfxToggle != null) sfxToggle.onValueChanged.AddListener(OnSfxToggled);
+        if (loginButton != null) loginButton.onClick.AddListener(OnLoginClicked);
 
         for (int i = 0; languageOptions != null && i < languageOptions.Length; i++)
         {
@@ -90,6 +95,12 @@ public class SettingsScreen : MonoBehaviour
     private void Close()
     {
         gameObject.SetActive(false);
+    }
+
+    private void OnLoginClicked()
+    {
+        // Giriş yalnızca oyuncunun bu düğmeye basmasıyla istenir (Yandex 1.2.1).
+        LoginPrompt.RequestNow(Refresh);
     }
 
     private void OnMusicToggled(bool enabled)
@@ -155,6 +166,10 @@ public class SettingsScreen : MonoBehaviour
         CameraModeSwitcher.Mode cameraMode = CurrentCameraMode();
         for (int i = 0; cameraOptions != null && i < cameraOptions.Length && i < CameraOrder.Length; i++)
             ApplyOption(cameraOptions[i], CameraOrder[i] == cameraMode);
+
+        bool authorized = PlatformService.Current != null && PlatformService.Current.IsAuthorized;
+        if (loginButton != null) loginButton.gameObject.SetActive(!authorized);
+        if (loginStatus != null) loginStatus.SetKey(authorized ? "ui.logged_in" : "ui.login_hint");
     }
 
     private static CameraModeSwitcher.Mode CurrentCameraMode()

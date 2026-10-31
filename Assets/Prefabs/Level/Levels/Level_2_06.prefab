@@ -22646,7 +22646,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MovingCarPath
   pathType: 0
-  speed: 12
+  speed: 9
   circleCenter: {x: 5.5, y: 0.0000004808253}
   circleRadius: 5.5
   startAngleDeg: 180
@@ -28734,7 +28734,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7042465228155224513, guid: 263452da9e8272c49acde91889923762, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 12.065
+      value: 12.47
       objectReference: {fileID: 0}
     - target: {fileID: 7042465228155224513, guid: 263452da9e8272c49acde91889923762, type: 3}
       propertyPath: m_LocalPosition.y
@@ -30672,7 +30672,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MovingCarPath
   pathType: 0
-  speed: 12
+  speed: 9
   circleCenter: {x: 5.5, y: 0.0000004808253}
   circleRadius: 5.5
   startAngleDeg: 180
@@ -52361,7 +52361,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7042465228155224513, guid: 263452da9e8272c49acde91889923762, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -69.95496
+      value: -69.797
       objectReference: {fileID: 0}
     - target: {fileID: 7042465228155224513, guid: 263452da9e8272c49acde91889923762, type: 3}
       propertyPath: m_LocalRotation.w

@@ -39,6 +39,12 @@ public struct LevelResult
 
     /// <summary>Mükemmel park mı? (Park anında düz ve çizgilerin içinde; yalnızca ödül şartı.) Başarısız seviyede false.</summary>
     public bool perfectPark;
+
+    /// <summary>Seviyenin sıralı numarası (1 tabanlı, sınıftan bağımsız). Ödül çarpan kademeleri bunu kullanır.</summary>
+    public int levelNumber;
+
+    /// <summary>Bu bitişten önce kayıtlı en iyi yıldız (0 = seviye ilk kez bitiyor). Tekrar oynama ödül indirimi bunu kullanır.</summary>
+    public int previousBestStars;
 }
 
 /// <summary>
@@ -511,6 +517,8 @@ public class LevelManager : MonoBehaviour
         int collisions = tracker != null ? tracker.CollisionCount : 0;
         int stars = success && tracker != null ? tracker.Stars : 0;
         bool perfect = success && target != null && target.IsPerfect;
+        // RecordLevelResult en iyi yıldızı güncellemeden ÖNCE okunmalı (tekrar oynama ödülü için).
+        int previousBest = success ? SaveManager.GetStars(CurrentLevel) : 0;
 
         if (tracker != null) tracker.SetCounting(false);
         if (carInput != null) carInput.InputEnabled = false;
@@ -525,7 +533,9 @@ public class LevelManager : MonoBehaviour
             collisions = collisions,
             elapsedSeconds = ElapsedSeconds,
             continuesUsed = continuesUsed,
-            perfectPark = perfect
+            perfectPark = perfect,
+            levelNumber = CurrentIndex + 1,
+            previousBestStars = previousBest
         };
 
         if (!success)

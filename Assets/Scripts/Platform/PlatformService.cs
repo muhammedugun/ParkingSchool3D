@@ -2,6 +2,15 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
+/// <summary>Liderlik tablosundaki tek satır (platformdan bağımsız).</summary>
+public struct LeaderboardEntry
+{
+    public int rank;
+    public string name;      // Gizli oyuncular için boş olabilir (ekran yerelleştirilmiş ad gösterir).
+    public int score;
+    public bool isPlayer;    // Bu satır şu anki oyuncu mu?
+}
+
 /// <summary>
 /// Platform katmanının (Yandex Games) tek giriş arayüzü (Yapılacaklar 11.2).
 /// Oyun kodu Yandex SDK'sını doğrudan çağırmaz, yalnızca <see cref="PlatformService.Current"/> üzerinden bu arayüzü kullanır.
@@ -35,6 +44,13 @@ public interface IPlatformService
 
     /// <summary>Liderlik tablosuna skor gönderir (oyuncu girişliyse).</summary>
     void SubmitScore(string leaderboardName, int score);
+
+    /// <summary>
+    /// Liderlik tablosunu çeker: ilk <paramref name="topCount"/> oyuncu ve (girişliyse) oyuncunun çevresindeki <paramref name="aroundCount"/> kişi.
+    /// Sonuç sıra numarasına göre sıralı gelir. Veri yoksa boş liste verilir. Geri çağrı mümkünse tek kez çağrılır; ağ hatasında hiç çağrılmayabilir
+    /// (çağıran taraf zaman aşımı koymalıdır).
+    /// </summary>
+    void GetLeaderboard(string leaderboardName, int topCount, int aroundCount, Action<List<LeaderboardEntry>> onLoaded);
 
     /// <summary>Analitik olayı gönderir (Metrica).</summary>
     void SendAnalytics(string eventName, Dictionary<string, string> data = null);

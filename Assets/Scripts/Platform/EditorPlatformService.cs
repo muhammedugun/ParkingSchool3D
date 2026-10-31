@@ -10,17 +10,21 @@ using UnityEngine;
 public class EditorPlatformService : IPlatformService
 {
     private readonly MockRewardedAdProvider _rewarded = new MockRewardedAdProvider();
+    /// <summary>Editörde "giriş yapılmış" durumunu denemek için. Başlangıçta false; RequestLogin çağrısı true yapar.</summary>
+    public static bool FakeAuthorized;
+
 
     public bool IsReady => true;
 
     public ISaveStorage CloudSaveStorage => null;
     public ILanguageDetector LanguageDetector => null;
 
-    public bool IsAuthorized => false;
+    public bool IsAuthorized => FakeAuthorized;
 
     public void RequestLogin(Action onLoggedIn)
     {
         Debug.Log("[Platform/Editör] Giriş isteği (sahte): başarılı sayıldı.");
+        FakeAuthorized = true;
         onLoggedIn?.Invoke();
     }
 
@@ -38,6 +42,29 @@ public class EditorPlatformService : IPlatformService
     public void SubmitScore(string leaderboardName, int score)
     {
         Debug.Log("[Platform/Editör] Skor gönderildi: " + leaderboardName + " = " + score);
+    }
+
+    public void GetLeaderboard(string leaderboardName, int topCount, int aroundCount, Action<List<LeaderboardEntry>> onLoaded)
+    {
+        // Sahte veri: ekran düzenini ve boş/dolu durumlarını editörde denemek için.
+        string[] names = { "Alex", "Mira", "Deniz", "Sasha", "Kemal", "Olga", "Emre", "Nina", "Burak", "Lena" };
+        var list = new List<LeaderboardEntry>();
+        int count = Mathf.Clamp(topCount, 1, names.Length);
+        for (int i = 0; i < count; i++)
+        {
+            list.Add(new LeaderboardEntry { rank = i + 1, name = names[i], score = 180 - i * 13, isPlayer = false });
+        }
+
+        if (IsAuthorized)
+        {
+            // Oyuncu ilk 10'un dışında: çevresindeki sıralarla (13-14-15) birlikte gelir.
+            list.Add(new LeaderboardEntry { rank = 13, name = "Zeynep", score = 98, isPlayer = false });
+            list.Add(new LeaderboardEntry { rank = 14, name = "Sen", score = 95, isPlayer = true });
+            list.Add(new LeaderboardEntry { rank = 15, name = "Igor", score = 91, isPlayer = false });
+        }
+
+        Debug.Log("[Platform/Editör] Liderlik tablosu (sahte) istendi: " + leaderboardName);
+        onLoaded?.Invoke(list);
     }
 
     public void SendAnalytics(string eventName, Dictionary<string, string> data = null)

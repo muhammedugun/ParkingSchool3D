@@ -149,5 +149,5 @@ MonoBehaviour:
   uiVolume: 0.7
   timerTick: {fileID: 8300000, guid: d8854dcce22ed6d47b52052e5d108755, type: 3}
   timerTickVolume: 0.6
-  menuMusic: {fileID: 8300000, guid: d71261396a6c0894f9eb9c21f1272bc1, type: 3}
+  menuMusic: {fileID: 8300000, guid: bfa4dce3144134646877c9457ade2446, type: 3}
   menuMusicFadeSeconds: 1
