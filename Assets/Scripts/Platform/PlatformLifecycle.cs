@@ -2,12 +2,12 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 /// <summary>
-/// Yandex oyun yaşam döngüsü olaylarını gönderir (Yapılacaklar 11.6). Sahneye bir şey koymak gerekmez; oyun başlarken kurulur.
+/// Platform oyun yaşam döngüsü olaylarını gönderir (Yapılacaklar 11.6). Sahneye bir şey koymak gerekmez; oyun başlarken kurulur.
 ///  - Game Ready: Bootstrap sahnesi bittikten sonra ilk gerçek sahne (menü ya da seviye) yüklenince bir kez gönderilir.
-///    (Yandex'e "yüklendim, oynanabilirim" demenin doğru anı budur; bu yüzden YG2'nin otomatik GameReady ayarı kapalıdır.)
+///    (Platforma "yüklendim, oynanabilirim" demenin doğru anı budur.)
 ///  - Gameplay Start/Stop: seviye OYNANIYORKEN başlar; menü, duraklatma paneli, seviye sonu/başarısızlık,
 ///    reklam ve sekme arka planda iken durur. Karar her karede <see cref="ShouldBePlaying"/> ile verilir.
-///  - Duraklat/devam: Yandex SDK'nın duraklat/devam olayı <see cref="YandexPlatformService"/> içinde FocusPause'a bağlanır.
+///  - Duraklat/devam: Platformun duraklat/devam olayı <see cref="BridgePlatformService"/> içinde FocusPause'a bağlanır.
 /// </summary>
 [DisallowMultipleComponent]
 public class PlatformLifecycle : MonoBehaviour

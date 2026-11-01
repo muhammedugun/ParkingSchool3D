@@ -1,0 +1,3378 @@
+{
+    "TotalBuildSizeBytes": 0,
+    "DataMode": "DependenciesFallback",
+    "HasData": true,
+    "TrackedAssetCount": 480,
+    "TrackedBytes": 81013366,
+    "StatusMessage": "Build: Cancelled | Total: 0 B | Mode: DependenciesFallback | Tracked: 480",
+    "BuildTargetName": "WebGL",
+    "BuildTimeSeconds": 10.949161799999999,
+    "BuildSucceeded": false,
+    "UsedBuildReport": true,
+    "PackedGroupsCount": 0,
+    "EmptyPathsCount": 0,
+    "ModeDiagnostics": "PackedAssets rejected: BuildReport.packedAssets is null or empty (Length=0). WebGL builds may not provide per-asset packed sizes. | Used DependenciesFallback.",
+    "SavedAt": "2026-11-01T13:12:54.4532298+03:00",
+    "Assets": [
+        {
+            "Path": "Assets/Prefabs/Level/Levels/Level_2_08.prefab",
+            "SizeBytes": 3247745,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Levels/Level_2_20.prefab",
+            "SizeBytes": 3150310,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Levels/Level_2_09.prefab",
+            "SizeBytes": 2681759,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Levels/Level_2_10.prefab",
+            "SizeBytes": 2592179,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Levels/Level_2_06.prefab",
+            "SizeBytes": 2588837,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Levels/Level_2_07.prefab",
+            "SizeBytes": 2511904,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Levels/Level_2_02.prefab",
+            "SizeBytes": 2355672,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Fonts/Rubik-Medium SDF.asset",
+            "SizeBytes": 2209398,
+            "TypeName": "TMP_FontAsset",
+            "Category": "Fonts",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Fonts/Rubik-ExtraBold SDF.asset",
+            "SizeBytes": 2209316,
+            "TypeName": "TMP_FontAsset",
+            "Category": "Fonts",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Fonts/Rubik-Bold SDF.asset",
+            "SizeBytes": 2209004,
+            "TypeName": "TMP_FontAsset",
+            "Category": "Fonts",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Levels/Level_2_03.prefab",
+            "SizeBytes": 2151929,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Levels/Level_2_05.prefab",
+            "SizeBytes": 2074219,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Levels/Level_2_16.prefab",
+            "SizeBytes": 2056944,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Levels/Level_2_01.prefab",
+            "SizeBytes": 2044929,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Levels/Level_2_19.prefab",
+            "SizeBytes": 1817281,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Levels/Level_2_11.prefab",
+            "SizeBytes": 1780334,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Levels/Level_2_15.prefab",
+            "SizeBytes": 1763386,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Scenes/MainMenu.unity",
+            "SizeBytes": 1708381,
+            "TypeName": "SceneAsset",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Levels/Level_1_18.prefab",
+            "SizeBytes": 1698746,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Levels/Level_2_12.prefab",
+            "SizeBytes": 1588095,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Levels/Level_1_15.prefab",
+            "SizeBytes": 1422362,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Levels/Level_1_17.prefab",
+            "SizeBytes": 1367323,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Levels/Level_1_20.prefab",
+            "SizeBytes": 1353112,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Levels/Level_2_17.prefab",
+            "SizeBytes": 1346387,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Levels/Level_1_10.prefab",
+            "SizeBytes": 1309419,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Levels/Level_2_13.prefab",
+            "SizeBytes": 1293922,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Levels/Level_1_16.prefab",
+            "SizeBytes": 1278764,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Levels/Level_2_14.prefab",
+            "SizeBytes": 1272283,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Levels/Level_2_04.prefab",
+            "SizeBytes": 1185461,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Levels/Level_2_18.prefab",
+            "SizeBytes": 1177249,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Levels/Level_1_03.prefab",
+            "SizeBytes": 1159292,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Levels/Level_1_05.prefab",
+            "SizeBytes": 1154970,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Levels/Level_1_07.prefab",
+            "SizeBytes": 1140885,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Levels/Level_1_11.prefab",
+            "SizeBytes": 1130861,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Levels/Level_1_13.prefab",
+            "SizeBytes": 1128954,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Levels/Level_1_12.prefab",
+            "SizeBytes": 1024572,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Levels/Level_1_06.prefab",
+            "SizeBytes": 1019280,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Levels/Level_1_08.prefab",
+            "SizeBytes": 992830,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Levels/Level_1_14.prefab",
+            "SizeBytes": 988725,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Levels/Level_1_04.prefab",
+            "SizeBytes": 890465,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Levels/Level_1_09.prefab",
+            "SizeBytes": 890214,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Levels/Level_1_19.prefab",
+            "SizeBytes": 835699,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Packages/com.unity.render-pipelines.core/Editor/Icons/Processed/d_Volume Icon.asset",
+            "SizeBytes": 700115,
+            "TypeName": "Texture2D",
+            "Category": "Textures",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Fonts/NotoSans/NotoSans-Bold.ttf",
+            "SizeBytes": 631484,
+            "TypeName": "Font",
+            "Category": "Fonts",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Fonts/NotoSans/NotoSans-Regular.ttf",
+            "SizeBytes": 621572,
+            "TypeName": "Font",
+            "Category": "Fonts",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Levels/Level_1_01.prefab",
+            "SizeBytes": 408152,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Levels/Level_1_02.prefab",
+            "SizeBytes": 373002,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Audio/Engine/Engine_Vanto_Loop.wav",
+            "SizeBytes": 349158,
+            "TypeName": "AudioClip",
+            "Category": "Audio",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Audio/Engine/Engine_Pixi_Loop.wav",
+            "SizeBytes": 345084,
+            "TypeName": "AudioClip",
+            "Category": "Audio",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Packages/com.unity.ugui/Runtime/TMP/TextMeshProUGUI.cs",
+            "SizeBytes": 288215,
+            "TypeName": "MonoScript",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Packages/com.unity.ugui/Runtime/TMP/TMP_FontAsset.cs",
+            "SizeBytes": 160564,
+            "TypeName": "MonoScript",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/UI/GarageScreen.prefab",
+            "SizeBytes": 142022,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/CarKit/Models/FBX format/suv.fbx",
+            "SizeBytes": 135104,
+            "TypeName": "GameObject",
+            "Category": "Models",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/CarKit/Models/FBX format/delivery.fbx",
+            "SizeBytes": 134544,
+            "TypeName": "GameObject",
+            "Category": "Models",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Packages/com.unity.inputsystem/InputSystem/Runtime/Plugins/UI/InputSystemUIInputModule.cs",
+            "SizeBytes": 128482,
+            "TypeName": "MonoScript",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/CarKit/Models/FBX format/sedan-sports.fbx",
+            "SizeBytes": 120400,
+            "TypeName": "GameObject",
+            "Category": "Models",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/UI/TutorialHints.prefab",
+            "SizeBytes": 118340,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/UI/MainMenuScreen.prefab",
+            "SizeBytes": 117020,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/CarKit/Models/FBX format/hatchback-sports.fbx",
+            "SizeBytes": 116032,
+            "TypeName": "GameObject",
+            "Category": "Models",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/CarKit/Models/FBX format/van.fbx",
+            "SizeBytes": 115488,
+            "TypeName": "GameObject",
+            "Category": "Models",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/CarKit/Models/FBX format/suv-luxury.fbx",
+            "SizeBytes": 115472,
+            "TypeName": "GameObject",
+            "Category": "Models",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/CarKit/Models/FBX format/taxi.fbx",
+            "SizeBytes": 115344,
+            "TypeName": "GameObject",
+            "Category": "Models",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/CarKit/Models/FBX format/sedan.fbx",
+            "SizeBytes": 114272,
+            "TypeName": "GameObject",
+            "Category": "Models",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/kenney_city-kit-commercial_2.1/building-l.fbx",
+            "SizeBytes": 110864,
+            "TypeName": "GameObject",
+            "Category": "Models",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Packages/com.unity.ugui/Editor Resources/Gizmos/TMP - Font Asset Icon.psd",
+            "SizeBytes": 103962,
+            "TypeName": "Texture2D",
+            "Category": "Textures",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Scenes/Game.unity",
+            "SizeBytes": 99060,
+            "TypeName": "SceneAsset",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/CityKitCommercial/Models/FBX format/building-k.fbx",
+            "SizeBytes": 98816,
+            "TypeName": "GameObject",
+            "Category": "Models",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/kenney_city-kit-commercial_2.1/building-k.fbx",
+            "SizeBytes": 98816,
+            "TypeName": "GameObject",
+            "Category": "Models",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/ParticlePack/PNG (Transparent)/spark_01.png",
+            "SizeBytes": 95070,
+            "TypeName": "Texture2D",
+            "Category": "Textures",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/UI/SettingsScreen.prefab",
+            "SizeBytes": 94599,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/UI/AchievementsScreen.prefab",
+            "SizeBytes": 89885,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Packages/com.unity.ugui/Editor Resources/Gizmos/TMP - Text Component Icon.psd",
+            "SizeBytes": 89826,
+            "TypeName": "Texture2D",
+            "Category": "Textures",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/UI/ClassSelectScreen.prefab",
+            "SizeBytes": 87875,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/UI/HUD.prefab",
+            "SizeBytes": 86168,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Audio/Engine/Engine_Stop.wav",
+            "SizeBytes": 82070,
+            "TypeName": "AudioClip",
+            "Category": "Audio",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Packages/com.unity.ugui/Runtime/UGUI/UI/Core/Image.cs",
+            "SizeBytes": 79933,
+            "TypeName": "MonoScript",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/kenney_city-kit-commercial_2.1/building-g.fbx",
+            "SizeBytes": 73536,
+            "TypeName": "GameObject",
+            "Category": "Models",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/kenney_city-kit-commercial_2.1/building-skyscraper-d.fbx",
+            "SizeBytes": 73200,
+            "TypeName": "GameObject",
+            "Category": "Models",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/kenney_city-kit-commercial_2.1/building-skyscraper-c.fbx",
+            "SizeBytes": 69344,
+            "TypeName": "GameObject",
+            "Category": "Models",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/UI/LevelEndScreen.prefab",
+            "SizeBytes": 66104,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/kenney_city-kit-commercial_2.1/building-e.fbx",
+            "SizeBytes": 64192,
+            "TypeName": "GameObject",
+            "Category": "Models",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/CityKitCommercial/Models/FBX format/building-e.fbx",
+            "SizeBytes": 64192,
+            "TypeName": "GameObject",
+            "Category": "Models",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/kenney_city-kit-commercial_2.1/building-skyscraper-b.fbx",
+            "SizeBytes": 63296,
+            "TypeName": "GameObject",
+            "Category": "Models",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/UI/LeaderboardScreen.prefab",
+            "SizeBytes": 60210,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Sprites/CarIcons/CarIcon_pixi.png",
+            "SizeBytes": 59827,
+            "TypeName": "Texture2D",
+            "Category": "Textures",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/kenney_city-kit-commercial_2.1/building-skyscraper-a.fbx",
+            "SizeBytes": 56832,
+            "TypeName": "GameObject",
+            "Category": "Models",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/kenney_city-kit-commercial_2.1/building-d.fbx",
+            "SizeBytes": 56320,
+            "TypeName": "GameObject",
+            "Category": "Models",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Packages/com.unity.ugui/Runtime/UGUI/UI/Core/ScrollRect.cs",
+            "SizeBytes": 56304,
+            "TypeName": "MonoScript",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Pieces/Meshes/Fence_Metal_5m.asset",
+            "SizeBytes": 53832,
+            "TypeName": "Mesh",
+            "Category": "Meshes",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/kenney_city-kit-commercial_2.1/building-skyscraper-e.fbx",
+            "SizeBytes": 51616,
+            "TypeName": "GameObject",
+            "Category": "Models",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/CityKitRoads/Models/FBX format/dumpster.fbx",
+            "SizeBytes": 49744,
+            "TypeName": "GameObject",
+            "Category": "Models",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/NatureKit/Models/FBX format/tree_oak.fbx",
+            "SizeBytes": 45836,
+            "TypeName": "GameObject",
+            "Category": "Models",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Packages/com.unity.render-pipelines.universal/Runtime/UniversalAdditionalCameraData.cs",
+            "SizeBytes": 45654,
+            "TypeName": "MonoScript",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/kenney_holiday-kit/rocks-medium.fbx",
+            "SizeBytes": 45408,
+            "TypeName": "GameObject",
+            "Category": "Models",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/kenney_holiday-kit/rocks-small.fbx",
+            "SizeBytes": 45072,
+            "TypeName": "GameObject",
+            "Category": "Models",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/kenney_graveyard-kit_5.0/trunk-long.fbx",
+            "SizeBytes": 45008,
+            "TypeName": "GameObject",
+            "Category": "Models",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/kenney_platformer-kit/flowers-tall.fbx",
+            "SizeBytes": 43888,
+            "TypeName": "GameObject",
+            "Category": "Models",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/RacingKit/Models/FBX format/flagGreen.fbx",
+            "SizeBytes": 43536,
+            "TypeName": "GameObject",
+            "Category": "Models",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/RacingKit/Models/FBX format/flagRed.fbx",
+            "SizeBytes": 43520,
+            "TypeName": "GameObject",
+            "Category": "Models",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/NatureKit/Models/FBX format/tree_palmTall.fbx",
+            "SizeBytes": 42577,
+            "TypeName": "GameObject",
+            "Category": "Models",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/NatureKit/Models/FBX format/tree_palmShort.fbx",
+            "SizeBytes": 42538,
+            "TypeName": "GameObject",
+            "Category": "Models",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/kenney_holiday-kit/tree-snow-b.fbx",
+            "SizeBytes": 42048,
+            "TypeName": "GameObject",
+            "Category": "Models",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/RacingKit/Models/FBX format/lightPostModern.fbx",
+            "SizeBytes": 41680,
+            "TypeName": "GameObject",
+            "Category": "Models",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/NatureKit/Models/FBX format/log.fbx",
+            "SizeBytes": 40987,
+            "TypeName": "GameObject",
+            "Category": "Models",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/kenney_graveyard-kit_5.0/trunk.fbx",
+            "SizeBytes": 40896,
+            "TypeName": "GameObject",
+            "Category": "Models",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/kenney_holiday-kit/tree-snow-a.fbx",
+            "SizeBytes": 40896,
+            "TypeName": "GameObject",
+            "Category": "Models",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/kenney_modular-cave-kit_1.0/template-detail.fbx",
+            "SizeBytes": 38976,
+            "TypeName": "GameObject",
+            "Category": "Models",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/kenney_platformer-kit/flowers.fbx",
+            "SizeBytes": 35392,
+            "TypeName": "GameObject",
+            "Category": "Models",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Pieces/Barriers/Barrier_Moving_Striped_3m.prefab",
+            "SizeBytes": 35151,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/kenney_mini-forest_1.0/stones.fbx",
+            "SizeBytes": 34064,
+            "TypeName": "GameObject",
+            "Category": "Models",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/CityKitSuburban/Models/FBX format/planter.fbx",
+            "SizeBytes": 33792,
+            "TypeName": "GameObject",
+            "Category": "Models",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Cars/Car_Vanto.prefab",
+            "SizeBytes": 31091,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/NatureKit/Models/FBX format/tree_default.fbx",
+            "SizeBytes": 30945,
+            "TypeName": "GameObject",
+            "Category": "Models",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/kenney_holiday-kit/snow-flat.fbx",
+            "SizeBytes": 30768,
+            "TypeName": "GameObject",
+            "Category": "Models",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/kenney_holiday-kit/snow-pile.fbx",
+            "SizeBytes": 30368,
+            "TypeName": "GameObject",
+            "Category": "Models",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/CarKit/Models/FBX format/cone.fbx",
+            "SizeBytes": 30144,
+            "TypeName": "GameObject",
+            "Category": "Models",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/RetroUrbanKit/Models/detail-bench.fbx",
+            "SizeBytes": 30080,
+            "TypeName": "GameObject",
+            "Category": "Models",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/NatureKit/Models/FBX format/cactus_tall.fbx",
+            "SizeBytes": 29991,
+            "TypeName": "GameObject",
+            "Category": "Models",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Scripts/Car/CarBodyMotion.cs",
+            "SizeBytes": 29506,
+            "TypeName": "MonoScript",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/CarKit/Models/FBX format/box.fbx",
+            "SizeBytes": 29392,
+            "TypeName": "GameObject",
+            "Category": "Models",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/UI/LevelFailedScreen.prefab",
+            "SizeBytes": 29069,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/NatureKit/Models/FBX format/cactus_short.fbx",
+            "SizeBytes": 28629,
+            "TypeName": "GameObject",
+            "Category": "Models",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/kenney_watercraft-pack/cargo-container-b.fbx",
+            "SizeBytes": 28544,
+            "TypeName": "GameObject",
+            "Category": "Models",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/kenney_city-kit-commercial_2.1/detail-awning.fbx",
+            "SizeBytes": 28528,
+            "TypeName": "GameObject",
+            "Category": "Models",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Cars/Car_Pixi.prefab",
+            "SizeBytes": 28428,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/CityKitRoads/Models/FBX format/road-sign-street.fbx",
+            "SizeBytes": 28160,
+            "TypeName": "GameObject",
+            "Category": "Models",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/CityKitRoads/Models/FBX format/construction-barrier.fbx",
+            "SizeBytes": 28112,
+            "TypeName": "GameObject",
+            "Category": "Models",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/kenney_modular-cave-kit_1.0/Textures/colormap.png",
+            "SizeBytes": 27782,
+            "TypeName": "Texture2D",
+            "Category": "Textures",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/CityKitRoads/Models/FBX format/road-sign-stop.fbx",
+            "SizeBytes": 27264,
+            "TypeName": "GameObject",
+            "Category": "Models",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Scripts/Level/ParkingTarget.cs",
+            "SizeBytes": 27264,
+            "TypeName": "MonoScript",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/CityKitRoads/Models/FBX format/light-square.fbx",
+            "SizeBytes": 26832,
+            "TypeName": "GameObject",
+            "Category": "Models",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/kenney_city-kit-commercial_2.1/detail-parasol-a.fbx",
+            "SizeBytes": 26608,
+            "TypeName": "GameObject",
+            "Category": "Models",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/kenney_tower-defense-kit/snow-tile-wide-straight.fbx",
+            "SizeBytes": 26528,
+            "TypeName": "GameObject",
+            "Category": "Models",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Pieces/Meshes/Barrier_Striped_3m.asset",
+            "SizeBytes": 23796,
+            "TypeName": "Mesh",
+            "Category": "Meshes",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Packages/com.unity.render-pipelines.universal/Shaders/Lit.shader",
+            "SizeBytes": 22877,
+            "TypeName": "Shader",
+            "Category": "Shaders",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Scripts/Audio/CarEngineAudio.cs",
+            "SizeBytes": 22553,
+            "TypeName": "MonoScript",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Decor/Meshes/Decor_FlagPole_Green_Cloth.asset",
+            "SizeBytes": 22318,
+            "TypeName": "Mesh",
+            "Category": "Meshes",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Decor/Meshes/Decor_FlagPole_Red_Cloth.asset",
+            "SizeBytes": 22316,
+            "TypeName": "Mesh",
+            "Category": "Meshes",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Scripts/Level/LevelManager.cs",
+            "SizeBytes": 22064,
+            "TypeName": "MonoScript",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/NatureKit/Models/FBX format/tree_small.fbx",
+            "SizeBytes": 21554,
+            "TypeName": "GameObject",
+            "Category": "Models",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/NatureKit/Models/FBX format/tree_simple.fbx",
+            "SizeBytes": 21511,
+            "TypeName": "GameObject",
+            "Category": "Models",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Quaternius/StreetPack/Sign_NoParking.fbx",
+            "SizeBytes": 21308,
+            "TypeName": "GameObject",
+            "Category": "Models",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Pieces/Meshes/Barrier_Striped_2m.asset",
+            "SizeBytes": 20966,
+            "TypeName": "Mesh",
+            "Category": "Meshes",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Packages/com.unity.ugui/Runtime/UGUI/EventSystem/EventSystem.cs",
+            "SizeBytes": 20821,
+            "TypeName": "MonoScript",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Packages/com.unity.ugui/Runtime/UGUI/UI/Core/Layout/CanvasScaler.cs",
+            "SizeBytes": 20758,
+            "TypeName": "MonoScript",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Scripts/Car/CarController.cs",
+            "SizeBytes": 20349,
+            "TypeName": "MonoScript",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Packages/com.unity.ugui/Runtime/UGUI/UI/Core/Scrollbar.cs",
+            "SizeBytes": 20059,
+            "TypeName": "MonoScript",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Materials/Level/Tex_Brick.png",
+            "SizeBytes": 19576,
+            "TypeName": "Texture2D",
+            "Category": "Textures",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Scripts/Car/CollisionFeedback.cs",
+            "SizeBytes": 19066,
+            "TypeName": "MonoScript",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Scripts/Level/MovingCarPath.cs",
+            "SizeBytes": 19064,
+            "TypeName": "MonoScript",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/UI/Panel.prefab",
+            "SizeBytes": 18564,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Scripts/UI/TutorialHints.cs",
+            "SizeBytes": 18108,
+            "TypeName": "MonoScript",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/GameIcons/PNG/White/2x/gear.png",
+            "SizeBytes": 16228,
+            "TypeName": "Texture2D",
+            "Category": "Textures",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/GameIconsExpansion/PNG/White/2x/coin.png",
+            "SizeBytes": 16174,
+            "TypeName": "Texture2D",
+            "Category": "Textures",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Decor/Meshes/Decor_Bush_Small.asset",
+            "SizeBytes": 16007,
+            "TypeName": "Mesh",
+            "Category": "Meshes",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Decor/Meshes/Decor_Bush_Large.asset",
+            "SizeBytes": 16003,
+            "TypeName": "Mesh",
+            "Category": "Meshes",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Decor/Meshes/Decor_Bush.asset",
+            "SizeBytes": 15995,
+            "TypeName": "Mesh",
+            "Category": "Meshes",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/GameIcons/PNG/White/2x/return.png",
+            "SizeBytes": 15821,
+            "TypeName": "Texture2D",
+            "Category": "Textures",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Packages/com.unity.render-pipelines.core/Runtime/Volume/VolumeProfile.cs",
+            "SizeBytes": 15784,
+            "TypeName": "MonoScript",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/GameIcons/PNG/White/2x/checkmark.png",
+            "SizeBytes": 15751,
+            "TypeName": "Texture2D",
+            "Category": "Textures",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/GameIcons/PNG/White/2x/medal1.png",
+            "SizeBytes": 15731,
+            "TypeName": "Texture2D",
+            "Category": "Textures",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Scripts/UI/GarageScreen.cs",
+            "SizeBytes": 15715,
+            "TypeName": "MonoScript",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/GameIcons/PNG/White/2x/star.png",
+            "SizeBytes": 15648,
+            "TypeName": "Texture2D",
+            "Category": "Textures",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/GameIcons/PNG/White/2x/shoppingCart.png",
+            "SizeBytes": 15518,
+            "TypeName": "Texture2D",
+            "Category": "Textures",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/GameIcons/PNG/White/2x/video.png",
+            "SizeBytes": 15421,
+            "TypeName": "Texture2D",
+            "Category": "Textures",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/GameIcons/PNG/White/2x/next.png",
+            "SizeBytes": 15389,
+            "TypeName": "Texture2D",
+            "Category": "Textures",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/GameIcons/PNG/White/2x/previous.png",
+            "SizeBytes": 15366,
+            "TypeName": "Texture2D",
+            "Category": "Textures",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/GameIcons/PNG/White/2x/arrowDown.png",
+            "SizeBytes": 15328,
+            "TypeName": "Texture2D",
+            "Category": "Textures",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Scripts/UI/HudController.cs",
+            "SizeBytes": 15294,
+            "TypeName": "MonoScript",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/GameIcons/PNG/White/2x/trophy.png",
+            "SizeBytes": 15290,
+            "TypeName": "Texture2D",
+            "Category": "Textures",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/GameIcons/PNG/White/2x/locked.png",
+            "SizeBytes": 15262,
+            "TypeName": "Texture2D",
+            "Category": "Textures",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/GameIcons/PNG/White/2x/arrowUp.png",
+            "SizeBytes": 15229,
+            "TypeName": "Texture2D",
+            "Category": "Textures",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/GameIcons/PNG/White/2x/home.png",
+            "SizeBytes": 15222,
+            "TypeName": "Texture2D",
+            "Category": "Textures",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/GameIcons/PNG/White/2x/pause.png",
+            "SizeBytes": 15197,
+            "TypeName": "Texture2D",
+            "Category": "Textures",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/GameIcons/PNG/White/2x/leaderboardsSimple.png",
+            "SizeBytes": 15098,
+            "TypeName": "Texture2D",
+            "Category": "Textures",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/UI/Toggle.prefab",
+            "SizeBytes": 14945,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/UI/Button_Yellow.prefab",
+            "SizeBytes": 14710,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/UI/Button_Green.prefab",
+            "SizeBytes": 14703,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/UI/Button_Red.prefab",
+            "SizeBytes": 14700,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/UI/Button_Blue.prefab",
+            "SizeBytes": 14697,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Scripts/Level/UpperFloorOcclusion.cs",
+            "SizeBytes": 14567,
+            "TypeName": "MonoScript",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Decor/Buildings/Decor_School.prefab",
+            "SizeBytes": 14386,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Packages/com.unity.ugui/Runtime/UGUI/UI/Core/Layout/GridLayoutGroup.cs",
+            "SizeBytes": 14176,
+            "TypeName": "MonoScript",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Packages/com.unity.render-pipelines.universal/Runtime/Overrides/Tonemapping.cs",
+            "SizeBytes": 14074,
+            "TypeName": "MonoScript",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Packages/com.unity.ugui/Runtime/UGUI/UI/Core/GraphicRaycaster.cs",
+            "SizeBytes": 13975,
+            "TypeName": "MonoScript",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Scripts/Level/LevelMetrics.cs",
+            "SizeBytes": 13178,
+            "TypeName": "MonoScript",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Scripts/UI/LevelEndController.cs",
+            "SizeBytes": 12983,
+            "TypeName": "MonoScript",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/kenney_holiday-kit/Textures/colormap.png",
+            "SizeBytes": 12777,
+            "TypeName": "Texture2D",
+            "Category": "Textures",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Packages/com.unity.render-pipelines.universal/Runtime/Overrides/Bloom.cs",
+            "SizeBytes": 12457,
+            "TypeName": "MonoScript",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Packages/com.unity.render-pipelines.universal/Shaders/Particles/ParticlesUnlit.shader",
+            "SizeBytes": 12430,
+            "TypeName": "Shader",
+            "Category": "Shaders",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Materials/Cars/Paints/CarColormap_Teal.png",
+            "SizeBytes": 12387,
+            "TypeName": "Texture2D",
+            "Category": "Textures",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Materials/Cars/Paints/CarColormap_Purple.png",
+            "SizeBytes": 12378,
+            "TypeName": "Texture2D",
+            "Category": "Textures",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Materials/Cars/Paints/CarColormap_Blue.png",
+            "SizeBytes": 12372,
+            "TypeName": "Texture2D",
+            "Category": "Textures",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/CarKit/Models/FBX format/Textures/colormap.png",
+            "SizeBytes": 12371,
+            "TypeName": "Texture2D",
+            "Category": "Textures",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Materials/Cars/Paints/CarColormap_Gray.png",
+            "SizeBytes": 12360,
+            "TypeName": "Texture2D",
+            "Category": "Textures",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Materials/Cars/Paints/CarColormap_White.png",
+            "SizeBytes": 12333,
+            "TypeName": "Texture2D",
+            "Category": "Textures",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Materials/Cars/Paints/CarColormap_Orange.png",
+            "SizeBytes": 12324,
+            "TypeName": "Texture2D",
+            "Category": "Textures",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Materials/Cars/Paints/CarColormap_Red.png",
+            "SizeBytes": 12322,
+            "TypeName": "Texture2D",
+            "Category": "Textures",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Materials/Cars/Paints/CarColormap_Yellow.png",
+            "SizeBytes": 12308,
+            "TypeName": "Texture2D",
+            "Category": "Textures",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Materials/Cars/Paints/CarColormap_Green.png",
+            "SizeBytes": 12266,
+            "TypeName": "Texture2D",
+            "Category": "Textures",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Materials/Cars/Paints/CarColormap_Graphite.png",
+            "SizeBytes": 12218,
+            "TypeName": "Texture2D",
+            "Category": "Textures",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/kenney_tower-defense-kit/Textures/colormap.png",
+            "SizeBytes": 11787,
+            "TypeName": "Texture2D",
+            "Category": "Textures",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/CityKitSuburban/Models/FBX format/Textures/colormap.png",
+            "SizeBytes": 11784,
+            "TypeName": "Texture2D",
+            "Category": "Textures",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Scripts/UI/ClassSelectScreen.cs",
+            "SizeBytes": 11690,
+            "TypeName": "MonoScript",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Scripts/Level/BlobShadow.cs",
+            "SizeBytes": 11636,
+            "TypeName": "MonoScript",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Packages/com.unity.ugui/Runtime/UGUI/UI/Core/RectMask2D.cs",
+            "SizeBytes": 11562,
+            "TypeName": "MonoScript",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/CityKitRoads/Models/FBX format/Textures/colormap.png",
+            "SizeBytes": 11428,
+            "TypeName": "Texture2D",
+            "Category": "Textures",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Packages/com.unity.render-pipelines.universal/Shaders/Unlit.shader",
+            "SizeBytes": 11416,
+            "TypeName": "Shader",
+            "Category": "Shaders",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Scripts/Effects/CarSkidMarks.cs",
+            "SizeBytes": 11410,
+            "TypeName": "MonoScript",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Scripts/Level/MovingBarrier.cs",
+            "SizeBytes": 11376,
+            "TypeName": "MonoScript",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/kenney_platformer-kit/Textures/colormap.png",
+            "SizeBytes": 11140,
+            "TypeName": "Texture2D",
+            "Category": "Textures",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/CityKitCommercial/Models/Textures/variation-a.png",
+            "SizeBytes": 11020,
+            "TypeName": "Texture2D",
+            "Category": "Textures",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/kenney_city-kit-commercial_2.1/Textures/colormap.png",
+            "SizeBytes": 11002,
+            "TypeName": "Texture2D",
+            "Category": "Textures",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/CityKitCommercial/Models/FBX format/Textures/colormap.png",
+            "SizeBytes": 11002,
+            "TypeName": "Texture2D",
+            "Category": "Textures",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/kenney_graveyard-kit_5.0/Textures/colormap.png",
+            "SizeBytes": 10965,
+            "TypeName": "Texture2D",
+            "Category": "Textures",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Packages/com.unity.ugui/Runtime/UGUI/UI/Core/Toggle.cs",
+            "SizeBytes": 10836,
+            "TypeName": "MonoScript",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Scripts/Camera/FollowCamera.cs",
+            "SizeBytes": 10781,
+            "TypeName": "MonoScript",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/kenney_mini-forest_1.0/Textures/colormap.png",
+            "SizeBytes": 10659,
+            "TypeName": "Texture2D",
+            "Category": "Textures",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Packages/com.unity.render-pipelines.universal/Runtime/UniversalAdditionalLightData.cs",
+            "SizeBytes": 9857,
+            "TypeName": "MonoScript",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Scripts/Effects/SpeedLinesEffect.cs",
+            "SizeBytes": 9338,
+            "TypeName": "MonoScript",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Packages/com.unity.ugui/Runtime/UGUI/UI/Core/Layout/LayoutElement.cs",
+            "SizeBytes": 9207,
+            "TypeName": "MonoScript",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Scripts/Audio/CarSkidAudio.cs",
+            "SizeBytes": 9172,
+            "TypeName": "MonoScript",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/kenney_watercraft-pack/Textures/colormap.png",
+            "SizeBytes": 8814,
+            "TypeName": "Texture2D",
+            "Category": "Textures",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Scripts/UI/AchievementsScreen.cs",
+            "SizeBytes": 8377,
+            "TypeName": "MonoScript",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Scenes/Bootstrap.unity",
+            "SizeBytes": 8153,
+            "TypeName": "SceneAsset",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/TextMesh Pro/Shaders/TMP_SDF-Mobile.shader",
+            "SizeBytes": 8074,
+            "TypeName": "Shader",
+            "Category": "Shaders",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Pieces/Slots/Slot_Perp_x5_Comfortable.prefab",
+            "SizeBytes": 7834,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Scripts/UI/GaragePreview.cs",
+            "SizeBytes": 7662,
+            "TypeName": "MonoScript",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Scripts/UI/LevelFailedController.cs",
+            "SizeBytes": 7627,
+            "TypeName": "MonoScript",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Scripts/UI/SettingsScreen.cs",
+            "SizeBytes": 7551,
+            "TypeName": "MonoScript",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Pieces/Fences/Fence_Metal_5m.prefab",
+            "SizeBytes": 7537,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Packages/com.unity.render-pipelines.core/Runtime/Volume/Volume.cs",
+            "SizeBytes": 7375,
+            "TypeName": "MonoScript",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Decor/Trees/Decor_Tree_Oak.prefab",
+            "SizeBytes": 7293,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Decor/Trees/Decor_Tree_Small.prefab",
+            "SizeBytes": 7281,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Decor/Trees/Decor_Tree_Simple.prefab",
+            "SizeBytes": 7280,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Decor/Trees/Decor_Tree_Default.prefab",
+            "SizeBytes": 7278,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Pieces/Curbs/Curb_Straight_5m.prefab",
+            "SizeBytes": 7195,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/UI/IconButton_Yellow.prefab",
+            "SizeBytes": 7182,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/UI/IconButton_Blue.prefab",
+            "SizeBytes": 7175,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/UI/IconButton_Red.prefab",
+            "SizeBytes": 7174,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Scripts/Camera/TopDownCamera.cs",
+            "SizeBytes": 7074,
+            "TypeName": "MonoScript",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Scripts/UI/LeaderboardScreen.cs",
+            "SizeBytes": 7069,
+            "TypeName": "MonoScript",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Pieces/Passages/Passage_Tight.prefab",
+            "SizeBytes": 6913,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Scripts/UI/MainMenuController.cs",
+            "SizeBytes": 6873,
+            "TypeName": "MonoScript",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Decor/Trees/Decor_Tree_SnowShort.prefab",
+            "SizeBytes": 6796,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Decor/Trees/Decor_Tree_SnowTall.prefab",
+            "SizeBytes": 6777,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Decor/Extras/Decor_Extra_PalmShort.prefab",
+            "SizeBytes": 6773,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Decor/Extras/Decor_Extra_PalmTall.prefab",
+            "SizeBytes": 6764,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Packages/com.unity.render-pipelines.universal/Runtime/Overrides/ColorAdjustments.cs",
+            "SizeBytes": 6762,
+            "TypeName": "MonoScript",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Decor/Extras/Decor_Extra_FlowersTall.prefab",
+            "SizeBytes": 6745,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Decor/Extras/Decor_Extra_Flowers.prefab",
+            "SizeBytes": 6743,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Pieces/Meshes/Wall_Pillar.asset",
+            "SizeBytes": 6598,
+            "TypeName": "Mesh",
+            "Category": "Meshes",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Pieces/Meshes/Wall_Brick_2_5m.asset",
+            "SizeBytes": 6585,
+            "TypeName": "Mesh",
+            "Category": "Meshes",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Pieces/Meshes/Wall_Brick_5m.asset",
+            "SizeBytes": 6584,
+            "TypeName": "Mesh",
+            "Category": "Meshes",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Decor/Extras/Decor_Extra_CactusShort.prefab",
+            "SizeBytes": 6527,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Decor/Extras/Decor_Extra_CactusTall.prefab",
+            "SizeBytes": 6521,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Fonts/NotoSans-Regular SDF.asset",
+            "SizeBytes": 6490,
+            "TypeName": "TMP_FontAsset",
+            "Category": "Fonts",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Fonts/NotoSans-Bold SDF.asset",
+            "SizeBytes": 6473,
+            "TypeName": "TMP_FontAsset",
+            "Category": "Fonts",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Packages/com.unity.ugui/Runtime/UGUI/UI/Core/Button.cs",
+            "SizeBytes": 6413,
+            "TypeName": "MonoScript",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Decor/Bushes/Decor_Bush_Rock_Small.prefab",
+            "SizeBytes": 6389,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Decor/Bushes/Decor_Bush_Rock_Large.prefab",
+            "SizeBytes": 6383,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Decor/Bushes/Decor_Bush_Rock.prefab",
+            "SizeBytes": 6372,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Decor/Bushes/Decor_Bush_Snow_Small.prefab",
+            "SizeBytes": 6359,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Decor/Bushes/Decor_Bush_Snow_Large.prefab",
+            "SizeBytes": 6352,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Packages/com.unity.ugui/Runtime/UGUI/UI/Core/RawImage.cs",
+            "SizeBytes": 6352,
+            "TypeName": "MonoScript",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Decor/Bushes/Decor_Bush_Snow.prefab",
+            "SizeBytes": 6325,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Decor/Extras/Decor_Extra_Log.prefab",
+            "SizeBytes": 6319,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Decor/Bushes/Decor_Bush_Large.prefab",
+            "SizeBytes": 6272,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Decor/Bushes/Decor_Bush.prefab",
+            "SizeBytes": 6268,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Packages/com.unity.render-pipelines.universal/Runtime/Overrides/Vignette.cs",
+            "SizeBytes": 6265,
+            "TypeName": "MonoScript",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Scripts/Car/CarCollisionTracker.cs",
+            "SizeBytes": 6265,
+            "TypeName": "MonoScript",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Decor/Bushes/Decor_Bush_Small.prefab",
+            "SizeBytes": 6263,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Pieces/Slots/Slot_Angled45_x3_Comfortable_L.prefab",
+            "SizeBytes": 6085,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Pieces/Slots/Slot_Parallel_x3_Comfortable.prefab",
+            "SizeBytes": 6077,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Pieces/Cones/Cone.prefab",
+            "SizeBytes": 6010,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Pieces/Slots/Slot_Perp_x3_Comfortable.prefab",
+            "SizeBytes": 5986,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/ParkedCars/Parked_Delivery.prefab",
+            "SizeBytes": 5915,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Decor/Props/Decor_Bench.prefab",
+            "SizeBytes": 5914,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/ParkedCars/Parked_Taxi.prefab",
+            "SizeBytes": 5906,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Decor/Trees/Decor_Tree_Rock.prefab",
+            "SizeBytes": 5906,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Pieces/Barriers/Barrier_Construction.prefab",
+            "SizeBytes": 5905,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Decor/Trees/Decor_Tree_DryShort.prefab",
+            "SizeBytes": 5902,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/ParkedCars/Parked_SedanSports.prefab",
+            "SizeBytes": 5902,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/ParkedCars/Parked_Van.prefab",
+            "SizeBytes": 5901,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Decor/Props/Decor_Planter.prefab",
+            "SizeBytes": 5894,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/ParkedCars/Parked_SuvLuxury.prefab",
+            "SizeBytes": 5887,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/ParkedCars/Parked_HatchbackSports.prefab",
+            "SizeBytes": 5885,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Decor/Trees/Decor_Tree_DryLong.prefab",
+            "SizeBytes": 5885,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/ParkedCars/Parked_Sedan.prefab",
+            "SizeBytes": 5883,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/ParkedCars/Parked_Suv.prefab",
+            "SizeBytes": 5871,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Decor/Lights/Decor_LightPost_Modern.prefab",
+            "SizeBytes": 5864,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Decor/Extras/Decor_Extra_Stones.prefab",
+            "SizeBytes": 5843,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Decor/Extras/Decor_Extra_RocksMedium.prefab",
+            "SizeBytes": 5829,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Decor/Extras/Decor_Extra_SnowFlat.prefab",
+            "SizeBytes": 5828,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Decor/Extras/Decor_Extra_RocksSmall.prefab",
+            "SizeBytes": 5817,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Decor/Extras/Decor_Extra_Parasol.prefab",
+            "SizeBytes": 5807,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Decor/Extras/Decor_Extra_Awning.prefab",
+            "SizeBytes": 5793,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Decor/Extras/Decor_Extra_Box.prefab",
+            "SizeBytes": 5773,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/UI/UIRoot.prefab",
+            "SizeBytes": 5735,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Pieces/Barriers/Barrier_Striped_2m.prefab",
+            "SizeBytes": 5639,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Pieces/Barriers/Barrier_Striped_3m.prefab",
+            "SizeBytes": 5634,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Pieces/Meshes/Slot_Perp_x5_Comfortable.asset",
+            "SizeBytes": 5438,
+            "TypeName": "Mesh",
+            "Category": "Meshes",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Scripts/Camera/CameraModeSwitcher.cs",
+            "SizeBytes": 5387,
+            "TypeName": "MonoScript",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Decor/Signs/Decor_Sign_Street.prefab",
+            "SizeBytes": 5371,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Decor/Lights/Decor_LightPost_Square.prefab",
+            "SizeBytes": 5348,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Pieces/Meshes/Curb_Straight_5m.asset",
+            "SizeBytes": 5174,
+            "TypeName": "Mesh",
+            "Category": "Meshes",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Pieces/Meshes/Sidewalk_Slab_5x2.asset",
+            "SizeBytes": 5169,
+            "TypeName": "Mesh",
+            "Category": "Meshes",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Scripts/Car/CarData.cs",
+            "SizeBytes": 5077,
+            "TypeName": "MonoScript",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/ParkingTarget.prefab",
+            "SizeBytes": 5071,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Decor/Meshes/Decor_Crosswalk.asset",
+            "SizeBytes": 4932,
+            "TypeName": "Mesh",
+            "Category": "Meshes",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Pieces/Meshes/Slot_Parallel_x3_Comfortable.asset",
+            "SizeBytes": 4900,
+            "TypeName": "Mesh",
+            "Category": "Meshes",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Pieces/Meshes/Slot_Perp_x3_Comfortable.asset",
+            "SizeBytes": 4880,
+            "TypeName": "Mesh",
+            "Category": "Meshes",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Scripts/Level/ParkedCarSpawner.cs",
+            "SizeBytes": 4832,
+            "TypeName": "MonoScript",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Pieces/Meshes/Floor_Asphalt_5x5.asset",
+            "SizeBytes": 4823,
+            "TypeName": "Mesh",
+            "Category": "Meshes",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Pieces/Meshes/Floor_Asphalt_10x10.asset",
+            "SizeBytes": 4817,
+            "TypeName": "Mesh",
+            "Category": "Meshes",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Scripts/Level/ParkedCar.cs",
+            "SizeBytes": 4596,
+            "TypeName": "MonoScript",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Pieces/Meshes/Slot_Angled45_x3_Comfortable_L.asset",
+            "SizeBytes": 4590,
+            "TypeName": "Mesh",
+            "Category": "Meshes",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Scripts/Level/ConePath.cs",
+            "SizeBytes": 4584,
+            "TypeName": "MonoScript",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Scripts/Level/IceZone.cs",
+            "SizeBytes": 4555,
+            "TypeName": "MonoScript",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Packages/com.unity.ugui/Runtime/UGUI/UI/Core/Layout/ContentSizeFitter.cs",
+            "SizeBytes": 4550,
+            "TypeName": "MonoScript",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Pieces/Walls/Wall_Pillar.prefab",
+            "SizeBytes": 4407,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Pieces/Walls/Wall_Brick_2_5m.prefab",
+            "SizeBytes": 4405,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Pieces/Walls/Wall_Brick_5m.prefab",
+            "SizeBytes": 4403,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Scripts/Camera/CameraShake.cs",
+            "SizeBytes": 4393,
+            "TypeName": "MonoScript",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Scripts/Effects/CarSkidSmoke.cs",
+            "SizeBytes": 4370,
+            "TypeName": "MonoScript",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Pieces/Meshes/Slot_Perp_x1_Comfortable.asset",
+            "SizeBytes": 4322,
+            "TypeName": "Mesh",
+            "Category": "Meshes",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Settings/MenuPostFX.asset",
+            "SizeBytes": 4254,
+            "TypeName": "VolumeProfile",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Pieces/Slots/Slot_Perp_x1_Comfortable.prefab",
+            "SizeBytes": 4145,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Scripts/UI/MenuTraffic.cs",
+            "SizeBytes": 4014,
+            "TypeName": "MonoScript",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Materials/Cars/Paints/CarPaint_Graphite.mat",
+            "SizeBytes": 3949,
+            "TypeName": "Material",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Materials/Cars/Paints/CarPaint_Orange.mat",
+            "SizeBytes": 3947,
+            "TypeName": "Material",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Materials/Cars/Paints/CarPaint_Yellow.mat",
+            "SizeBytes": 3947,
+            "TypeName": "Material",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Materials/Cars/Paints/CarPaint_Green.mat",
+            "SizeBytes": 3946,
+            "TypeName": "Material",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Materials/Cars/Paints/CarPaint_Purple.mat",
+            "SizeBytes": 3946,
+            "TypeName": "Material",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Materials/Cars/Paints/CarPaint_Teal.mat",
+            "SizeBytes": 3945,
+            "TypeName": "Material",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Materials/Cars/Paints/CarPaint_Blue.mat",
+            "SizeBytes": 3945,
+            "TypeName": "Material",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Materials/Cars/Paints/CarPaint_White.mat",
+            "SizeBytes": 3945,
+            "TypeName": "Material",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Materials/Cars/Paints/CarPaint_Gray.mat",
+            "SizeBytes": 3944,
+            "TypeName": "Material",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Materials/Cars/Paints/CarPaint_Red.mat",
+            "SizeBytes": 3944,
+            "TypeName": "Material",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Materials/Level/Decor_School_Green.mat",
+            "SizeBytes": 3940,
+            "TypeName": "Material",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Materials/Level/Decor_School_Lime.mat",
+            "SizeBytes": 3938,
+            "TypeName": "Material",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Materials/Level/Decor_School_Orange.mat",
+            "SizeBytes": 3933,
+            "TypeName": "Material",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Materials/Level/Level_Brick.mat",
+            "SizeBytes": 3915,
+            "TypeName": "Material",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Pieces/Curbs/Sidewalk_Slab_5x2.prefab",
+            "SizeBytes": 3866,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Materials/Level/Level_Asphalt.mat",
+            "SizeBytes": 3857,
+            "TypeName": "Material",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Materials/LevelThemes/Ground_Theme1.mat",
+            "SizeBytes": 3840,
+            "TypeName": "Material",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Materials/Level/Level_BarrierLight.mat",
+            "SizeBytes": 3837,
+            "TypeName": "Material",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Materials/LevelThemes/Curb_Theme3_Top.mat",
+            "SizeBytes": 3828,
+            "TypeName": "Material",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Materials/LevelThemes/Curb_Theme1_Top.mat",
+            "SizeBytes": 3828,
+            "TypeName": "Material",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Materials/LevelThemes/Curb_Theme3_Side.mat",
+            "SizeBytes": 3828,
+            "TypeName": "Material",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Materials/LevelThemes/Curb_Theme1_Side.mat",
+            "SizeBytes": 3828,
+            "TypeName": "Material",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Materials/Level/Level_Concrete.mat",
+            "SizeBytes": 3826,
+            "TypeName": "Material",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Materials/Level/Level_Ice.mat",
+            "SizeBytes": 3826,
+            "TypeName": "Material",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Materials/Level/Level_ParkingLine.mat",
+            "SizeBytes": 3826,
+            "TypeName": "Material",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Materials/LevelThemes/Curb_Theme2_Side.mat",
+            "SizeBytes": 3826,
+            "TypeName": "Material",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Materials/Level/Level_FlagGreen.mat",
+            "SizeBytes": 3825,
+            "TypeName": "Material",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Materials/Level/Level_PoleGrey.mat",
+            "SizeBytes": 3825,
+            "TypeName": "Material",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Materials/LevelThemes/Curb_Theme2_Top.mat",
+            "SizeBytes": 3825,
+            "TypeName": "Material",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Materials/Level/Level_LeavesDark.mat",
+            "SizeBytes": 3824,
+            "TypeName": "Material",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Materials/Level/Level_ConcreteTop.mat",
+            "SizeBytes": 3824,
+            "TypeName": "Material",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Materials/LevelThemes/Ground_Theme2.mat",
+            "SizeBytes": 3823,
+            "TypeName": "Material",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Materials/Level/Level_Metal.mat",
+            "SizeBytes": 3823,
+            "TypeName": "Material",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Materials/Level/Level_Wood.mat",
+            "SizeBytes": 3822,
+            "TypeName": "Material",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Materials/Level/Level_White.mat",
+            "SizeBytes": 3822,
+            "TypeName": "Material",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Materials/Level/Level_Stone.mat",
+            "SizeBytes": 3822,
+            "TypeName": "Material",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Materials/LevelThemes/Ground_Theme3.mat",
+            "SizeBytes": 3821,
+            "TypeName": "Material",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Materials/Level/Level_Cactus.mat",
+            "SizeBytes": 3820,
+            "TypeName": "Material",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Materials/Level/Level_Grass.mat",
+            "SizeBytes": 3820,
+            "TypeName": "Material",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Materials/Level/Level_Red.mat",
+            "SizeBytes": 3818,
+            "TypeName": "Material",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Materials/Level/Level_Leaves.mat",
+            "SizeBytes": 3818,
+            "TypeName": "Material",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Materials/Level/Level_Bark.mat",
+            "SizeBytes": 3817,
+            "TypeName": "Material",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Materials/Environment/Menu_Cloud.mat",
+            "SizeBytes": 3813,
+            "TypeName": "Material",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Pieces/Floors/Floor_Asphalt_5x5.prefab",
+            "SizeBytes": 3788,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Decor/Meshes/Decor_LaneDash.asset",
+            "SizeBytes": 3625,
+            "TypeName": "Mesh",
+            "Category": "Meshes",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Resources/LevelCatalog.asset",
+            "SizeBytes": 3320,
+            "TypeName": "LevelCatalog",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Scripts/UI/MenuCarDisplay.cs",
+            "SizeBytes": 3198,
+            "TypeName": "MonoScript",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Scripts/Level/LevelPiece.cs",
+            "SizeBytes": 3197,
+            "TypeName": "MonoScript",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Scripts/UI/AchievementRowView.cs",
+            "SizeBytes": 3079,
+            "TypeName": "MonoScript",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Scripts/UI/LevelSlotView.cs",
+            "SizeBytes": 3060,
+            "TypeName": "MonoScript",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Scripts/UI/UIButtonAnimator.cs",
+            "SizeBytes": 3041,
+            "TypeName": "MonoScript",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Scripts/Level/ParkedCarPalette.cs",
+            "SizeBytes": 3019,
+            "TypeName": "MonoScript",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Scripts/UI/ClassCardView.cs",
+            "SizeBytes": 2883,
+            "TypeName": "MonoScript",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Materials/Particles/Particle_Spark.mat",
+            "SizeBytes": 2657,
+            "TypeName": "Material",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Packages/com.unity.render-pipelines.universal/Shaders/2D/Sprite-Unlit-Default.shader",
+            "SizeBytes": 2523,
+            "TypeName": "Shader",
+            "Category": "Shaders",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Scripts/Level/ParkedCarSet.cs",
+            "SizeBytes": 2341,
+            "TypeName": "MonoScript",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Scripts/Level/CurbWallFeedback.cs",
+            "SizeBytes": 2341,
+            "TypeName": "MonoScript",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Scripts/Level/LevelCatalog.cs",
+            "SizeBytes": 2224,
+            "TypeName": "MonoScript",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Scripts/Level/LevelData.cs",
+            "SizeBytes": 2108,
+            "TypeName": "MonoScript",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Pieces/Mechanics/IcePatch.prefab",
+            "SizeBytes": 2028,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Pieces/Curbs/CurbWall_Glow.mat",
+            "SizeBytes": 1960,
+            "TypeName": "Material",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Scripts/UI/UIScreenAnimator.cs",
+            "SizeBytes": 1765,
+            "TypeName": "MonoScript",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Scripts/Level/LevelRoot.cs",
+            "SizeBytes": 1721,
+            "TypeName": "MonoScript",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/UIPack/PNG/Yellow/Default/button_round_depth_gradient.png",
+            "SizeBytes": 1646,
+            "TypeName": "Texture2D",
+            "Category": "Textures",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Scripts/UI/GarageCarCard.cs",
+            "SizeBytes": 1611,
+            "TypeName": "MonoScript",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Scripts/UI/Localize.cs",
+            "SizeBytes": 1598,
+            "TypeName": "MonoScript",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ScriptableObjects/ParkedCarPalette.asset",
+            "SizeBytes": 1573,
+            "TypeName": "ParkedCarPalette",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/UIPack/PNG/Blue/Default/button_round_depth_gradient.png",
+            "SizeBytes": 1571,
+            "TypeName": "Texture2D",
+            "Category": "Textures",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/UIPack/PNG/Red/Default/button_round_depth_gradient.png",
+            "SizeBytes": 1571,
+            "TypeName": "Texture2D",
+            "Category": "Textures",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Scripts/UI/LeaderboardRowView.cs",
+            "SizeBytes": 1562,
+            "TypeName": "MonoScript",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/ParkedCars/ParkedSpot_Random.prefab",
+            "SizeBytes": 1510,
+            "TypeName": "GameObject",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Scripts/Car/CarInput.cs",
+            "SizeBytes": 1503,
+            "TypeName": "MonoScript",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/UIPack/PNG/Green/Default/button_round_depth_gradient.png",
+            "SizeBytes": 1438,
+            "TypeName": "Texture2D",
+            "Category": "Textures",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ScriptableObjects/ParkedCarSet_Default.asset",
+            "SizeBytes": 1381,
+            "TypeName": "ParkedCarSet",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Scripts/UI/MenuCameraRig.cs",
+            "SizeBytes": 1351,
+            "TypeName": "MonoScript",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Packages/com.unity.ugui/Runtime/UGUI/UI/Core/Layout/HorizontalLayoutGroup.cs",
+            "SizeBytes": 1332,
+            "TypeName": "MonoScript",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Packages/com.unity.ugui/Runtime/UGUI/UI/Core/Layout/VerticalLayoutGroup.cs",
+            "SizeBytes": 1311,
+            "TypeName": "MonoScript",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Scripts/Core/BootstrapLoader.cs",
+            "SizeBytes": 1274,
+            "TypeName": "MonoScript",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Packages/com.unity.render-pipelines.universal/Runtime/Materials/Sprite-Unlit-Default.mat",
+            "SizeBytes": 1255,
+            "TypeName": "Material",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ScriptableObjects/Cars/CarData_Pixi.asset",
+            "SizeBytes": 1139,
+            "TypeName": "CarData",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ScriptableObjects/Cars/CarData_Vanto.asset",
+            "SizeBytes": 1090,
+            "TypeName": "CarData",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Packages/com.unity.inputsystem/InputSystem/Editor/Icons/InputSystemUIInputModule@64.png",
+            "SizeBytes": 1059,
+            "TypeName": "Texture2D",
+            "Category": "Textures",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Scripts/UI/MenuSway.cs",
+            "SizeBytes": 1013,
+            "TypeName": "MonoScript",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ScriptableObjects/LevelMetrics.asset",
+            "SizeBytes": 979,
+            "TypeName": "LevelMetrics",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Materials/Environment/Sky_Day.mat",
+            "SizeBytes": 979,
+            "TypeName": "Material",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Scripts/UI/MenuCloudDrift.cs",
+            "SizeBytes": 891,
+            "TypeName": "MonoScript",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Scripts/Level/CarSpawnMarker.cs",
+            "SizeBytes": 649,
+            "TypeName": "MonoScript",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/UIPack/PNG/Yellow/Default/button_rectangle_depth_gradient.png",
+            "SizeBytes": 642,
+            "TypeName": "Texture2D",
+            "Category": "Textures",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/UIPack/PNG/Red/Default/button_rectangle_depth_gradient.png",
+            "SizeBytes": 642,
+            "TypeName": "Texture2D",
+            "Category": "Textures",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ScriptableObjects/Levels/Level_1_32.asset",
+            "SizeBytes": 595,
+            "TypeName": "LevelData",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ScriptableObjects/Levels/Level_1_37.asset",
+            "SizeBytes": 595,
+            "TypeName": "LevelData",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ScriptableObjects/Levels/Level_1_33.asset",
+            "SizeBytes": 595,
+            "TypeName": "LevelData",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ScriptableObjects/Levels/Level_1_36.asset",
+            "SizeBytes": 595,
+            "TypeName": "LevelData",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ScriptableObjects/Levels/Level_1_30.asset",
+            "SizeBytes": 595,
+            "TypeName": "LevelData",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ScriptableObjects/Levels/Level_1_20.asset",
+            "SizeBytes": 595,
+            "TypeName": "LevelData",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ScriptableObjects/Levels/Level_1_17.asset",
+            "SizeBytes": 595,
+            "TypeName": "LevelData",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ScriptableObjects/Levels/Level_1_16.asset",
+            "SizeBytes": 595,
+            "TypeName": "LevelData",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ScriptableObjects/Levels/Level_1_35.asset",
+            "SizeBytes": 595,
+            "TypeName": "LevelData",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ScriptableObjects/Levels/Level_1_31.asset",
+            "SizeBytes": 595,
+            "TypeName": "LevelData",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ScriptableObjects/Levels/Level_1_34.asset",
+            "SizeBytes": 595,
+            "TypeName": "LevelData",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ScriptableObjects/Levels/Level_1_18.asset",
+            "SizeBytes": 595,
+            "TypeName": "LevelData",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ScriptableObjects/Levels/Level_1_19.asset",
+            "SizeBytes": 595,
+            "TypeName": "LevelData",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ScriptableObjects/Levels/Level_1_38.asset",
+            "SizeBytes": 595,
+            "TypeName": "LevelData",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ScriptableObjects/Levels/Level_1_14.asset",
+            "SizeBytes": 594,
+            "TypeName": "LevelData",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ScriptableObjects/Levels/Level_1_26.asset",
+            "SizeBytes": 594,
+            "TypeName": "LevelData",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ScriptableObjects/Levels/Level_1_12.asset",
+            "SizeBytes": 594,
+            "TypeName": "LevelData",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ScriptableObjects/Levels/Level_1_21.asset",
+            "SizeBytes": 594,
+            "TypeName": "LevelData",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ScriptableObjects/Levels/Level_1_15.asset",
+            "SizeBytes": 594,
+            "TypeName": "LevelData",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ScriptableObjects/Levels/Level_1_23.asset",
+            "SizeBytes": 594,
+            "TypeName": "LevelData",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ScriptableObjects/Levels/Level_1_25.asset",
+            "SizeBytes": 594,
+            "TypeName": "LevelData",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ScriptableObjects/Levels/Level_1_27.asset",
+            "SizeBytes": 594,
+            "TypeName": "LevelData",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ScriptableObjects/Levels/Level_1_40.asset",
+            "SizeBytes": 594,
+            "TypeName": "LevelData",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ScriptableObjects/Levels/Level_1_39.asset",
+            "SizeBytes": 594,
+            "TypeName": "LevelData",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ScriptableObjects/Levels/Level_1_10.asset",
+            "SizeBytes": 594,
+            "TypeName": "LevelData",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ScriptableObjects/Levels/Level_1_28.asset",
+            "SizeBytes": 594,
+            "TypeName": "LevelData",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ScriptableObjects/Levels/Level_1_11.asset",
+            "SizeBytes": 594,
+            "TypeName": "LevelData",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ScriptableObjects/Levels/Level_1_24.asset",
+            "SizeBytes": 594,
+            "TypeName": "LevelData",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ScriptableObjects/Levels/Level_1_13.asset",
+            "SizeBytes": 594,
+            "TypeName": "LevelData",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ScriptableObjects/Levels/Level_1_29.asset",
+            "SizeBytes": 594,
+            "TypeName": "LevelData",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ScriptableObjects/Levels/Level_1_22.asset",
+            "SizeBytes": 594,
+            "TypeName": "LevelData",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ScriptableObjects/Levels/Level_1_02.asset",
+            "SizeBytes": 593,
+            "TypeName": "LevelData",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ScriptableObjects/Levels/Level_1_08.asset",
+            "SizeBytes": 593,
+            "TypeName": "LevelData",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ScriptableObjects/Levels/Level_1_05.asset",
+            "SizeBytes": 593,
+            "TypeName": "LevelData",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ScriptableObjects/Levels/Level_1_09.asset",
+            "SizeBytes": 593,
+            "TypeName": "LevelData",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ScriptableObjects/Levels/Level_1_01.asset",
+            "SizeBytes": 593,
+            "TypeName": "LevelData",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ScriptableObjects/Levels/Level_1_03.asset",
+            "SizeBytes": 593,
+            "TypeName": "LevelData",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ScriptableObjects/Levels/Level_1_07.asset",
+            "SizeBytes": 593,
+            "TypeName": "LevelData",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ScriptableObjects/Levels/Level_1_04.asset",
+            "SizeBytes": 593,
+            "TypeName": "LevelData",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ScriptableObjects/Levels/Level_1_06.asset",
+            "SizeBytes": 593,
+            "TypeName": "LevelData",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Materials/ParkingTarget_Glow.png",
+            "SizeBytes": 589,
+            "TypeName": "Texture2D",
+            "Category": "Textures",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/UIPack/PNG/Blue/Default/button_rectangle_depth_gradient.png",
+            "SizeBytes": 582,
+            "TypeName": "Texture2D",
+            "Category": "Textures",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/UIPack/PNG/Green/Default/button_rectangle_depth_gradient.png",
+            "SizeBytes": 570,
+            "TypeName": "Texture2D",
+            "Category": "Textures",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/UIPack/PNG/Blue/Default/check_square_color_checkmark.png",
+            "SizeBytes": 555,
+            "TypeName": "Texture2D",
+            "Category": "Textures",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Scripts/UI/LoadMenuButton.cs",
+            "SizeBytes": 479,
+            "TypeName": "MonoScript",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/InputPrompts/Keyboard & Mouse/Default/keyboard_space.png",
+            "SizeBytes": 389,
+            "TypeName": "Texture2D",
+            "Category": "Textures",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/InputPrompts/Keyboard & Mouse/Default/keyboard_w.png",
+            "SizeBytes": 387,
+            "TypeName": "Texture2D",
+            "Category": "Textures",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/InputPrompts/Keyboard & Mouse/Default/keyboard_s.png",
+            "SizeBytes": 383,
+            "TypeName": "Texture2D",
+            "Category": "Textures",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/UIPack/PNG/Grey/Default/button_rectangle_depth_flat.png",
+            "SizeBytes": 383,
+            "TypeName": "Texture2D",
+            "Category": "Textures",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/InputPrompts/Keyboard & Mouse/Default/keyboard_a.png",
+            "SizeBytes": 380,
+            "TypeName": "Texture2D",
+            "Category": "Textures",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/InputPrompts/Keyboard & Mouse/Default/keyboard_c.png",
+            "SizeBytes": 375,
+            "TypeName": "Texture2D",
+            "Category": "Textures",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Prefabs/Level/Pieces/Curbs/CurbWall_Slide.asset",
+            "SizeBytes": 361,
+            "TypeName": "PhysicsMaterial",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/InputPrompts/Keyboard & Mouse/Default/keyboard_d.png",
+            "SizeBytes": 347,
+            "TypeName": "Texture2D",
+            "Category": "Textures",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/InputPrompts/Keyboard & Mouse/Default/keyboard_r.png",
+            "SizeBytes": 341,
+            "TypeName": "Texture2D",
+            "Category": "Textures",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/Scripts/Car/IgnoreCollisionPenalty.cs",
+            "SizeBytes": 315,
+            "TypeName": "MonoScript",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/InputPrompts/Keyboard & Mouse/Default/keyboard_arrow_left.png",
+            "SizeBytes": 295,
+            "TypeName": "Texture2D",
+            "Category": "Textures",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/InputPrompts/Keyboard & Mouse/Default/keyboard_arrow_right.png",
+            "SizeBytes": 291,
+            "TypeName": "Texture2D",
+            "Category": "Textures",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/InputPrompts/Keyboard & Mouse/Default/keyboard_arrow_down.png",
+            "SizeBytes": 286,
+            "TypeName": "Texture2D",
+            "Category": "Textures",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/InputPrompts/Keyboard & Mouse/Default/keyboard_arrow_up.png",
+            "SizeBytes": 285,
+            "TypeName": "Texture2D",
+            "Category": "Textures",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/UIPack/PNG/Grey/Default/check_square_grey.png",
+            "SizeBytes": 280,
+            "TypeName": "Texture2D",
+            "Category": "Textures",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Packages/com.unity.render-pipelines.universal/Editor/AssetVersion.cs",
+            "SizeBytes": 148,
+            "TypeName": "MonoScript",
+            "Category": "Other",
+            "IsSizeEstimated": true
+        },
+        {
+            "Path": "Assets/ThirdParty/Kenney/UIPack/PNG/Extra/Default/divider.png",
+            "SizeBytes": 89,
+            "TypeName": "Texture2D",
+            "Category": "Textures",
+            "IsSizeEstimated": true
+        }
+    ]
+}

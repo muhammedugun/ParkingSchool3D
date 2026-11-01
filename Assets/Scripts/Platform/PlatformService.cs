@@ -12,10 +12,10 @@ public struct LeaderboardEntry
 }
 
 /// <summary>
-/// Platform katmanının (Yandex Games) tek giriş arayüzü (Yapılacaklar 11.2).
-/// Oyun kodu Yandex SDK'sını doğrudan çağırmaz, yalnızca <see cref="PlatformService.Current"/> üzerinden bu arayüzü kullanır.
+/// Platform katmanının (Playgama Bridge: Yandex Games, CrazyGames vb.) tek giriş arayüzü (Yapılacaklar 11.2).
+/// Oyun kodu platform SDK'sını doğrudan çağırmaz, yalnızca <see cref="PlatformService.Current"/> üzerinden bu arayüzü kullanır.
 ///  - Editörde ve WebGL dışı hedeflerde: <see cref="EditorPlatformService"/> (sahte, SDK gerektirmez).
-///  - WebGL derlemesinde: <see cref="YandexPlatformService"/> (gerçek YG2 çağrıları).
+///  - WebGL derlemesinde: <see cref="BridgePlatformService"/> (gerçek Playgama Bridge çağrıları).
 /// Kayıt (<see cref="ISaveStorage"/>) ve dil (<see cref="ILanguageDetector"/>) arayüzleri zaten ayrı olarak var;
 /// bulut kaydı ve dil algılama bağlantıları 11.5'te, ödüllü reklam bağlantısı 11.3'te yapılır.
 /// </summary>
@@ -95,7 +95,7 @@ public static class PlatformService
     private static IPlatformService Create()
     {
 #if UNITY_WEBGL && !UNITY_EDITOR
-        return new YandexPlatformService();
+        return new BridgePlatformService();
 #else
         return new EditorPlatformService();
 #endif
