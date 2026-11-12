@@ -90,6 +90,11 @@ public class SettingsScreen : MonoBehaviour
         SaveManager.DataReplaced -= Refresh;
     }
 
+    private void Update()
+    {
+        if (GameInput.BackPressed) Close();
+    }
+
     // ---------------------------------------------------------------- OYUNCU İŞLEMLERİ
 
     private void Close()

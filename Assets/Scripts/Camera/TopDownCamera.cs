@@ -51,6 +51,8 @@ public class TopDownCamera : MonoBehaviour
 
     private Vector3 lastTargetPosition;
     private float speedMs;
+    private CameraAspectAdapter aspectAdapter;
+    private bool adapterSearched;
     private float speedBlend;
 
     [Header("Park nefesi")]
@@ -168,7 +170,9 @@ public void Snap()
         Quaternion rotation = Quaternion.Euler(pitch, smoothedYaw, 0f);
         // Kamera, hedef noktadan "geriye" (bakış yönünün tersine) height uzaklıkta durur.
         float fz = failZoomRaw * failZoomRaw * (3f - 2f * failZoomRaw);
-        float currentHeight = height + extraHeight * speedBlend - parkBreathHeight * parkBreath.Amount - failZoomHeight * fz;
+        if (!adapterSearched) { aspectAdapter = GetComponent<CameraAspectAdapter>(); adapterSearched = true; }
+        float heightScale = aspectAdapter != null ? aspectAdapter.TopDownHeightScale : 1f; // Dar ekranda yatay alan korunsun.
+        float currentHeight = (height + extraHeight * speedBlend) * heightScale - parkBreathHeight * parkBreath.Amount - failZoomHeight * fz;
         Vector3 cameraPosition = smoothedPosition - rotation * Vector3.forward * (currentHeight / Mathf.Sin(pitch * Mathf.Deg2Rad));
         transform.SetPositionAndRotation(cameraPosition, rotation);
     }

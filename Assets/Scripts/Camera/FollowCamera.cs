@@ -82,6 +82,7 @@ public class FollowCamera : MonoBehaviour
     private float speedBlend;
     private float smoothedSlope;
     private CameraShake cameraShake;
+    private CameraAspectAdapter aspectAdapter;
 
     [Header("Park nefesi")]
     [Tooltip("Park tamamlanıp motor kapanınca kameranın hafifçe yaklaşması: görüş açısından (FOV) düşülen en fazla derece. 0 = kapalı.")]
@@ -167,6 +168,7 @@ private void OnEnable()
         if (cam == null) cam = GetComponent<Camera>();
         if (cam != null) baseFov = cam.fieldOfView;
         if (cameraShake == null) cameraShake = GetComponent<CameraShake>();
+        if (aspectAdapter == null) aspectAdapter = GetComponent<CameraAspectAdapter>();
         if (target != null) Snap();
     }
 
@@ -218,7 +220,10 @@ private void LateUpdate()
 
 private void Apply()
     {
-        float dist = distance + extraDistance * speedBlend;
+        // Ekran oranına göre uyarlama (CameraAspectAdapter yoksa çarpanlar 1).
+        float distScale = aspectAdapter != null ? aspectAdapter.DistanceScale : 1f;
+        float heightScale = aspectAdapter != null ? aspectAdapter.HeightScale : 1f;
+        float dist = (distance + extraDistance * speedBlend) * distScale;
         float ahead = lookAhead + extraLookAhead * speedBlend;
 
         // Başarısızlık yakınlaşması: kamera yaklaşır, bakış noktası araca iner.
@@ -227,13 +232,17 @@ private void Apply()
         ahead *= Mathf.Lerp(1f, failZoomLookAheadScale, fz);
 
         Quaternion yawRotation = Quaternion.Euler(0f, smoothedYaw + reverseYaw, 0f);
-        Vector3 cameraPosition = smoothedPosition + yawRotation * new Vector3(0f, height, -dist);
+        Vector3 cameraPosition = smoothedPosition + yawRotation * new Vector3(0f, height * heightScale, -dist);
         Vector3 focusPoint = smoothedPosition + yawRotation * new Vector3(0f, lookHeight, ahead);
         focusPoint += Vector3.up * (smoothedSlope * ahead * slopeLookFactor * Mathf.Cos(reverseYaw * Mathf.Deg2Rad));
 
         Vector3 toFocus = focusPoint - cameraPosition;
         transform.SetPositionAndRotation(cameraPosition, Quaternion.LookRotation(toFocus, Vector3.up));
 
-        if (cam != null && baseFov > 0f) cam.fieldOfView = baseFov + extraFov * speedBlend + (cameraShake != null ? cameraShake.FovPunch : 0f) - parkBreathFov * parkBreath.Amount - failZoomFov * fz;
+        if (cam != null && baseFov > 0f)
+        {
+            float fov = baseFov + extraFov * speedBlend + (cameraShake != null ? cameraShake.FovPunch : 0f) - parkBreathFov * parkBreath.Amount - failZoomFov * fz;
+            cam.fieldOfView = aspectAdapter != null ? aspectAdapter.AdaptFov(fov) : fov;
+        }
     }
 }

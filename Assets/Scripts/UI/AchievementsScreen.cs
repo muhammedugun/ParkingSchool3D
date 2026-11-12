@@ -80,6 +80,11 @@ public class AchievementsScreen : MonoBehaviour
         Localization.LanguageChanged -= Refresh;
     }
 
+    private void Update()
+    {
+        if (GameInput.BackPressed) Close();
+    }
+
     // ---------------------------------------------------------------- OLAYLAR
 
     private void Close()

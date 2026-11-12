@@ -13,6 +13,9 @@ public class CarInput : MonoBehaviour
     [Tooltip("Kapalıyken araç sıfır girişle (boşta) kalır. Seviye bitince / duraklatınca kapatılır.")]
     [SerializeField] private bool inputEnabled = true;
 
+    [Header("Direksiyon hissi (klavye + dokunmatik ortak)")]
+    [SerializeField] private SteeringFilter steering = new SteeringFilter();
+
     private CarController car;
     private bool acquired;
 
@@ -22,7 +25,12 @@ public class CarInput : MonoBehaviour
         set
         {
             inputEnabled = value;
-            if (!inputEnabled && car != null) car.SetInput(0f, 0f, false);
+            GameInput.DrivingActive = value;
+            if (!inputEnabled)
+            {
+                steering.Reset();
+                if (car != null) car.SetInput(0f, 0f, false);
+            }
         }
     }
 
@@ -45,13 +53,18 @@ public class CarInput : MonoBehaviour
             GameInput.Release();
             acquired = false;
         }
+        GameInput.DrivingActive = false;
+        steering.Reset();
         if (car != null) car.SetInput(0f, 0f, false);
     }
 
     private void Update()
     {
-        if (!inputEnabled) return;
+        // Dokunmatik kontroller yalnızca araç sürülebilirken görünür.
+        GameInput.DrivingActive = inputEnabled;
+        if (!inputEnabled) { steering.Reset(); return; }
         Vector2 m = GameInput.Move;
-        car.SetInput(m.y, m.x, GameInput.Handbrake);
+        float steer = steering.Step(m.x, car.SpeedKmh, Time.deltaTime);
+        car.SetInput(m.y, steer, GameInput.Handbrake, true);
     }
 }

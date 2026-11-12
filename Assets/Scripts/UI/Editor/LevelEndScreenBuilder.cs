@@ -159,9 +159,13 @@ public static class LevelEndScreenBuilder
         totalIconLe.preferredWidth = totalIconLe.preferredHeight = 48;
 
         // ── Butonlar ──
-        Button doubleButton = AddTextButton(content, "DoubleButton", "Button_Yellow", "ui.double_reward", "video.png");
+        // Sıra: ana buton (Sonraki Seviye) büyük ve en üstte, Yeniden Başlat ikincil, reklam (2x) en küçük ve en sonda.
         Button nextButton = AddTextButton(content, "NextButton", "Button_Green", "ui.next_level", "next.png");
         Button restartButton = AddTextButton(content, "RestartButton", "Button_Blue", "ui.restart", "return.png");
+        Button doubleButton = AddTextButton(content, "DoubleButton", "Button_Yellow", "ui.double_reward", "video.png");
+        SizeButton(nextButton, 460, 108, 48);
+        SizeButton(restartButton, 320, 72, 32);
+        SizeButton(doubleButton, 300, 64, 28);
         AddMenuCornerButton(screen.transform);
 
         // ── Referansları bağla ──
@@ -201,6 +205,17 @@ public static class LevelEndScreenBuilder
         }
 
         return go.GetComponent<Button>();
+    }
+
+    // CrazyGames: ana buton (devam/tekrar) belirgin, reklam butonu küçük ve en sonda.
+    private static void SizeButton(Button button, float width, float height, float fontSize)
+    {
+        var le = button.GetComponent<LayoutElement>();
+        le.preferredWidth = le.minWidth = width;
+        le.preferredHeight = le.minHeight = height;
+        var label = button.transform.Find("Content/Label").GetComponent<TMP_Text>();
+        label.fontSize = fontSize;
+        if (label.enableAutoSizing) label.fontSizeMax = fontSize;
     }
 
     private static void AddMenuCornerButton(Transform parent)

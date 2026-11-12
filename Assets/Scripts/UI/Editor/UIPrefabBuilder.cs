@@ -288,10 +288,10 @@ public static class UIPrefabBuilder
     private static void BuildSlider()
     {
         GameObject root = NewObject("Slider", null);
-        Rect(root).sizeDelta = new Vector2(480, 48);
+        Rect(root).sizeDelta = new Vector2(480, 64);
 
         var le = root.AddComponent<LayoutElement>();
-        le.minHeight = le.preferredHeight = 48;
+        le.minHeight = le.preferredHeight = 64;
         le.minWidth = 240;
         le.preferredWidth = 480;
 
@@ -309,26 +309,26 @@ public static class UIPrefabBuilder
         var faRt = Rect(fillArea);
         faRt.anchorMin = new Vector2(0, 0.5f);
         faRt.anchorMax = new Vector2(1, 0.5f);
-        faRt.offsetMin = new Vector2(24, -8);
-        faRt.offsetMax = new Vector2(-24, 8);
+        faRt.offsetMin = new Vector2(28, -8);
+        faRt.offsetMax = new Vector2(-28, 8);
 
         GameObject fill = NewObject("Fill", fillArea.transform);
         var fillRt = Rect(fill);
         fillRt.sizeDelta = new Vector2(0, 0);
         AddImage(fill, Load(UIPack + "Blue/Default/slide_horizontal_color.png"), Color.white, true);
 
-        // Tutamaç
+        // Tutamaç (dokunmatik dostu geniş alan)
         GameObject handleArea = NewObject("Handle Slide Area", root.transform);
         var haRt = Rect(handleArea);
         Stretch(haRt);
-        haRt.offsetMin = new Vector2(24, 0);
-        haRt.offsetMax = new Vector2(-24, 0);
+        haRt.offsetMin = new Vector2(28, 0);
+        haRt.offsetMax = new Vector2(-28, 0);
 
         GameObject handle = NewObject("Handle", handleArea.transform);
         var hRt = Rect(handle);
         hRt.anchorMin = new Vector2(0, 0);
         hRt.anchorMax = new Vector2(0, 1);
-        hRt.sizeDelta = new Vector2(48, 0);
+        hRt.sizeDelta = new Vector2(56, 0);
         Image handleImg = AddImage(handle, Load(UIPack + "Blue/Default/slide_hangle.png"), Color.white, false);
 
         var slider = root.AddComponent<Slider>();

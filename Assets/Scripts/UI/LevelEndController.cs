@@ -152,7 +152,9 @@ public class LevelEndController : MonoBehaviour
         PrepareStars(result.stars);
         SetCoinText(0);
 
-        // Butonlar animasyon bitene kadar kapalı: oyuncu yanlışlıkla (hızlı tıkla) ekranı geçmesin.
+        // Ana butonlar (Sonraki Seviye / Yeniden Başlat) gecikmesiz, ekran açılır açılmaz kullanılabilir (CrazyGames:
+        // oyuncuyu bekletmek ya da reklama yönlendirmek yok). Para zaten cüzdana yazıldığı için animasyon sürerken geçmek güvenlidir.
+        // Yalnızca reklam butonu, ödül miktarı netleşene kadar (para sayımı bitene dek) kapalı kalır; oyuncuyu engellemez.
         if (doubleButton != null)
         {
             doubleButton.gameObject.SetActive(baseCoins > 0);
@@ -161,9 +163,9 @@ public class LevelEndController : MonoBehaviour
         if (nextButton != null)
         {
             nextButton.gameObject.SetActive(manager != null && manager.HasNextLevel);
-            nextButton.interactable = false;
+            nextButton.interactable = true;
         }
-        if (restartButton != null) restartButton.interactable = false;
+        if (restartButton != null) restartButton.interactable = true;
 
         if (screenRoot != null) screenRoot.SetActive(true);
 
@@ -221,8 +223,6 @@ public class LevelEndController : MonoBehaviour
         if (mySession != session) yield break;
 
         if (doubleButton != null) doubleButton.interactable = true;
-        if (nextButton != null) nextButton.interactable = true;
-        if (restartButton != null) restartButton.interactable = true;
     }
 
     // ---------------------------------------------------------------- ANİMASYONLAR

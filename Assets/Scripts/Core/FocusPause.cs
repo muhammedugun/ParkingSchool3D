@@ -61,6 +61,7 @@ public class FocusPause : MonoBehaviour
     private bool hasFocus = true;
     private bool appPaused;
     private bool externalPause;
+    private bool orientationPause;
 
     private bool paused;
     private float savedTimeScale = 1f;
@@ -89,6 +90,16 @@ public class FocusPause : MonoBehaviour
         _instance = null;
     }
 
+    /// <summary>
+    /// WebGL şablonu (index.html) çağırır: telefon dikey tutulurken ("1") yatay yön uyarısı görünür, oyun durur;
+    /// yatay olunca ("0") devam eder. SendMessage ile gelir, bu yüzden parametre string.
+    /// </summary>
+    public void SetOrientationPause(string value)
+    {
+        orientationPause = value == "1";
+        Refresh();
+    }
+
     private void OnApplicationFocus(bool focus)
     {
         hasFocus = focus;
@@ -103,7 +114,7 @@ public class FocusPause : MonoBehaviour
 
     private void Refresh()
     {
-        bool shouldPause = Active && (!hasFocus || appPaused || externalPause);
+        bool shouldPause = Active && (!hasFocus || appPaused || externalPause || orientationPause);
         if (shouldPause) Pause();
         else Resume();
     }

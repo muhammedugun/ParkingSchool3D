@@ -86,6 +86,18 @@ public class MainMenuController : MonoBehaviour
         SaveManager.OwnedCarsChanged -= RefreshBadge;
     }
 
+    private void Update()
+    {
+        if (GameInput.BackPressed)
+        {
+            if (classesScreen != null && classesScreen.activeSelf) { classesScreen.SetActive(false); return; }
+            if (garageScreen != null && garageScreen.activeSelf) { garageScreen.SetActive(false); return; }
+            if (achievementsScreen != null && achievementsScreen.activeSelf) { achievementsScreen.SetActive(false); return; }
+            if (leaderboardScreen != null && leaderboardScreen.activeSelf) { leaderboardScreen.SetActive(false); return; }
+            if (settingsScreen != null && settingsScreen.activeSelf) { settingsScreen.SetActive(false); return; }
+        }
+    }
+
     // ---------------------------------------------------------------- BUTONLAR
 
     private void OnPlayClicked()

@@ -32,7 +32,27 @@ public class TutorialHints : MonoBehaviour
     private const string IdBrake = "Brake";
     private const string IdCamera = "Camera";
     private const string IdRestart = "Restart";
-    private static readonly string[] AllIds = { IdDrive, IdPark, IdBrake, IdCamera, IdRestart };
+    private const string IdMechBarrier = "Mech.Barrier";
+    private const string IdMechMovingCar = "Mech.MovingCar";
+    private const string IdMechOneWay = "Mech.OneWay";
+    private const string IdMechIce = "Mech.Ice";
+    private const string IdMechRamp = "Mech.Ramp";
+    private static readonly string[] AllIds =
+    {
+        IdDrive, IdPark, IdBrake, IdCamera, IdRestart,
+        IdMechBarrier, IdMechMovingCar, IdMechOneWay, IdMechIce, IdMechRamp
+    };
+
+    /// <summary>Seviyede ilk kez karşılaşılan mekanikler (her biri için bir ipucu).</summary>
+    private enum Mechanic { None, Barrier, MovingCar, OneWay, Ice, Ramp }
+
+    private sealed class MechanicInfo
+    {
+        public Mechanic kind;
+        public string id;
+        public Transform anchor;
+        public Renderer[] renderers;
+    }
 
     [Header("Hangi seviyede gösterilsin")]
     [SerializeField] private int tutorialClassNo = 1;
@@ -75,6 +95,27 @@ public class TutorialHints : MonoBehaviour
     [Tooltip("Uyarı ipucunun ekranda kalma süresi (sn).")]
     [SerializeField] private float wrongDirectionSeconds = 3f;
 
+    [Header("Yeni mekanik ipuçları (her seviyede, ilk karşılaşmada bir kez; alt orta)")]
+    [SerializeField] private CanvasGroup barrierHint;
+    [SerializeField] private CanvasGroup movingCarHint;
+    [SerializeField] private CanvasGroup oneWayHint;
+    [SerializeField] private CanvasGroup iceHint;
+    [SerializeField] private CanvasGroup rampHint;
+    [Tooltip("Araç mekaniğe bu mesafeden (m) yaklaşınca ipucu çıkar.")]
+    [SerializeField] private float mechanicNearDistance = 14f;
+    [Tooltip("Seviye başladıktan en az bu kadar saniye sonra (seviye banner'ı ile çakışmasın).")]
+    [SerializeField] private float mechanicMinDelay = 2.5f;
+    [Tooltip("Araç yaklaşmasa bile seviye bu kadar saniye sürünce bekleyen ipucu gösterilir.")]
+    [SerializeField] private float mechanicFallbackSeconds = 10f;
+    [Tooltip("Her mekanik ipucunun ekranda kalma süresi (sn).")]
+    [SerializeField] private float mechanicDuration = 5f;
+
+    [Header("Nabız animasyonu")]
+    [Tooltip("Görünen ipuçlarının en fazla ne kadar büyüyeceği (0,06 = %6).")]
+    [Range(0f, 0.2f)] [SerializeField] private float pulseAmount = 0.06f;
+    [Tooltip("Nabız hızı.")]
+    [SerializeField] private float pulseSpeed = 5f;
+
     [Header("Zamanlama ve eşikler")]
     [Tooltip("Sür ipucu, oyuncu bu kadar saniye sürünce kapanır.")]
     [SerializeField] private float driveSecondsRequired = 1.5f;
@@ -113,6 +154,12 @@ public class TutorialHints : MonoBehaviour
     private ParkingDirectionRule wrongRule;
     private ParkingTarget wrongTarget;
 
+    private readonly System.Collections.Generic.List<MechanicInfo> pendingMechanics = new System.Collections.Generic.List<MechanicInfo>();
+    private MechanicInfo mechanicActive;
+    private float mechanicTimer;
+    private float levelPlayTime;
+    private float mechanicCheckTimer;
+
     // ---------------------------------------------------------------- YAŞAM DÖNGÜSÜ
 
     private void OnEnable()
@@ -126,7 +173,30 @@ public class TutorialHints : MonoBehaviour
         GameInput.CameraTogglePressed += OnCameraKey;
 
         HideAllInstant();
+        AdaptForMobile();
         TryBind();
+    }
+
+    private void AdaptForMobile()
+    {
+        bool isMobile = PlatformService.Current.IsMobileDevice;
+        SetKeyIconsVisible(driveHint, !isMobile);
+        SetKeyIconsVisible(brakeHint, !isMobile);
+        SetKeyIconsVisible(cameraHint, !isMobile);
+        SetKeyIconsVisible(restartHint, !isMobile);
+    }
+
+    private static void SetKeyIconsVisible(CanvasGroup group, bool visible)
+    {
+        if (group == null) return;
+        for (int i = 0; i < group.transform.childCount; i++)
+        {
+            Transform child = group.transform.GetChild(i);
+            if (child.name.StartsWith("keyboard_") || child.name == "Separator")
+            {
+                child.gameObject.SetActive(visible);
+            }
+        }
     }
 
     private void OnDisable()
@@ -142,7 +212,7 @@ public class TutorialHints : MonoBehaviour
         }
     }
 
-    private void Update()
+private void Update()
     {
         // LevelManager ipuçlarından sonra açılmış olabilir.
         if (manager == null) TryBind();
@@ -160,6 +230,9 @@ public class TutorialHints : MonoBehaviour
         bool wrongActive = manager != null && manager.State == LevelState.Playing && wrongTimer > 0f;
         if (wrongActive) wrongTimer -= Time.deltaTime; else wrongTimer = 0f;
 
+        // Yeni mekanik ipucu: tutorial ipuçları ve yanlış yön uyarısı varken beklemeye alınır.
+        Mechanic wantedMechanic = UpdateMechanic(primary == Primary.None && !wrongActive);
+
         float step = fadeSpeed * Time.unscaledDeltaTime;
         Fade(driveHint, primary == Primary.Drive, step);
         Fade(parkHint, primary == Primary.Park, step);
@@ -171,6 +244,16 @@ public class TutorialHints : MonoBehaviour
         Fade(cameraHint, secondary == Secondary.Camera, step);
         Fade(wrongForwardHint, wrongActive && wrongRule == ParkingDirectionRule.ForwardOnly, step);
         Fade(wrongReverseHint, wrongActive && wrongRule == ParkingDirectionRule.ReverseOnly, step);
+        Fade(barrierHint, wantedMechanic == Mechanic.Barrier, step);
+        Fade(movingCarHint, wantedMechanic == Mechanic.MovingCar, step);
+        Fade(oneWayHint, wantedMechanic == Mechanic.OneWay, step);
+        Fade(iceHint, wantedMechanic == Mechanic.Ice, step);
+        Fade(rampHint, wantedMechanic == Mechanic.Ramp, step);
+
+        // Görünen ipuçları hafifçe nabız atar: dikkat çeker, metin gerektirmez.
+        Pulse(driveHint); Pulse(parkHint); Pulse(brakeHint); Pulse(cameraHint); Pulse(restartHint);
+        Pulse(wrongForwardHint); Pulse(wrongReverseHint);
+        Pulse(barrierHint); Pulse(movingCarHint); Pulse(oneWayHint); Pulse(iceHint); Pulse(rampHint);
     }
 
     private void LateUpdate()
@@ -205,7 +288,7 @@ public class TutorialHints : MonoBehaviour
         tracker = null;
     }
 
-    private void OnLevelStarted(LevelData level)
+private void OnLevelStarted(LevelData level)
     {
         car = manager != null && manager.Car != null ? manager.Car.GetComponent<CarController>() : null;
         target = manager != null ? manager.Target : null;
@@ -229,6 +312,7 @@ public class TutorialHints : MonoBehaviour
         secondary = Secondary.None;
 
         HideAllInstant();
+        DetectMechanics();
     }
 
     // ---------------------------------------------------------------- MANTIK
@@ -350,6 +434,135 @@ public class TutorialHints : MonoBehaviour
         restartTimer = 0f;
     }
 
+// ---------------------------------------------------------------- YENİ MEKANİKLER
+
+    /// <summary>
+    /// Seviye başlarken seviyedeki mekanikleri tarar (hareketli bariyer, hareketli araç, tek yön kapısı, buz, rampa).
+    /// Daha önce gösterilmemiş olanlar sıraya girer; her biri ilk karşılaşmada kısa, ikon ağırlıklı bir ipucuyla bir kez gösterilir.
+    /// </summary>
+    private void DetectMechanics()
+    {
+        pendingMechanics.Clear();
+        mechanicActive = null;
+        mechanicTimer = 0f;
+        levelPlayTime = 0f;
+        mechanicCheckTimer = 0f;
+
+        LevelRoot root = FindFirstObjectByType<LevelRoot>();
+        if (root == null) return;
+
+        AddMechanic(Mechanic.Barrier, IdMechBarrier, root.GetComponentsInChildren<MovingBarrier>(false));
+        AddMechanic(Mechanic.MovingCar, IdMechMovingCar, root.GetComponentsInChildren<MovingCarPath>(false));
+        AddMechanic(Mechanic.OneWay, IdMechOneWay, root.GetComponentsInChildren<OneWayGate>(false));
+        AddMechanic(Mechanic.Ice, IdMechIce, root.GetComponentsInChildren<IceZone>(false));
+
+        // Rampa için ayrı bir bileşen yok: "Ramp" adlı nesneler aranır (korkuluklar hariç).
+        // Hiç bulunamazsa çok katlı seviye (üst kat örtüsü) rampa sayılır.
+        if (IsSeen(IdMechRamp)) return;
+        var ramps = new System.Collections.Generic.List<Component>();
+        foreach (Transform t in root.GetComponentsInChildren<Transform>(false))
+        {
+            string n = t.name;
+            if (n.IndexOf("ramp", System.StringComparison.OrdinalIgnoreCase) >= 0 &&
+                n.IndexOf("rail", System.StringComparison.OrdinalIgnoreCase) < 0)
+                ramps.Add(t);
+        }
+        if (ramps.Count == 0)
+        {
+            foreach (UpperFloorOcclusion o in root.GetComponentsInChildren<UpperFloorOcclusion>(false)) ramps.Add(o);
+        }
+        AddMechanic(Mechanic.Ramp, IdMechRamp, ramps.ToArray());
+    }
+
+    private void AddMechanic(Mechanic kind, string id, Component[] sources)
+    {
+        if (sources == null || sources.Length == 0 || IsSeen(id)) return;
+
+        var info = new MechanicInfo { kind = kind, id = id };
+        var found = new System.Collections.Generic.List<Renderer>();
+        foreach (Component c in sources)
+        {
+            if (c == null) continue;
+            if (info.anchor == null) info.anchor = c.transform;
+            foreach (Renderer r in c.GetComponentsInChildren<Renderer>(false))
+            {
+                if (found.Count < 24) found.Add(r);
+            }
+        }
+        info.renderers = found.ToArray();
+        pendingMechanics.Add(info);
+    }
+
+    /// <summary>
+    /// Gösterilecek mekanik ipucunu döndürür. Araç mekaniğe yaklaşınca (ya da seviye uzun sürünce) bekleyen ilk ipucu çıkar,
+    /// <see cref="mechanicDuration"/> saniye görünür ve bir daha gösterilmemek üzere kaydedilir.
+    /// Zamanlayıcı <see cref="Time.deltaTime"/> kullanır: duraklatınca durur. <paramref name="allowed"/> false ise bekler.
+    /// </summary>
+    private Mechanic UpdateMechanic(bool allowed)
+    {
+        if (manager == null || manager.State != LevelState.Playing || car == null)
+        {
+            mechanicActive = null;
+            mechanicTimer = 0f;
+            return Mechanic.None;
+        }
+
+        float dt = Time.deltaTime;
+        levelPlayTime += dt;
+
+        if (mechanicActive != null)
+        {
+            if (!allowed) return Mechanic.None;
+
+            mechanicTimer -= dt;
+            if (mechanicTimer <= 0f)
+            {
+                MarkSeen(mechanicActive.id);
+                pendingMechanics.Remove(mechanicActive);
+                mechanicActive = null;
+                return Mechanic.None;
+            }
+            return mechanicActive.kind;
+        }
+
+        if (!allowed || pendingMechanics.Count == 0 || levelPlayTime < mechanicMinDelay) return Mechanic.None;
+
+        mechanicCheckTimer -= dt;
+        if (mechanicCheckTimer > 0f) return Mechanic.None;
+        mechanicCheckTimer = 0.2f;
+
+        Vector3 carPos = car.transform.position;
+        foreach (MechanicInfo m in pendingMechanics)
+        {
+            if (levelPlayTime >= mechanicFallbackSeconds || MechanicDistance(m, carPos) <= mechanicNearDistance)
+            {
+                mechanicActive = m;
+                mechanicTimer = mechanicDuration;
+                return m.kind;
+            }
+        }
+        return Mechanic.None;
+    }
+
+    /// <summary>Aracın, mekaniğin en yakın parçasına olan mesafesi (m). Parça yoksa bağlantı noktasına bakılır.</summary>
+    private static float MechanicDistance(MechanicInfo m, Vector3 carPos)
+    {
+        float best = float.MaxValue;
+        foreach (Renderer r in m.renderers)
+        {
+            if (r == null) continue;
+            best = Mathf.Min(best, r.bounds.SqrDistance(carPos));
+        }
+
+        if (best == float.MaxValue)
+        {
+            if (m.anchor == null) return float.MaxValue;
+            best = (m.anchor.position - carPos).sqrMagnitude;
+        }
+        return Mathf.Sqrt(best);
+    }
+
+
 // ---------------------------------------------------------------- YANLIŞ YÖN
 
     private void BindWrongDirection()
@@ -381,7 +594,17 @@ public class TutorialHints : MonoBehaviour
         group.alpha = Mathf.MoveTowards(group.alpha, show ? 1f : 0f, step);
     }
 
-    private void HideAllInstant()
+/// <summary>Görünür ipucu panelini yavaşça büyütüp küçültür. Gizliyken ölçek 1'e döner. Duraklatmada da çalışır (unscaled).</summary>
+    private void Pulse(CanvasGroup group)
+    {
+        if (group == null) return;
+        float k = group.alpha <= 0.01f ? 0f : group.alpha;
+        float s = 1f + pulseAmount * k * (0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * pulseSpeed));
+        group.transform.localScale = new Vector3(s, s, 1f);
+    }
+
+
+private void HideAllInstant()
     {
         SetAlpha(driveHint, 0f);
         SetAlpha(parkHint, 0f);
@@ -391,6 +614,11 @@ public class TutorialHints : MonoBehaviour
         SetAlpha(arrowGroup, 0f);
         SetAlpha(wrongForwardHint, 0f);
         SetAlpha(wrongReverseHint, 0f);
+        SetAlpha(barrierHint, 0f);
+        SetAlpha(movingCarHint, 0f);
+        SetAlpha(oneWayHint, 0f);
+        SetAlpha(iceHint, 0f);
+        SetAlpha(rampHint, 0f);
     }
 
     private static void SetAlpha(CanvasGroup group, float alpha)

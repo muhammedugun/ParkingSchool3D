@@ -111,6 +111,8 @@ public class GarageScreen : MonoBehaviour
 
     private void Update()
     {
+        if (GameInput.BackPressed) { Close(); return; }
+
         // Bekleme geri sayımı: yazı yalnızca saniye değişince yenilenir.
         if (freeCoinsButton == null) return;
         int second = Mathf.CeilToInt(RewardedOffers.FreeCoinsRemainingSeconds);

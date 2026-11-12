@@ -137,8 +137,9 @@ public class LevelFailedController : MonoBehaviour
             reasonLabel.SetKey(result.failReason == LevelFailReason.TimeUp ? "ui.fail_time" : "ui.fail_collisions");
         }
 
-        // Butonlar kısa süre kapalı: oyuncu hızlı tıklarken ekranı yanlışlıkla geçmesin.
-        if (retryButton != null) retryButton.interactable = false;
+        // "Tekrar Dene" gecikmesiz kullanılabilir (CrazyGames: ana butonlar bekletilmez). Yalnızca reklam butonu kısa süre kapalı
+        // kalır, böylece hızlı tıklayan oyuncu yanlışlıkla reklam başlatmaz.
+        if (retryButton != null) retryButton.interactable = true;
         if (continueButton != null)
         {
             continueButton.gameObject.SetActive(manager != null && manager.CanContinue);
@@ -177,7 +178,6 @@ public class LevelFailedController : MonoBehaviour
         yield return new WaitForSecondsRealtime(Mathf.Max(0f, buttonDelay - popDuration));
         if (mySession != session) yield break;
 
-        if (retryButton != null) retryButton.interactable = true;
         if (continueButton != null) continueButton.interactable = true;
     }
 

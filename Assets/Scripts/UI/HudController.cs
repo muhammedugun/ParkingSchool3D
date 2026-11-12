@@ -56,6 +56,10 @@ public class HudController : MonoBehaviour
     [SerializeField] private Button settingsButton;
     [Tooltip("Ses ve dil ayarlarının bulunduğu ekran (SettingsScreen prefab'ı). Pause panelinin üstünde açılır.")]
     [SerializeField] private GameObject settingsScreen;
+    [Tooltip("Duraklatma panelindeki 'Nasıl oynanır' butonu.")]
+    [SerializeField] private Button howToPlayButton;
+    [Tooltip("Tuşları ve mekanikleri ikonlarla anlatan yardım ekranı (HowToPlayScreen). Pause panelinin üstünde açılır.")]
+    [SerializeField] private GameObject howToPlayScreen;
 
     private LevelManager manager;
     private CarCollisionTracker tracker;
@@ -80,9 +84,11 @@ public class HudController : MonoBehaviour
         if (restartButton != null) restartButton.onClick.AddListener(RestartLevel);
         if (pauseRestartButton != null) pauseRestartButton.onClick.AddListener(RestartLevel);
         if (settingsButton != null) settingsButton.onClick.AddListener(OpenSettings);
+        if (howToPlayButton != null) howToPlayButton.onClick.AddListener(OpenHowToPlay);
 
         if (pausePanel != null) pausePanel.SetActive(false);
         if (settingsScreen != null) settingsScreen.SetActive(false);
+        if (howToPlayScreen != null) howToPlayScreen.SetActive(false);
         if (timerRoot != null) timerRoot.SetActive(false);
 
         // Yıldız kaybı efekti (sallanma, çatlak, parçalanma). Prefab'a dokunmadan çalışma anında eklenir.
@@ -117,6 +123,30 @@ private void OnDisable()
 
     private void Update()
     {
+        if (GameInput.BackPressed)
+        {
+            if (howToPlayScreen != null && howToPlayScreen.activeSelf)
+            {
+                howToPlayScreen.SetActive(false);
+                return;
+            }
+            if (settingsScreen != null && settingsScreen.activeSelf)
+            {
+                settingsScreen.SetActive(false);
+                return;
+            }
+            if (IsPaused)
+            {
+                Resume();
+                return;
+            }
+            if (manager != null && manager.State == LevelState.Playing)
+            {
+                Pause();
+                return;
+            }
+        }
+
         // LevelManager HUD'dan sonra açılmış olabilir.
         if (manager == null)
         {
@@ -389,6 +419,15 @@ private void RefreshStars(int pulseIndex)
         settingsScreen.transform.SetAsLastSibling();
     }
 
+/// <summary>Duraklatma panelinden "Nasıl oynanır" ekranını açar. Ekranın Geri butonu panele döndürür.</summary>
+    public void OpenHowToPlay()
+    {
+        if (!IsPaused || howToPlayScreen == null) return;
+        howToPlayScreen.SetActive(true);
+        howToPlayScreen.transform.SetAsLastSibling();
+    }
+
+
 
     /// <summary>Seviyeyi baştan başlatır (HUD butonu, duraklatma paneli butonu).</summary>
     public void RestartLevel()
@@ -404,5 +443,6 @@ private void SetPaused(bool value)
         if (pausePanel != null) pausePanel.SetActive(value);
         // Duraklatma kalkınca açık kalmış ayarlar ekranı da kapanır.
         if (!value && settingsScreen != null) settingsScreen.SetActive(false);
+        if (!value && howToPlayScreen != null) howToPlayScreen.SetActive(false);
     }
 }

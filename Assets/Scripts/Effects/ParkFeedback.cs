@@ -33,6 +33,7 @@ public class ParkFeedback : MonoBehaviour
     private const float RingLift = 1.6f;          // Halka, aracın bu kadar (m) üstündeki noktaya çizilir.
     private const float PopSeconds = 0.5f;        // Park bitince halkanın patlama süresi.
     private const float BannerSeconds = 1.7f;
+    private const float MobileRingScale = 1.4f;   // Mobilde halka büyür (küçük ekranda okunur olsun).
 
     // Ses
     private const float TickIntervalStart = 0.20f;  // Sayaç başında tonlar arası (sn).
@@ -96,6 +97,8 @@ public class ParkFeedback : MonoBehaviour
     private float popTimer;
     private Color popColor = GreenColor;
     private float punch;
+    private bool mobile;
+    private float nextMobileCheck;
 
     // Ses
     private float tickTimer;
@@ -320,6 +323,14 @@ public class ParkFeedback : MonoBehaviour
         discImage.color = new Color(color.r, color.g, color.b, 0.85f);
         discImage.rectTransform.localScale = Vector3.one * Mathf.Lerp(0.15f, 0.62f, occupancy);
 
+        if (Time.unscaledTime >= nextMobileCheck)
+        {
+            IPlatformService platform = PlatformService.Current;
+            mobile = platform != null && platform.IsMobileDevice;
+            nextMobileCheck = Time.unscaledTime + 0.5f;
+        }
+        float ringSize = RingSize * (mobile ? MobileRingScale : 1f);
+        ringRoot.sizeDelta = new Vector2(ringSize, ringSize);
         ringRoot.localScale = Vector3.one * scale;
         ringGroup.alpha = Mathf.Clamp01(alpha);
 
@@ -439,8 +450,7 @@ public class ParkFeedback : MonoBehaviour
         var scaler = canvasGo.GetComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1920f, 1080f);
-        scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
-        scaler.matchWidthOrHeight = 0.5f;
+        scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
 
         canvasRect = (RectTransform)canvasGo.transform;
 

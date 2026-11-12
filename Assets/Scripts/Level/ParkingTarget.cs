@@ -98,6 +98,22 @@ public class ParkingTarget : MonoBehaviour
     [Tooltip("Alanın içindeki araç bu hızın (km/h) üstündeyse doluluk 0 sayılır; parkSpeedKmh altında 1'e ulaşır.")]
     [Min(1f)] [SerializeField] private float occupancySlowKmh = 12f;
 
+    [Header("Mobil (dokunmatik) kolaylaştırma — yalnızca mobil/tablette")]
+    [Tooltip("Mobilde alan çizgisinin dışına taşma toleransına eklenen mesafe (m). Dokunmatik sürüş klavyeden daha az hassastır.")]
+    [Min(0f)] [SerializeField] private float mobileEdgeToleranceBonus = 0.10f;
+
+    [Tooltip("Mobilde mükemmel park açı eşiğinin çarpanı.")]
+    [Range(1f, 3f)] [SerializeField] private float mobilePerfectAngleScale = 1.5f;
+
+    [Tooltip("Mobilde mükemmel park için izin verilen taşmaya eklenen mesafe (m).")]
+    [Min(0f)] [SerializeField] private float mobilePerfectOverflowBonus = 0.05f;
+
+    [Tooltip("Mobilde yön okunun büyütme çarpanı (küçük ekranda okunur olsun).")]
+    [Range(1f, 2f)] [SerializeField] private float mobileArrowScale = 1.3f;
+
+    [Tooltip("Mobilde alan parlamasının nabız genliği çarpanı. Küçük değer = çizgiler daha sabit ve okunur.")]
+    [Range(0f, 1f)] [SerializeField] private float mobilePulseScale = 0.5f;
+
     [Header("Görünüm")]
     [Tooltip("Zemine yatık, 9-slice (Sliced) SpriteRenderer. Boyut koddan ayarlanır.")]
     [SerializeField] private SpriteRenderer glow;
@@ -167,6 +183,31 @@ public class ParkingTarget : MonoBehaviour
 
     public float SlotWidth => slotWidth;
     public float SlotLength => slotLength;
+
+    private bool mobile;
+    private float nextMobileCheck;
+    private Vector3 arrowBaseScale = Vector3.one;
+
+    /// <summary>Mobil / tablet mi? (Bridge geç hazır olabilir; yarım saniyede bir yeniden okunur.)</summary>
+    private bool IsMobile
+    {
+        get
+        {
+            if (Time.unscaledTime >= nextMobileCheck)
+            {
+                IPlatformService platform = PlatformService.Current;
+                mobile = platform != null && platform.IsMobileDevice;
+                nextMobileCheck = Time.unscaledTime + 0.5f;
+            }
+            return mobile;
+        }
+    }
+
+    /// <summary>Etkin taşma toleransı (m): temel değer + mobil bonusu.</summary>
+    public float EffectiveEdgeTolerance => edgeTolerance + (IsMobile ? mobileEdgeToleranceBonus : 0f);
+
+    private float EffectivePerfectAngle => perfectMaxAngle * (IsMobile ? mobilePerfectAngleScale : 1f);
+    private float EffectivePerfectOverflow => perfectMaxOverflow + (IsMobile ? mobilePerfectOverflowBonus : 0f);
     public bool IsCompleted => completed;
 
     /// <summary>Şu an alanın trigger'ında bir araç var mı?</summary>
@@ -385,7 +426,7 @@ public class ParkingTarget : MonoBehaviour
     private float ComputeOccupancyTarget(ParkingEvaluation e)
     {
         if (!hasFootprint) return 0f;
-        float insideFactor = 1f - Mathf.Clamp01((e.overflow - edgeTolerance) / OccupancyOverflowRange);
+        float insideFactor = 1f - Mathf.Clamp01((e.overflow - EffectiveEdgeTolerance) / OccupancyOverflowRange);
         float span = Mathf.Max(0.1f, occupancySlowKmh - parkSpeedKmh);
         float speedFactor = 1f - Mathf.Clamp01((e.speedKmh - parkSpeedKmh) / span);
         return insideFactor * speedFactor;
@@ -397,7 +438,7 @@ public class ParkingTarget : MonoBehaviour
         holdTimer = holdSeconds;
         completedEvaluation = lastEvaluation;
         // Mükemmel park: o an hem düz hem çizgilerin içinde. Parked olayından ÖNCE hesaplanır (LevelManager okur).
-        perfect = lastEvaluation.angleError <= perfectMaxAngle && lastEvaluation.overflow <= perfectMaxOverflow;
+        perfect = lastEvaluation.angleError <= EffectivePerfectAngle && lastEvaluation.overflow <= EffectivePerfectOverflow;
         Parked?.Invoke(this);
     }
 
@@ -467,7 +508,7 @@ public class ParkingTarget : MonoBehaviour
             }
         }
         result.overflow = Mathf.Max(0f, worst);
-        result.inside = worst <= edgeTolerance;
+        result.inside = worst <= EffectiveEdgeTolerance;
 
         result.stopped = speedKmh <= parkSpeedKmh;
         return result;
@@ -604,7 +645,9 @@ public class ParkingTarget : MonoBehaviour
         t.localPosition = new Vector3(0f, glowHeight + 0.02f, 0f);
         // Ok aracın burnunun bakacağı yönü gösterir: ileri = +Z, geri geri = -Z.
         t.localRotation = Quaternion.Euler(90f, directionRule == ParkingDirectionRule.ReverseOnly ? 180f : 0f, 0f);
-        t.localScale = new Vector3(wid, len, 1f);
+        arrowBaseScale = new Vector3(wid, len, 1f);
+        float arrowK = IsMobile ? mobileArrowScale : 1f;
+        t.localScale = new Vector3(wid * arrowK, len * arrowK, 1f);
     }
 
         // ------------------------------------------------------------------ GÖRÜNÜM
@@ -636,7 +679,7 @@ public class ParkingTarget : MonoBehaviour
             float speed = pulseSpeed * (1f + 1.5f * occupancy + 1.5f * p);
             pulsePhase += speed * Time.deltaTime * Mathf.PI * 2f;
             float pulse = 0.5f + 0.5f * Mathf.Sin(pulsePhase);
-            float amount = Mathf.Min(0.5f, pulseAmount * (1f + 0.8f * occupancy));
+            float amount = Mathf.Min(0.5f, pulseAmount * (1f + 0.8f * occupancy) * (IsMobile ? mobilePulseScale : 1f));
             alpha = 1f - amount + amount * pulse;
 
             // Oturma anında kısa beyaz parlama.
@@ -649,6 +692,8 @@ public class ParkingTarget : MonoBehaviour
         if (arrowRenderer != null)
         {
             arrowRenderer.enabled = !completed;
+            float arrowScaleK = IsMobile ? mobileArrowScale : 1f;
+            arrowRenderer.transform.localScale = new Vector3(arrowBaseScale.x * arrowScaleK, arrowBaseScale.y * arrowScaleK, 1f);
             // Uyarı sırasında ok kırmızıya doğru yanıp söner.
             arrowRenderer.color = Time.unscaledTime < warningUntil
                 ? Color.Lerp(arrowColor, new Color(1f, 0.15f, 0.1f, 1f), 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 14f))

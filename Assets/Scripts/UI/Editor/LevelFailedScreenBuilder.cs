@@ -67,8 +67,11 @@ public static class LevelFailedScreenBuilder
         reasonLabel.SetKey("ui.fail_collisions");
 
         Transform content = panel.transform.Find("Content");
-        Button continueButton = AddTextButton(content, "ContinueButton", "Button_Yellow", "ui.continue_video", "video.png");
+        // Sıra: ana buton (Tekrar Dene) büyük ve üstte; reklam (Devam Et - Video) küçük ve altta.
         Button retryButton = AddTextButton(content, "RetryButton", "Button_Blue", "ui.retry", "return.png");
+        Button continueButton = AddTextButton(content, "ContinueButton", "Button_Yellow", "ui.continue_video", "video.png");
+        SizeButton(retryButton, 460, 108, 48);
+        SizeButton(continueButton, 300, 64, 28);
         AddMenuCornerButton(screen.transform);
 
         // ── Referansları bağla ──
@@ -87,6 +90,17 @@ public static class LevelFailedScreenBuilder
     }
 
     // ───────────────────────── Yardımcılar ─────────────────────────
+
+    // CrazyGames: ana buton belirgin, reklam butonu küçük ve en sonda.
+    private static void SizeButton(Button button, float width, float height, float fontSize)
+    {
+        var le = button.GetComponent<LayoutElement>();
+        le.preferredWidth = le.minWidth = width;
+        le.preferredHeight = le.minHeight = height;
+        var label = button.transform.Find("Content/Label").GetComponent<TMPro.TMP_Text>();
+        label.fontSize = fontSize;
+        if (label.enableAutoSizing) label.fontSizeMax = fontSize;
+    }
 
     private static Button AddTextButton(Transform parent, string name, string prefabName, string key, string iconFile)
     {

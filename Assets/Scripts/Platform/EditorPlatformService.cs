@@ -15,6 +15,33 @@ public class EditorPlatformService : IPlatformService
 
 
     public bool IsReady => true;
+    /// <summary>Editörde (ve WebGL dışı hedeflerde) dokunmatik kontrolleri denemek için true yap. Menü: Tools/Mobile/Toggle Touch Controls.</summary>
+    public static bool ForceMobileInEditor;
+
+    public bool IsMobileDevice => ForceMobileInEditor || Application.isMobilePlatform;
+
+    /// <summary>Editörde çentik/güvenli alan simülasyonu. Menü: Tools/Mobile/Toggle Simulated Safe Area.</summary>
+    public static bool SimulateNotchInEditor;
+
+    public Rect SafeAreaPixels
+    {
+        get
+        {
+            if (SimulateNotchInEditor)
+            {
+                float scaleX = Screen.width / 1920f;
+                float scaleY = Screen.height / 1080f;
+                float insetLeft = 90f * scaleX;
+                float insetRight = 45f * scaleX;
+                float insetBottom = 35f * scaleY;
+                float w = Screen.width - insetLeft - insetRight;
+                float h = Screen.height - insetBottom;
+                return new Rect(insetLeft, insetBottom, w, h);
+            }
+            return Screen.safeArea;
+        }
+    }
+
 
     public ISaveStorage CloudSaveStorage => null;
     public ILanguageDetector LanguageDetector => null;

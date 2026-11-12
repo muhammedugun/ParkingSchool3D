@@ -171,10 +171,45 @@ public class UIButtonAnimator : MonoBehaviour,
         return 1f + c3 * p * p * p + c1 * p * p;
     }
 
-    public void OnPointerEnter(PointerEventData e) { hovered = true; }
-    public void OnPointerExit(PointerEventData e) { hovered = false; pressed = false; }
-    public void OnPointerDown(PointerEventData e) { pressed = true; }
-    public void OnPointerUp(PointerEventData e) { pressed = false; }
-    public void OnSelect(BaseEventData e) { selected = true; }
-    public void OnDeselect(BaseEventData e) { selected = false; }
+    public void OnPointerEnter(PointerEventData e)
+    {
+        // Dokunmatik cihazlarda hover yoktur; butonun dokunduktan sonra büyütülmüş kalmasını önler.
+        if (PlatformService.Current.IsMobileDevice) return;
+        hovered = true;
+    }
+
+    public void OnPointerExit(PointerEventData e)
+    {
+        hovered = false;
+        pressed = false;
+    }
+
+    public void OnPointerDown(PointerEventData e)
+    {
+        pressed = true;
+    }
+
+    public void OnPointerUp(PointerEventData e)
+    {
+        pressed = false;
+        if (PlatformService.Current.IsMobileDevice)
+        {
+            hovered = false;
+            selected = false;
+            if (EventSystem.current != null && EventSystem.current.currentSelectedGameObject == gameObject)
+            {
+                EventSystem.current.SetSelectedGameObject(null);
+            }
+        }
+    }
+
+    public void OnSelect(BaseEventData e)
+    {
+        if (!PlatformService.Current.IsMobileDevice) selected = true;
+    }
+
+    public void OnDeselect(BaseEventData e)
+    {
+        selected = false;
+    }
 }

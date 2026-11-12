@@ -39,7 +39,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 360, y: 88}
+  m_SizeDelta: {x: 360, y: 112}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2054361710198944439
 CanvasRenderer:
@@ -137,9 +137,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.LayoutElement
   m_IgnoreLayout: 0
   m_MinWidth: 240
-  m_MinHeight: 88
+  m_MinHeight: 112
   m_PreferredWidth: 360
-  m_PreferredHeight: 88
+  m_PreferredHeight: 112
   m_FlexibleWidth: -1
   m_FlexibleHeight: -1
   m_LayoutPriority: 1
@@ -161,6 +161,7 @@ MonoBehaviour:
   popIn: 1
   popInDelayPerSibling: 0.04
   popInDuration: 0.28
+  scaleChildrenInstead: 0
 --- !u!1 &1700929266910917813
 GameObject:
   m_ObjectHideFlags: 0

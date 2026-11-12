@@ -23,6 +23,12 @@ public interface IPlatformService
 {
     /// <summary>Platform SDK'sı kullanıma hazır mı? (Editörde her zaman true.)</summary>
     bool IsReady { get; }
+    /// <summary>Mobil / tablet cihaz mı? (Bridge: Yandex deviceType. Editörde ForceMobileInEditor ile denenir.) Dokunmatik kontroller buna göre açılır.</summary>
+    bool IsMobileDevice { get; }
+
+    /// <summary>Çentik / sistem çubukları için güvenli alan, piksel cinsinden (ekran koordinatları, sol-alt orijin). Bilinmiyorsa Screen.safeArea.</summary>
+    Rect SafeAreaPixels { get; }
+
 
     /// <summary>Bulut kayıt deposu (11.5). Editörde null: yalnızca yerel kayıt kullanılır.</summary>
     ISaveStorage CloudSaveStorage { get; }

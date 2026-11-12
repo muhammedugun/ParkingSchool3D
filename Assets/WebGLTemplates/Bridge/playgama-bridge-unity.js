@@ -323,7 +323,17 @@ window.getDeviceType = function() {
 }
 
 window.getSafeArea = function() {
-    return JSON.stringify(bridge.device.safeArea)
+    const area = bridge.device.safeArea
+    if (!area) return JSON.stringify(area)
+    // Bridge boşlukları CSS pikseli olarak verir; Unity'de Screen.width cihaz pikselidir (devicePixelRatio).
+    // Aynı birime çevrilmezse çentik boşlukları yüksek DPI'lı telefonlarda eksik uygulanır.
+    const ratio = CANVAS.clientWidth > 0 ? CANVAS.width / CANVAS.clientWidth : 1
+    return JSON.stringify({
+        top: Math.round((area.top || 0) * ratio),
+        bottom: Math.round((area.bottom || 0) * ratio),
+        left: Math.round((area.left || 0) * ratio),
+        right: Math.round((area.right || 0) * ratio)
+    })
 }
 
 

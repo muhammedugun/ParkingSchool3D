@@ -97,6 +97,11 @@ public class ClassSelectScreen : MonoBehaviour
         SaveManager.DataReplaced -= Refresh;
     }
 
+    private void Update()
+    {
+        if (GameInput.BackPressed) OnBackClicked();
+    }
+
     // ---------------------------------------------------------------- GEZİNME
 
     private void OnBackClicked()

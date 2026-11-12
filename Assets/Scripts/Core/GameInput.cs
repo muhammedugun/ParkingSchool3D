@@ -49,10 +49,40 @@ public static class GameInput
     private static InputAction cameraToggle;
     private static int users;
 
+    // ---- Dokunmatik (mobil) girişler: MobileControls her kare yazar; klavye girişine eklenir.
+    /// <summary>Dokunmatik direksiyon: -1 sol, +1 sağ.</summary>
+    public static float TouchSteer;
+    /// <summary>Dokunmatik gaz/fren: +1 gaz, -1 fren/geri.</summary>
+    public static float TouchThrottle;
+    /// <summary>Dokunmatik el freni.</summary>
+    public static bool TouchHandbrake;
+    /// <summary>Araç şu an sürülebilir mi? (CarInput yazar; dokunmatik kontroller buna göre görünür.)</summary>
+    public static bool DrivingActive;
+    /// <summary>Kamera değiştirme olayını tetikler (C tuşunun dokunmatik karşılığı).</summary>
+    public static void RaiseCameraToggle() => CameraTogglePressed?.Invoke();
+
+    /// <summary>Geri tuşuna basıldı mı? (Klavye Escape, Gamepad B / Android geri tuşu). Menülerde alt ekranları kapatmak için kullanılır.</summary>
+    public static bool BackPressed
+    {
+        get
+        {
+            var kb = Keyboard.current;
+            if (kb != null && kb.escapeKey.wasPressedThisFrame) return true;
+            var gp = Gamepad.current;
+            if (gp != null && gp.buttonEast.wasPressedThisFrame) return true;
+            return false;
+        }
+    }
+
     /// <summary>x: direksiyon (-1 sol, +1 sağ), y: gaz/fren/geri (+1 ileri, -1 fren/geri).</summary>
     public static Vector2 Move
     {
-        get { EnsureCreated(); return move.ReadValue<Vector2>(); }
+        get
+        {
+            EnsureCreated();
+            Vector2 k = move.ReadValue<Vector2>();
+            return new Vector2(Mathf.Clamp(k.x + TouchSteer, -1f, 1f), Mathf.Clamp(k.y + TouchThrottle, -1f, 1f));
+        }
     }
 
     /// <summary>İleri (W / ↑) ve geri (S / ↓) tuşlarına AYNI ANDA basılı mı? (Ara gaz sesi için; Move bu durumda y = 0 verir.)</summary>
@@ -64,7 +94,7 @@ public static class GameInput
     /// <summary>Space basılı mı (el freni).</summary>
     public static bool Handbrake
     {
-        get { EnsureCreated(); return handbrake.IsPressed(); }
+        get { EnsureCreated(); return TouchHandbrake || handbrake.IsPressed(); }
     }
 
     /// <summary>Girişleri kullanmaya başla. Her Acquire için bir Release çağrılmalıdır.</summary>
@@ -157,5 +187,8 @@ public static class GameInput
         users = 0;
         RestartPressed = null;
         CameraTogglePressed = null;
+        TouchSteer = TouchThrottle = 0f;
+        TouchHandbrake = false;
+        DrivingActive = false;
     }
 }

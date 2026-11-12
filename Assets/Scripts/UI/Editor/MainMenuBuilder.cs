@@ -228,9 +228,9 @@ public static class MainMenuBuilder
 
         // ── Sol: başlık ve butonlar ──
         GameObject left = NewObject("Left", root.transform);
-        Anchor(Rect(left), new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(100, 0), new Vector2(560, 100));
+        Anchor(Rect(left), new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(100, 0), new Vector2(620, 100));
         var vlg = left.AddComponent<VerticalLayoutGroup>();
-        vlg.spacing = 12;
+        vlg.spacing = 20;
         vlg.childAlignment = TextAnchor.MiddleCenter;
         vlg.childControlWidth = true;
         vlg.childControlHeight = true;
@@ -251,7 +251,13 @@ public static class MainMenuBuilder
         title.rectTransform.offsetMax = new Vector2(-24, -14);
         title.gameObject.AddComponent<Localize>().SetKey("ui.title");
 
-        Button play = AddMenuButton(left.transform, "PlayButton", "Button_Green", "ui.play", "next.png", 120);
+        // Büyük Oyna butonu: menünün tek vurgusu.
+        Button play = AddMenuButton(left.transform, "PlayButton", "Button_Green", "ui.play", "next.png", 150);
+        var playLabel = play.transform.Find("Content/Label").GetComponent<TMP_Text>();
+        playLabel.fontSizeMin = 40;
+        playLabel.fontSizeMax = 64;
+        var playIconLe = play.transform.Find("Content/Icon").GetComponent<LayoutElement>();
+        playIconLe.minWidth = playIconLe.minHeight = playIconLe.preferredWidth = playIconLe.preferredHeight = 72;
 
         GameObject continuePill = NewObject("ContinuePill", left.transform);
         AddPill(continuePill);
@@ -263,11 +269,23 @@ public static class MainMenuBuilder
         continueLabel.rectTransform.offsetMin = new Vector2(16, 4);
         continueLabel.rectTransform.offsetMax = new Vector2(-16, -4);
 
-        Button classes = AddMenuButton(left.transform, "ClassesButton", "Button_Blue", "ui.classes", "star.png", 80);
-        Button garage = AddMenuButton(left.transform, "GarageButton", "Button_Yellow", "ui.garage", "shoppingCart.png", 80);
-        Button achievements = AddMenuButton(left.transform, "AchievementsButton", "Button_Blue", "ui.achievements", "trophy.png", 80);
-        Button leaderboard = AddMenuButton(left.transform, "LeaderboardButton", "Button_Blue", "ui.leaderboard", "leaderboardsSimple.png", 80);
-        Button settings = AddMenuButton(left.transform, "SettingsButton", "Button_Blue", "ui.settings", "gear.png", 80);
+        // Diğer ekranlar: tek satırda küçük yuvarlak ikon butonlar (isimler aynı kalır; rozet ve ekran bağlantıları ada göre bulunur).
+        GameObject iconRow = NewObject("IconRow", left.transform);
+        var iconRowLayout = iconRow.AddComponent<HorizontalLayoutGroup>();
+        iconRowLayout.spacing = 16;
+        iconRowLayout.childAlignment = TextAnchor.MiddleCenter;
+        iconRowLayout.childControlWidth = true;
+        iconRowLayout.childControlHeight = true;
+        iconRowLayout.childForceExpandWidth = false;
+        iconRowLayout.childForceExpandHeight = false;
+        var iconRowLe = iconRow.AddComponent<LayoutElement>();
+        iconRowLe.minHeight = iconRowLe.preferredHeight = 104;
+
+        Button classes = AddIconMenuButton(iconRow.transform, "ClassesButton", "IconButton_Blue", "medal1.png", 104f);
+        Button garage = AddIconMenuButton(iconRow.transform, "GarageButton", "IconButton_Yellow", "shoppingCart.png", 104f);
+        Button achievements = AddIconMenuButton(iconRow.transform, "AchievementsButton", "IconButton_Blue", "trophy.png", 104f);
+        Button leaderboard = AddIconMenuButton(iconRow.transform, "LeaderboardButton", "IconButton_Blue", "leaderboardsSimple.png", 104f);
+        Button settings = AddIconMenuButton(iconRow.transform, "SettingsButton", "IconButton_Blue", "gear.png", 104f);
 
         // ── Alt orta: "Yakında" bildirimi ──
         GameObject toast = NewObject("Toast", root.transform);
@@ -374,6 +392,28 @@ public static class MainMenuBuilder
 
         return go.GetComponent<Button>();
     }
+
+/// <summary>Yalnızca ikonlu yuvarlak buton (IconButton_*). Boyut ve ikon boyutu ayarlanır.</summary>
+    private static Button AddIconMenuButton(Transform parent, string name, string prefabName, string iconFile, float size)
+    {
+        GameObject go = Instantiate(UIDir + prefabName + ".prefab", parent);
+        go.name = name;
+
+        Rect(go).sizeDelta = new Vector2(size, size);
+        var le = go.GetComponent<LayoutElement>();
+        le.minWidth = le.minHeight = size;
+        le.preferredWidth = le.preferredHeight = size;
+
+        Transform iconTransform = go.transform.Find("Icon");
+        if (iconTransform != null)
+        {
+            iconTransform.GetComponent<Image>().sprite = LoadSprite(Icons + iconFile);
+            Rect(iconTransform.gameObject).sizeDelta = new Vector2(size * 0.58f, size * 0.58f);
+        }
+
+        return go.GetComponent<Button>();
+    }
+
 
     // ───────────────────────── 4) Game sahnesi ─────────────────────────
 

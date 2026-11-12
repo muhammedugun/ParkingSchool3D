@@ -52,6 +52,52 @@ public class BridgePlatformService : IPlatformService
     }
 
     public bool IsReady => Bridge.instance != null;
+    // Yandex deviceType: mobile / tablet / desktop / tv. Dokunmatik kontroller mobil ve tablette açılır.
+    // Bridge henüz hazır değilse tarayıcının kendi mobil algısına düşer.
+    public bool IsMobileDevice
+    {
+        get
+        {
+            try
+            {
+                if (Bridge.instance != null)
+                {
+                    var type = Bridge.device.type;
+                    return type == Playgama.Modules.Device.DeviceType.Mobile
+                        || type == Playgama.Modules.Device.DeviceType.Tablet;
+                }
+            }
+            catch (Exception) { }
+            return Application.isMobilePlatform;
+        }
+    }
+
+    public Rect SafeAreaPixels
+    {
+        get
+        {
+            try
+            {
+                if (Bridge.instance != null)
+                {
+                    var sa = Bridge.device.safeArea;
+                    if (sa != null && (sa.top > 0 || sa.bottom > 0 || sa.left > 0 || sa.right > 0))
+                    {
+                        float sw = Screen.width;
+                        float sh = Screen.height;
+                        float x = sa.left;
+                        float y = sa.bottom;
+                        float w = sw - sa.left - sa.right;
+                        float h = sh - sa.top - sa.bottom;
+                        if (w > 0f && h > 0f) return new Rect(x, y, w, h);
+                    }
+                }
+            }
+            catch (Exception) { }
+            return Screen.safeArea;
+        }
+    }
+
 
     public ISaveStorage CloudSaveStorage => _cloudSave ?? (_cloudSave = new BridgeSaveStorage());
 

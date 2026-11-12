@@ -124,6 +124,7 @@ public class CarController : MonoBehaviour
     private float throttleInput;
     private float steerInput;
     private bool handbrakeInput;
+    private bool steerPreSmoothed;
 
     // Durum
     private float driveSmoothed;   // -1..1
@@ -191,12 +192,16 @@ public class CarController : MonoBehaviour
         if (ready) { ApplyCarData(); enabled = true; }
     }
 
-    /// <summary>Gaz: -1..1 (+ ileri, - geri/fren), direksiyon: -1..1 (+ sağ), el freni.</summary>
-    public void SetInput(float throttle, float steer, bool handbrake)
+    /// <summary>
+    /// Gaz: -1..1 (+ ileri, - geri/fren), direksiyon: -1..1 (+ sağ), el freni.
+    /// steerPreSmoothed = true ise direksiyon girdi katmanında (SteeringFilter) zaten yumuşatılmıştır; burada tekrar yumuşatılmaz (çift gecikme olmaz).
+    /// </summary>
+    public void SetInput(float throttle, float steer, bool handbrake, bool steerPreSmoothed = false)
     {
         throttleInput = Mathf.Clamp(throttle, -1f, 1f);
         steerInput = Mathf.Clamp(steer, -1f, 1f);
         handbrakeInput = handbrake;
+        this.steerPreSmoothed = steerPreSmoothed;
     }
 
     /// <summary>Hız ve yumuşatma durumunu sıfırlar (seviye yeniden başlatma için).</summary>
@@ -209,6 +214,7 @@ public class CarController : MonoBehaviour
         }
         throttleInput = steerInput = 0f;
         handbrakeInput = false;
+        steerPreSmoothed = false;
         surfaceGrip = surfaceGripTarget = 1f;
         driveSmoothed = brakeSmoothed = steerSmoothed = bicycleSteerAngle = 0f;
         if (!ready) return;
@@ -339,10 +345,17 @@ public class CarController : MonoBehaviour
 
     private void UpdateSteering(float dt)
     {
-        float rate = steerSpeed;
-        if (Mathf.Abs(steerInput) < InputDeadzone) rate = steerReturnSpeed;
-        else if (steerSmoothed * steerInput < 0f) rate = steerReturnSpeed;
-        steerSmoothed = Mathf.MoveTowards(steerSmoothed, steerInput, rate * dt);
+        if (steerPreSmoothed)
+        {
+            steerSmoothed = steerInput;
+        }
+        else
+        {
+            float rate = steerSpeed;
+            if (Mathf.Abs(steerInput) < InputDeadzone) rate = steerReturnSpeed;
+            else if (steerSmoothed * steerInput < 0f) rate = steerReturnSpeed;
+            steerSmoothed = Mathf.MoveTowards(steerSmoothed, steerInput, rate * dt);
+        }
 
         // Hıza bağlı sınır: v²/R = a_lat,max  =>  δ = atan(L · a_lat / v²)
         float maxLatAccel = tireGrip * surfaceGrip * Physics.gravity.magnitude * maxLateralAccelFraction * steerLimitBoost;

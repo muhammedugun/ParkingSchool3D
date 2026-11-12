@@ -25,6 +25,9 @@ public static class TutorialHintsBuilder
     private static readonly Color ArrowColor = new Color(1f, 0.90f, 0.15f, 1f);
     private static readonly Color GreenColor = new Color(0.35f, 1f, 0.45f, 1f);
     private static readonly Color WarningColor = new Color(1f, 0.35f, 0.30f, 1f);
+    private static readonly Color CautionColor = new Color(1f, 0.76f, 0.20f, 1f);
+    private static readonly Color OneWayColor = new Color(0.45f, 0.80f, 1f, 1f);
+    private static readonly Color IceColor = new Color(0.60f, 0.88f, 1f, 1f);
 
     private static Scene _scene;
     private static TMP_FontAsset _fontBold;
@@ -91,7 +94,7 @@ public static class TutorialHintsBuilder
         // ── Alt orta: Park et ──
         GameObject park = CreateHintPanel(root.transform, "ParkHint", BottomCenter(), out CanvasGroup parkGroup);
         AddIcon(park.transform, "ParkIcon", LoadSprite(Icons + "arrowDown.png"), GREEN(), 48f);
-        AddLabel(park.transform, "tut.park", "Park in the green area");
+        // Park ipucu yalnızca ikon: yönü zaten ok ve yeşil alan gösteriyor, metin gereksiz.
 
         // ── Alt orta: El freni (Space) ──
         GameObject brake = CreateHintPanel(root.transform, "BrakeHint", BottomCenter(), out CanvasGroup brakeGroup);
@@ -110,14 +113,37 @@ public static class TutorialHintsBuilder
 
         // ── Alt orta: Yanlış yön uyarıları (park yönü kuralı olan seviyelerde) ──
         GameObject wrongForward = CreateHintPanel(root.transform, "WrongForwardHint", BottomCenter(), out CanvasGroup wrongForwardGroup);
-        AddIcon(wrongForward.transform, "WarnIcon", LoadSprite(Icons + "arrowUp.png"), WarningColor, 48f);
-        AddLabel(wrongForward.transform, "tut.wrongForward", "Wrong direction! Park forward.");
+        AddIcon(wrongForward.transform, "WarnIcon", LoadSprite(Icons + "warning.png"), WarningColor, 48f);
+        AddIcon(wrongForward.transform, "DirectionIcon", LoadSprite(Icons + "arrowUp.png"), Color.white, 48f);
+        AddLabel(wrongForward.transform, "tut.wrongForward", "Forward");
 
         GameObject wrongReverse = CreateHintPanel(root.transform, "WrongReverseHint", BottomCenter(), out CanvasGroup wrongReverseGroup);
-        AddIcon(wrongReverse.transform, "WarnIcon", LoadSprite(Icons + "arrowDown.png"), WarningColor, 48f);
-        AddLabel(wrongReverse.transform, "tut.wrongReverse", "Wrong direction! Reverse into the spot.");
+        AddIcon(wrongReverse.transform, "WarnIcon", LoadSprite(Icons + "warning.png"), WarningColor, 48f);
+        AddIcon(wrongReverse.transform, "DirectionIcon", LoadSprite(Icons + "arrowDown.png"), Color.white, 48f);
+        AddLabel(wrongReverse.transform, "tut.wrongReverse", "Reverse");
 
         // ── Referansları bağla ──
+        // ── Alt orta: Yeni mekanik ipuçları (ilk karşılaşmada bir kez; ikon ağırlıklı, tek/iki kelime) ──
+        GameObject barrier = CreateHintPanel(root.transform, "BarrierHint", BottomCenter(), out CanvasGroup barrierGroup);
+        AddIcon(barrier.transform, "BarrierIcon", LoadSprite(Icons + "stop.png"), WarningColor, 48f);
+        AddLabel(barrier.transform, "tut.barrier", "Wait");
+
+        GameObject movingCar = CreateHintPanel(root.transform, "MovingCarHint", BottomCenter(), out CanvasGroup movingCarGroup);
+        AddIcon(movingCar.transform, "MovingCarIcon", LoadSprite(Icons + "warning.png"), CautionColor, 48f);
+        AddLabel(movingCar.transform, "tut.movingCar", "Watch out");
+
+        GameObject oneWay = CreateHintPanel(root.transform, "OneWayHint", BottomCenter(), out CanvasGroup oneWayGroup);
+        AddIcon(oneWay.transform, "OneWayIcon", LoadSprite(Icons + "arrowRight.png"), OneWayColor, 48f);
+        AddLabel(oneWay.transform, "tut.oneWay", "One way");
+
+        GameObject ice = CreateHintPanel(root.transform, "IceHint", BottomCenter(), out CanvasGroup iceGroup);
+        AddIcon(ice.transform, "IceIcon", LoadSprite(Icons + "warning.png"), IceColor, 48f);
+        AddLabel(ice.transform, "tut.ice", "Slippery");
+
+        GameObject ramp = CreateHintPanel(root.transform, "RampHint", BottomCenter(), out CanvasGroup rampGroup);
+        AddIcon(ramp.transform, "RampIcon", LoadSprite(Icons + "arrowUp.png"), GreenColor, 48f);
+        AddLabel(ramp.transform, "tut.ramp", "Ramp");
+
         var so = new SerializedObject(hints);
         so.FindProperty("driveHint").objectReferenceValue = driveGroup;
         so.FindProperty("parkHint").objectReferenceValue = parkGroup;
@@ -129,6 +155,11 @@ public static class TutorialHintsBuilder
         so.FindProperty("arrowGroup").objectReferenceValue = arrowGroup;
         so.FindProperty("arrowRoot").objectReferenceValue = arrowRect;
         so.FindProperty("arrowImage").objectReferenceValue = Rect(arrowImage);
+        so.FindProperty("barrierHint").objectReferenceValue = barrierGroup;
+        so.FindProperty("movingCarHint").objectReferenceValue = movingCarGroup;
+        so.FindProperty("oneWayHint").objectReferenceValue = oneWayGroup;
+        so.FindProperty("iceHint").objectReferenceValue = iceGroup;
+        so.FindProperty("rampHint").objectReferenceValue = rampGroup;
         so.ApplyModifiedPropertiesWithoutUndo();
 
         PrefabUtility.SaveAsPrefabAsset(root, UIDir + "TutorialHints.prefab");
@@ -233,14 +264,14 @@ public static class TutorialHintsBuilder
 
     private static void AddSeparator(Transform parent, string text)
     {
-        TextMeshProUGUI tmp = AddText(parent, "Separator", text, 36f, new Color(0.7f, 0.76f, 0.85f), TextAlignmentOptions.Center);
+        TextMeshProUGUI tmp = AddText(parent, "Separator", text, 48f, new Color(0.7f, 0.76f, 0.85f), TextAlignmentOptions.Center);
         var le = tmp.gameObject.AddComponent<LayoutElement>();
         le.minWidth = 18f;
     }
 
     private static void AddLabel(Transform parent, string key, string fallbackText)
     {
-        TextMeshProUGUI tmp = AddText(parent, "Label", fallbackText, 36f, Color.white, TextAlignmentOptions.MidlineLeft);
+        TextMeshProUGUI tmp = AddText(parent, "Label", fallbackText, 48f, Color.white, TextAlignmentOptions.MidlineLeft);
         var localize = tmp.gameObject.AddComponent<Localize>();
         localize.SetKey(key);
 

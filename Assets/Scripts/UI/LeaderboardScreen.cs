@@ -59,6 +59,8 @@ public class LeaderboardScreen : MonoBehaviour
 
     private void Update()
     {
+        if (GameInput.BackPressed) { Close(); return; }
+
         if (loading && Time.unscaledTime > deadline)
         {
             requestId++;
