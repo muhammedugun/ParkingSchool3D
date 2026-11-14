@@ -157,7 +157,7 @@ public class LevelEndController : MonoBehaviour
         // Yalnızca reklam butonu, ödül miktarı netleşene kadar (para sayımı bitene dek) kapalı kalır; oyuncuyu engellemez.
         if (doubleButton != null)
         {
-            doubleButton.gameObject.SetActive(baseCoins > 0);
+            doubleButton.gameObject.SetActive(baseCoins > 0 && RewardedAds.IsAvailable);
             doubleButton.interactable = false;
         }
         if (nextButton != null)

@@ -24,6 +24,10 @@ public static class InterstitialAds
     private static int _levelsSinceAd;
     private static float _lastAdTime;
     private static bool _busy;
+    private static bool _adShownOnce;
+
+    // GameMonetize doğrulaması reklamın gerçekten gösterilmesini ister: orada ilk reklam 1. seviye sonunda çıkar.
+    private static int FirstAdLevel => GameMonetizeInfo.IsActive ? 1 : FirstAdLevelNumber;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics()
@@ -31,6 +35,7 @@ public static class InterstitialAds
         _levelsSinceAd = 0;
         _lastAdTime = 0f;
         _busy = false;
+        _adShownOnce = false;
     }
 
     /// <summary>Sayacı sıfırlar (reklam gösterildi ya da ödüllü reklam izlendi).</summary>
@@ -49,9 +54,10 @@ public static class InterstitialAds
     {
         _levelsSinceAd++;
 
-        bool allowed = completedLevelNumber >= FirstAdLevelNumber;
+        bool allowed = completedLevelNumber >= FirstAdLevel;
         bool due = _levelsSinceAd >= LevelsBetweenAds
-                   || Time.realtimeSinceStartup - _lastAdTime >= SecondsBetweenAds;
+                   || Time.realtimeSinceStartup - _lastAdTime >= SecondsBetweenAds
+                   || (GameMonetizeInfo.IsActive && !_adShownOnce);
 
         if (_busy || !allowed || !due)
         {
@@ -66,7 +72,7 @@ public static class InterstitialAds
         {
             _busy = false;
             FocusPause.SetExternalPause(false);
-            if (shown) ResetCounter();
+            if (shown) { _adShownOnce = true; ResetCounter(); }
             proceed?.Invoke();
         });
     }

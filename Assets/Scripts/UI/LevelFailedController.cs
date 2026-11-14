@@ -142,7 +142,7 @@ public class LevelFailedController : MonoBehaviour
         if (retryButton != null) retryButton.interactable = true;
         if (continueButton != null)
         {
-            continueButton.gameObject.SetActive(manager != null && manager.CanContinue);
+            continueButton.gameObject.SetActive(manager != null && manager.CanContinue && RewardedAds.IsAvailable);
             continueButton.interactable = false;
         }
 

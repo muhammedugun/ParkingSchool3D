@@ -32,6 +32,9 @@ public static class RewardedAds
         _provider = provider ?? new PlatformRewardedAdProvider();
     }
 
+    /// <summary>Platform ödüllü reklamı destekliyor mu? false ise ödüllü reklam butonları gösterilmez (örn. GameMonetize).</summary>
+    public static bool IsAvailable => PlatformService.Current.IsRewardedAdSupported;
+
     // Metrica reklam olayları (11.9). Ödüllü reklam kabul oranı = ad_rewarded_watched / ad_rewarded_offered.
     public const string EventOffered = "ad_rewarded_offered";   // oyuncu teklifi kabul edip reklamı başlattı
     public const string EventWatched = "ad_rewarded_watched";   // reklam sonuna kadar izlendi, ödül verildi

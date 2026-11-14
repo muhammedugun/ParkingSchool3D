@@ -128,6 +128,15 @@ public class BridgePlatformService : IPlatformService
 
     // ---------------------------------------------------------------- Reklamlar
 
+    public bool IsRewardedAdSupported
+    {
+        get
+        {
+            try { return Bridge.instance != null && Bridge.advertisement.isRewardedSupported; }
+            catch (Exception) { return false; }
+        }
+    }
+
     public void ShowRewardedAd(Action<bool> onFinished)
     {
         var ads = Bridge.advertisement;

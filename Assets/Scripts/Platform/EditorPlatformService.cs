@@ -15,6 +15,7 @@ public class EditorPlatformService : IPlatformService
 
 
     public bool IsReady => true;
+    public bool IsRewardedAdSupported => true;
     /// <summary>Editörde (ve WebGL dışı hedeflerde) dokunmatik kontrolleri denemek için true yap. Menü: Tools/Mobile/Toggle Touch Controls.</summary>
     public static bool ForceMobileInEditor;
 

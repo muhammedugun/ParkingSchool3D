@@ -280,6 +280,11 @@ public class GarageScreen : MonoBehaviour
         float remaining = RewardedOffers.FreeCoinsRemainingSeconds;
         freeCoinsShownSecond = Mathf.CeilToInt(remaining);
 
+        // Platform ödüllü reklam sunmuyorsa (örn. GameMonetize) bedava jeton butonu hiç görünmez.
+        bool rewardedAvailable = RewardedAds.IsAvailable;
+        if (freeCoinsButton != null && freeCoinsButton.gameObject.activeSelf != rewardedAvailable) freeCoinsButton.gameObject.SetActive(rewardedAvailable);
+        if (!rewardedAvailable) return;
+
         if (freeCoinsLabel != null)
         {
             freeCoinsLabel.text = remaining > 0f
@@ -372,7 +377,7 @@ public class GarageScreen : MonoBehaviour
     private void RefreshTrial(CarData car)
     {
         // Yalnızca kilitli (sahip olunmayan, denenmeyen) araçta görünür.
-        bool show = car != null && car.IsAvailableInCurrentRelease && !SaveManager.IsCarUsable(car.Id);
+        bool show = car != null && car.IsAvailableInCurrentRelease && !SaveManager.IsCarUsable(car.Id) && RewardedAds.IsAvailable;
         if (trialButton == null) return;
 
         trialButton.gameObject.SetActive(show);

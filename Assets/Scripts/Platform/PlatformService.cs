@@ -42,6 +42,9 @@ public interface IPlatformService
     /// <summary>Giriş penceresini açar. Yalnızca giriş BAŞARILI olursa <paramref name="onLoggedIn"/> çağrılır; reddedilirse çağrılmaz.</summary>
     void RequestLogin(Action onLoggedIn);
 
+    /// <summary>Bu platformda ödüllü reklam var mı? (Örn. GameMonetize'ta yok.) false ise ödüllü reklam butonları gizlenir.</summary>
+    bool IsRewardedAdSupported { get; }
+
     /// <summary>Ödüllü reklam gösterir. true = ödül hak edildi, false = yüklenmedi / kapatıldı.</summary>
     void ShowRewardedAd(Action<bool> onFinished);
 
