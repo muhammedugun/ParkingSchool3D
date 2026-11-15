@@ -13,5 +13,10 @@
     },
     "payments": [],
     "leaderboards": [],
-    "sendAnalyticsEvents": true
+    "sendAnalyticsEvents": true,
+    "platforms": {
+        "mock": {
+            "sendAnalyticsEvents": false
+        }
+    }
 }

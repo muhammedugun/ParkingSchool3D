@@ -1,11 +1,11 @@
-#if UNITY_WEBGL && !UNITY_EDITOR
+﻿#if UNITY_WEBGL && !UNITY_EDITOR
 using System.Runtime.InteropServices;
 #endif
 
 /// <summary>Oyun GameMonetize üzerinde mi çalışıyor? (Adaptör JS tarafında algılar; editörde ve diğer platformlarda false.)</summary>
 public static class GameMonetizeInfo
 {
-#if UNITY_WEBGL && !UNITY_EDITOR
+#if UNITY_WEBGL && !UNITY_EDITOR && !GAMEPIX_BUILD
     [DllImport("__Internal")]
     private static extern int IsGameMonetize_js();
 

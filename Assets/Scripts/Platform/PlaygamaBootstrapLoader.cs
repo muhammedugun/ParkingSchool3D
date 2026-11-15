@@ -1,4 +1,4 @@
-using System.Runtime.InteropServices;
+﻿using System.Runtime.InteropServices;
 using UnityEngine;
 
 /// <summary>
@@ -9,7 +9,7 @@ using UnityEngine;
 /// </summary>
 public static class PlaygamaBootstrapLoader
 {
-#if UNITY_WEBGL && !UNITY_EDITOR
+#if UNITY_WEBGL && !UNITY_EDITOR && !GAMEPIX_BUILD
     [DllImport("__Internal")]
     private static extern void PlaygamaBootstrapUnityReady();
 

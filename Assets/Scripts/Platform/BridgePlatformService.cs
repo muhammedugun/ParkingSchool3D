@@ -1,4 +1,4 @@
-#if UNITY_WEBGL
+﻿#if UNITY_WEBGL
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -397,7 +397,7 @@ public class BridgePlatformService : IPlatformService
     // Yandex Metrica sayaç numarası (yalnızca Yandex Games üzerinde yüklenir, bkz. MetricaBridge.jslib).
     private const int MetricaCounterId = 113954669;
 
-#if !UNITY_EDITOR
+#if !UNITY_EDITOR && !GAMEPIX_BUILD
     [System.Runtime.InteropServices.DllImport("__Internal")]
     private static extern void MetricaGoal_js(int counterId, string name, string json);
 #endif
@@ -413,7 +413,7 @@ public class BridgePlatformService : IPlatformService
 
         Bridge.analytics.Send(eventName, payload);
 
-#if !UNITY_EDITOR
+#if !UNITY_EDITOR && !GAMEPIX_BUILD
         MetricaGoal_js(MetricaCounterId, eventName, ToJson(data));
 #endif
     }

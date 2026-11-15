@@ -172,9 +172,30 @@ public class SettingsScreen : MonoBehaviour
         for (int i = 0; cameraOptions != null && i < cameraOptions.Length && i < CameraOrder.Length; i++)
             ApplyOption(cameraOptions[i], CameraOrder[i] == cameraMode);
 
+        // GamePix'te giriş yoktur: Hesap satırı (giriş düğmesi + ipucu yazısı) tamamen gizlenir.
+        if (GamePixInfo.IsActive)
+        {
+            HideAccountRow();
+            return;
+        }
+
         bool authorized = PlatformService.Current != null && PlatformService.Current.IsAuthorized;
         if (loginButton != null) loginButton.gameObject.SetActive(!authorized);
         if (loginStatus != null) loginStatus.SetKey(authorized ? "ui.logged_in" : "ui.login_hint");
+    }
+
+    private void HideAccountRow()
+    {
+        Transform row = loginButton != null ? loginButton.transform.parent : null;
+        bool sharedRow = row != null && loginStatus != null && loginStatus.transform.parent == row && row.childCount == 2;
+        if (sharedRow)
+        {
+            row.gameObject.SetActive(false);
+            return;
+        }
+
+        if (loginButton != null) loginButton.gameObject.SetActive(false);
+        if (loginStatus != null) loginStatus.gameObject.SetActive(false);
     }
 
     private static CameraModeSwitcher.Mode CurrentCameraMode()

@@ -128,17 +128,23 @@ function addLocalBridge() {
     document.body.appendChild(scriptElement)
 }
 
-bridgeScript = document.createElement('script')
-bridgeScript.src = 'https://bridge.playgama.com/v2/stable/playgama-bridge.js'
-bridgeScript.onload = initializeBridge
-bridgeScript.onerror = addLocalBridge
-
-bridgeTimeout = setTimeout(() => {
-    console.warn('CDN bridge failed to load within 2 seconds, loading local bridge')
+// GamePix kurali: dis kaynak ve ucuncu taraf istegi yok. GamePix'te Bridge yalnizca yerel dosyadan yuklenir.
+// (Analitik, playgama-bridge-config.json icinde 'mock' platformu icin kapatildi; Bridge GamePix'i 'mock' olarak gorur.)
+if (window.__gamepixHost) {
     addLocalBridge()
-}, 2000)
+} else {
+    bridgeScript = document.createElement('script')
+    bridgeScript.src = 'https://bridge.playgama.com/v2/stable/playgama-bridge.js'
+    bridgeScript.onload = initializeBridge
+    bridgeScript.onerror = addLocalBridge
 
-document.head.appendChild(bridgeScript)
+    bridgeTimeout = setTimeout(() => {
+        console.warn('CDN bridge failed to load within 2 seconds, loading local bridge')
+        addLocalBridge()
+    }, 2000)
+
+    document.head.appendChild(bridgeScript)
+}
 
 function initializeBridge() {
     clearTimeout(bridgeTimeout)

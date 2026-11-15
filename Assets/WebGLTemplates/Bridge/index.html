@@ -5,7 +5,31 @@
         <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
         <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes, viewport-fit=cover">
         <title>{{{ PRODUCT_NAME }}}</title>
-        <link rel="preconnect" href="https://bridge.playgama.com">
+        <script>
+            // GamePix algilama (gamepix-adapter.js ile ayni mantik). GamePix kurallari: dis kaynak, 'cihazi dondur' uyarisi ve yatay kilit yok.
+            (function () {
+                function p(n) { try { return new URL(window.location.href).searchParams.get(n) } catch (e) { return null } }
+                var host = false
+                var force = p('gamepix')
+                if (force === '1') host = true
+                else if (force === '0') host = false
+                else if (window.__GAMEPIX_BUILD === true) host = true   // gamepix-detect-v2: GamePix paketi (Parking School > Build > Prepare GamePix Package) bu bayragi ekler
+                else if ((p('platform_id') || '').toLowerCase() === 'gamepix') host = true
+                else {
+                    var hay = [window.location.href, window.location.hostname, document.referrer, String(window.name || '')]
+                    try { hay = hay.concat(Array.prototype.slice.call(window.location.ancestorOrigins || [])) } catch (e) {}
+                    host = hay.join(' ').toLowerCase().indexOf('gamepix') !== -1
+                }
+                window.__gamepixHost = host
+                if (host) document.documentElement.className += ' gamepix'
+                else {
+                    var l = document.createElement('link')
+                    l.rel = 'preconnect'
+                    l.href = 'https://bridge.playgama.com'
+                    document.head.appendChild(l)
+                }
+            })()
+        </script>
         <link rel="preload" href="Build/{{{ CODE_FILENAME }}}" as="fetch" type="application/wasm" crossorigin>
 #if typeof PROGRESSIVE_ASSET_LOADING === 'undefined' || !PROGRESSIVE_ASSET_LOADING
         <link rel="preload" href="Build/{{{ DATA_FILENAME }}}" as="fetch" crossorigin>
@@ -20,6 +44,10 @@
                 overflow: hidden;
                 background: #181c24;
                 font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            }
+            html, body {
+                -ms-touch-action: none;
+                touch-action: none;
             }
             .fullscreen-canvas {
                 background: #181c24;
@@ -86,6 +114,8 @@
                 padding: 24px;
                 box-sizing: border-box;
             }
+
+            html.gamepix #orientation-warning { display: none !important; }
 
             @media screen and (orientation: portrait) and (pointer: coarse) {
                 #orientation-warning {
@@ -171,9 +201,14 @@
         <script>
             // Yatay mod kilitleme girişimi (kullanıcı dokunduğunda)
             function tryLockLandscape() {
-                if (screen.orientation && typeof screen.orientation.lock === 'function') {
-                    screen.orientation.lock('landscape').catch(function() {});
-                }
+                if (window.__gamepixHost) return
+                try {
+                    if (screen.orientation && typeof screen.orientation.lock === 'function') {
+                        // Bazı ortamlarda (örn. GamePix) lock() Promise dönmez; bu yüzden kontrol edilir.
+                        var res = screen.orientation.lock('landscape');
+                        if (res && typeof res.catch === 'function') res.catch(function() {});
+                    }
+                } catch (e) {}
             }
             window.addEventListener('click', tryLockLandscape, { passive: true });
             window.addEventListener('touchstart', tryLockLandscape, { passive: true });
@@ -184,7 +219,7 @@
                 var mq = window.matchMedia('(orientation: portrait) and (pointer: coarse)');
                 var sent = false;
                 setInterval(function () {
-                    var want = mq.matches;
+                    var want = window.__gamepixHost ? false : mq.matches;
                     if (want === sent || !window.unityInstance) return;
                     try {
                         window.unityInstance.SendMessage('FocusPause', 'SetOrientationPause', want ? '1' : '0');
@@ -193,7 +228,20 @@
                 }, 300);
             })();
         </script>
+        <script>
+            // gamepix-detect-v3. GamePix kurali: oyun yalnizca Page Visibility API tetiklenince durmali (iframe disina tiklamak oyunu durdurmamali).
+            // GamePix'te pencere odagi kaybi FocusPause tarafindan yok sayilir; sekme gizlenince/gosterilince durum buradan bildirilir.
+            (function () {
+                if (!window.__gamepixHost) return
+                function send() {
+                    if (!window.unityInstance) return
+                    try { window.unityInstance.SendMessage('FocusPause', 'SetVisibilityPause', document.hidden ? '1' : '0') } catch (e) {}
+                }
+                document.addEventListener('visibilitychange', send)
+            })()
+        </script>
         <script src="./playgama-bridge-unity.js?v={{{ PRODUCT_VERSION }}}"></script>
         <script src="./gamemonetize-adapter.js?v={{{ PRODUCT_VERSION }}}"></script>
+        <script src="./gamepix-adapter.js?v={{{ PRODUCT_VERSION }}}"></script>
     </body>
 </html>

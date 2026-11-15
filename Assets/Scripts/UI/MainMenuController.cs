@@ -58,6 +58,9 @@ public class MainMenuController : MonoBehaviour
         if (leaderboardButton != null) leaderboardButton.onClick.AddListener(() => OpenScreen(leaderboardScreen));
         if (settingsButton != null) settingsButton.onClick.AddListener(() => OpenScreen(settingsScreen));
 
+        // GamePix'te giriş ve liderlik tablosu yoktur (GamePix SDK'sı sunmaz): liderlik düğmesi gizlenir.
+        if (GamePixInfo.IsActive && leaderboardButton != null) leaderboardButton.gameObject.SetActive(false);
+
         if (toast != null)
         {
             toast.alpha = 0f;

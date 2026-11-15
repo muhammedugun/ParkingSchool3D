@@ -62,6 +62,7 @@ public class FocusPause : MonoBehaviour
     private bool appPaused;
     private bool externalPause;
     private bool orientationPause;
+    private bool visibilityPause;
 
     private bool paused;
     private float savedTimeScale = 1f;
@@ -100,6 +101,17 @@ public class FocusPause : MonoBehaviour
         Refresh();
     }
 
+    /// <summary>
+    /// WebGL şablonu (index.html) GamePix'te çağırır: sekme gizlenince ("1") oyun durur, görünür olunca ("0") devam eder
+    /// (Page Visibility API). GamePix kuralı: iframe dışına tıklamak oyunu durdurmamalı, bu yüzden GamePix'te pencere odağı
+    /// kaybı (<c>OnApplicationFocus(false)</c>) duraklatma sebebi sayılmaz; yalnızca sekme gizliliği sayılır.
+    /// </summary>
+    public void SetVisibilityPause(string value)
+    {
+        visibilityPause = value == "1";
+        Refresh();
+    }
+
     private void OnApplicationFocus(bool focus)
     {
         hasFocus = focus;
@@ -114,7 +126,8 @@ public class FocusPause : MonoBehaviour
 
     private void Refresh()
     {
-        bool shouldPause = Active && (!hasFocus || appPaused || externalPause || orientationPause);
+        bool focusLoss = !hasFocus && !GamePixInfo.IsActive; // GamePix: odak kaybı (iframe dışına tık) oyunu durdurmaz.
+        bool shouldPause = Active && (focusLoss || appPaused || externalPause || orientationPause || visibilityPause);
         if (shouldPause) Pause();
         else Resume();
     }

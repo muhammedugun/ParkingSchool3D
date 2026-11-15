@@ -1,0 +1,5 @@
+YandexGames: Consola yüklendi ama site şuan bakımda olduğu için henüz reviewa gönderilmedi
+CrazyGames: Reviewa gönderildi ve reddedildi. (İlk gönderdiğimde mobil desteği yoktu, belki de bu yüzden reddedilmiş olabilir, o yüzden bir kez daha reviewa gönderilecek.)
+Playgama: Consola yüklendi ama testi geçmesi için yeterli oyuncu sayısına ulaşamadı. (Bu siteye bir daha gönderilmemeye karar verildi.)
+GameMonetize: Reviewa gönderildi, sonuç bekleniyor.
+GamePix: Reviewa gönderildi, sonuç bekleniyor. (GamePix publish etmek için üst menüden Parking School -> Build -> GamePix Build Mode aç)

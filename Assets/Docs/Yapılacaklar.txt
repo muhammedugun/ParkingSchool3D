@@ -1,0 +1,5 @@
+Oyun yayınlandıktan sonra metrica verileri çalışıyor mu diye kontrol edilecek.
+Tüm seviyeler vanto ile ve süre sınırına yakalanmadan geçilebiliniyor mu diye kontrol edilecek (26'ya kadar test edildi. (26 dahil))
+https://partners.gamepix.com/guidelines/submission içeriği claude verildi ve claude şunu söyledi: Playgama’yı çıkaramadım
+playgama-bridge-unity.js yalnızca ince bir katman değil, Unity build’ini yükleyen dosya. Kayıt (storage), cihaz/safe area ve ilerleme çubuğu da Playgama Bridge üzerinden geçiyor. playgama-bridge.js dosyasını silersem oyun hiç açılmaz. Çıkarmanın yolu, GamePix paketine konacak küçük bir yerel bridge yedeği yazmak (kayıt için localStorage, reklam ve dil için GamePix). Bu orta boy bir iş ve bunu denemek için gerçek bir build gerekiyor.
+Şuan playgama tamamen çıkartırlmadan GamePixi'ye gönderildi. Eğer ki GamePixi kabul etmezse GamePixi buildine özel Playgama tamamen çıkartılacak.

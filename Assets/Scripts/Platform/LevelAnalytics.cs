@@ -115,6 +115,9 @@ public class LevelAnalytics : MonoBehaviour
             { "continues", result.continuesUsed.ToString() }
         };
         Send(EventComplete, result.level, CurrentAttempt(result.level), extra);
+
+        // GamePix: skor (toplam yildiz; kayit bu olaydan once guncellenir), seviye numarasi ve mutlu an.
+        GamePixInfo.ReportLevelCompleted(result.levelNumber, SaveManager.TotalStars);
     }
 
     private void OnLevelFailed(LevelResult result)
@@ -129,6 +132,8 @@ public class LevelAnalytics : MonoBehaviour
             { "continues", result.continuesUsed.ToString() }
         };
         Send(EventFail, result.level, CurrentAttempt(result.level), extra);
+
+        GamePixInfo.ReportLevelFailed();
     }
 
     private int CurrentAttempt(LevelData level)
