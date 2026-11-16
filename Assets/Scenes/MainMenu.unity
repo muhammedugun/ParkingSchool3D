@@ -39430,7 +39430,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2256475864484994636, guid: feaa5211d13b10444984e66655897cb5, type: 3}
       propertyPath: m_SizeDelta.y
-      value: 528
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2336385698906189283, guid: feaa5211d13b10444984e66655897cb5, type: 3}
       propertyPath: m_AnchorMax.x
@@ -39811,6 +39811,10 @@ PrefabInstance:
     - target: {fileID: 5141038083921685281, guid: feaa5211d13b10444984e66655897cb5, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5182835400924994922, guid: feaa5211d13b10444984e66655897cb5, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -20.00003
       objectReference: {fileID: 0}
     - target: {fileID: 5332137445200027286, guid: feaa5211d13b10444984e66655897cb5, type: 3}
       propertyPath: m_TextStyleHashCode

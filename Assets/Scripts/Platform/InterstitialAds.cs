@@ -45,6 +45,33 @@ public static class InterstitialAds
         _lastAdTime = Time.realtimeSinceStartup;
     }
 
+
+    /// <summary>
+    /// Oyun yüklendikten hemen sonra, oynanış başlamadan önce çağrılır (GameMonetize doğrulaması bunu ister).
+    /// Yalnızca GameMonetize'ta bir geçiş reklamı gösterir; diğer platformlarda hemen <paramref name="proceed"/> çağırır.
+    /// </summary>
+    public static void OnGameLoaded(Action proceed)
+    {
+        if (_busy || !GameMonetizeInfo.IsActive)
+        {
+            proceed?.Invoke();
+            return;
+        }
+
+        Debug.Log("[InterstitialAds] acilis reklami isteniyor");
+        _busy = true;
+        FocusPause.SetExternalPause(true);
+
+        PlatformService.Current.ShowInterstitialAd(shown =>
+        {
+            Debug.Log("[InterstitialAds] acilis reklami bitti, gosterildi=" + shown);
+            _busy = false;
+            FocusPause.SetExternalPause(false);
+            if (shown) { _adShownOnce = true; ResetCounter(); }
+            proceed?.Invoke();
+        });
+    }
+
     /// <summary>
     /// Oyuncu bir seviyeyi geçip sonraki seviyeye gitmek istediğinde çağrılır. Gerekirse geçiş reklamı gösterir;
     /// reklam bitince (ya da gösterilmeyecekse hemen) <paramref name="proceed"/> çağrılır.

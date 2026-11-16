@@ -29,6 +29,11 @@ public class BootstrapLoader : MonoBehaviour
         }
 
         // Yeni oyuncu dahil herkes önce ana menüyü görür; Seviye 1'e menüdeki Oyna butonuyla geçilir.
+        // GameMonetize: oyun yüklendikten sonra, oynanış başlamadan önce reklam göster.
+        bool adDone = false;
+        InterstitialAds.OnGameLoaded(() => adDone = true);
+        while (!adDone) yield return null;
+
         SceneFlow.LoadMenu();
     }
 }

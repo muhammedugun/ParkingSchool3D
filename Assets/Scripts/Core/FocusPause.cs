@@ -63,9 +63,11 @@ public class FocusPause : MonoBehaviour
     private bool externalPause;
     private bool orientationPause;
     private bool visibilityPause;
+    private bool adPlayingPause;
 
     private bool paused;
     private float savedTimeScale = 1f;
+    private float savedListenerVolume = 1f;
 
     private bool Active => !Application.isEditor || EnableInEditor;
 
@@ -112,6 +114,16 @@ public class FocusPause : MonoBehaviour
         Refresh();
     }
 
+    private void Update()
+    {
+        // GameMonetize reklamı (açılış reklamı dahil) oynarken oyun ve ses durur; reklamı kim başlatırsa başlatsın.
+        bool adPlaying = GameMonetizeInfo.IsAdPlaying;
+        if (adPlaying == adPlayingPause) return;
+        adPlayingPause = adPlaying;
+        Debug.Log("[FocusPause] GameMonetize reklam oynuyor: " + adPlaying);
+        Refresh();
+    }
+
     private void OnApplicationFocus(bool focus)
     {
         hasFocus = focus;
@@ -127,7 +139,7 @@ public class FocusPause : MonoBehaviour
     private void Refresh()
     {
         bool focusLoss = !hasFocus && !GamePixInfo.IsActive; // GamePix: odak kaybı (iframe dışına tık) oyunu durdurmaz.
-        bool shouldPause = Active && (focusLoss || appPaused || externalPause || orientationPause || visibilityPause);
+        bool shouldPause = Active && (focusLoss || appPaused || externalPause || orientationPause || visibilityPause || adPlayingPause);
         if (shouldPause) Pause();
         else Resume();
     }
@@ -140,6 +152,8 @@ public class FocusPause : MonoBehaviour
         savedTimeScale = Time.timeScale;
         Time.timeScale = 0f;
         AudioListener.pause = true;
+        savedListenerVolume = AudioListener.volume;
+        AudioListener.volume = 0f; // Duraklatma sırasında başlayan müzik/efekt de duyulmasın.
     }
 
     private void Resume()
@@ -147,6 +161,7 @@ public class FocusPause : MonoBehaviour
         if (!paused) return;
         paused = false;
 
+        AudioListener.volume = savedListenerVolume;
         AudioListener.pause = false;
 
         // Yalnızca kendi durdurduğumuzu geri al. Durmadan önce oyuncu duraklatmışsa (timeScale 0) o hâl korunur.

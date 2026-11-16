@@ -52,8 +52,21 @@
         if (closeTimer) { clearTimeout(closeTimer); closeTimer = null }
     }
 
+    // SDK reklam gosterirken (bizim istegimizle ya da kendiliginden, ornegin acilis reklami) true olur.
+    // C# tarafi (FocusPause) her karede okuyup oyunu ve sesi durdurur.
+    window.__gamemonetizeAdPlaying = false
+    var adFlagTimer = null
+
+    function setAdPlaying(value) {
+        window.__gamemonetizeAdPlaying = value
+        if (adFlagTimer) { clearTimeout(adFlagTimer); adFlagTimer = null }
+        if (value) adFlagTimer = setTimeout(function () { window.__gamemonetizeAdPlaying = false }, CLOSE_TIMEOUT_MS)
+    }
+
     function onSdkEvent(event) {
         var name = event && event.name
+        if (name === 'SDK_GAME_PAUSE') setAdPlaying(true)
+        else if (name === 'SDK_GAME_START') setAdPlaying(false)
         if (name === 'SDK_READY') {
             sdkReady = true
         } else if (name === 'SDK_GAME_PAUSE') {
@@ -86,14 +99,32 @@
         return active && !!GAMEMONETIZE_GAME_ID
     }
 
+    var SDK_WAIT_MS = 5000 // Oyun acilisinda SDK henuz hazir degilse bu sure kadar beklenir.
+
+    function sdkUsable() {
+        var sdk = window.sdk
+        return sdkReady || !!(sdk && typeof sdk.showBanner === 'function')
+    }
+
     function showInterstitial() {
         if (state === 'loading' || state === 'opened') return
-        var sdk = window.sdk
-        if (!sdkReady && !(sdk && typeof sdk.showBanner === 'function')) {
+        if (!sdkUsable()) {
             setState('loading')
-            setState('failed')
+            var waited = 0
+            var poll = setInterval(function () {
+                waited += 100
+                if (sdkUsable()) {
+                    clearInterval(poll)
+                    state = ''
+                    showInterstitial()
+                } else if (waited >= SDK_WAIT_MS) {
+                    clearInterval(poll)
+                    setState('failed')
+                }
+            }, 100)
             return
         }
+        var sdk = window.sdk
         setState('loading')
         openTimer = setTimeout(function () { clearTimers(); setState('failed') }, OPEN_TIMEOUT_MS)
         try {
