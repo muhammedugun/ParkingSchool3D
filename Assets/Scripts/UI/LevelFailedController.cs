@@ -183,10 +183,24 @@ public class LevelFailedController : MonoBehaviour
 
     // ---------------------------------------------------------------- BUTONLAR
 
-    private void OnRetryClicked()
+private void OnRetryClicked()
     {
         if (adPending || manager == null) return;
-        manager.Restart();
+
+        // Gerekirse (süre dolduysa) geçiş reklamı gösterilir, sonra seviye yeniden başlar.
+        adPending = true;
+        if (retryButton != null) retryButton.interactable = false;
+        if (continueButton != null) continueButton.interactable = false;
+
+        int mySession = session;
+        var m = manager;
+        InterstitialAds.OnLevelFailed(m.CurrentIndex + 1, () =>
+        {
+            // Reklam sürerken seviye başka yoldan yeniden başlatıldıysa (ör. R tuşu) sonuç yok sayılır.
+            if (this == null || mySession != session) return;
+            adPending = false;
+            m.Restart();
+        });
     }
 
     private void OnContinueClicked()

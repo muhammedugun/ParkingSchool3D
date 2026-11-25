@@ -5,6 +5,7 @@ using UnityEngine;
 /// Geçiş (interstitial) reklam kuralları (Yapılacaklar 11.4).
 ///  - Yalnızca seviye geçişinde (seviye sonu ekranında "Sonraki") gösterilir.
 ///  - İlk seviyelerde reklam yok: <see cref="FirstAdLevelNumber"/> ve sonrasında tamamlanan seviyelerde başlar.
+///  - Başarısızlık sonrası "Tekrar Dene"de de reklam çıkabilir (<see cref="OnLevelFailed"/>): yalnızca süre kuralı geçerli.
 ///  - Son reklamdan beri <see cref="LevelsBetweenAds"/> seviye geçildiyse YA DA <see cref="SecondsBetweenAds"/> saniye
 ///    geçtiyse (hangisi önce gelirse) bir sonraki seviye geçişinde reklam gösterilir.
 ///  - Ödüllü reklam izlenince sayaç sıfırlanır (<see cref="ResetCounter"/>, RewardedAds çağırır).
@@ -19,7 +20,7 @@ public static class InterstitialAds
     public const int LevelsBetweenAds = 3;
 
     /// <summary>Son reklamdan sonra kaç saniye geçince reklam gösterilir (gerçek zaman).</summary>
-    public const float SecondsBetweenAds = 180f;
+    public const float SecondsBetweenAds = 120f;
 
     private static int _levelsSinceAd;
     private static float _lastAdTime;
@@ -77,7 +78,7 @@ public static class InterstitialAds
     /// reklam bitince (ya da gösterilmeyecekse hemen) <paramref name="proceed"/> çağrılır.
     /// </summary>
     /// <param name="completedLevelNumber">Az önce tamamlanan seviyenin numarası (1 tabanlı).</param>
-    public static void OnLevelPassed(int completedLevelNumber, Action proceed)
+public static void OnLevelPassed(int completedLevelNumber, Action proceed)
     {
         _levelsSinceAd++;
 
@@ -92,6 +93,31 @@ public static class InterstitialAds
             return;
         }
 
+        ShowAd(proceed);
+    }
+
+/// <summary>
+    /// Oyuncu başarısız ekranında "Tekrar Dene"ye bastığında çağrılır. Son reklamdan beri <see cref="SecondsBetweenAds"/> saniye
+    /// geçtiyse reklam gösterir; reklam bitince (ya da gösterilmeyecekse hemen) <paramref name="proceed"/> çağrılır.
+    /// Başarısız denemeler seviye sayacına eklenmez.
+    /// </summary>
+    public static void OnLevelFailed(int failedLevelNumber, Action proceed)
+    {
+        bool allowed = failedLevelNumber >= FirstAdLevel;
+        bool due = Time.realtimeSinceStartup - _lastAdTime >= SecondsBetweenAds
+                   || (GameMonetizeInfo.IsActive && !_adShownOnce);
+
+        if (_busy || !allowed || !due)
+        {
+            proceed?.Invoke();
+            return;
+        }
+
+        ShowAd(proceed);
+    }
+
+    private static void ShowAd(Action proceed)
+    {
         _busy = true;
         FocusPause.SetExternalPause(true); // Oyun ve ses reklam boyunca kapalı.
 
@@ -103,4 +129,5 @@ public static class InterstitialAds
             proceed?.Invoke();
         });
     }
+
 }

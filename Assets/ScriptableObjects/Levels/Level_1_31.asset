@@ -16,5 +16,5 @@ MonoBehaviour:
   levelNo: 11
   levelPrefab: {fileID: 3604581369088559214, guid: 9153687dad7a45d4897cc6107ce0d583, type: 3}
   isTimed: 1
-  timeLimitSeconds: 210
+  timeLimitSeconds: 160
   isExam: 0
