@@ -58,6 +58,33 @@ public class FocusPause : MonoBehaviour
         _instance.Refresh();
     }
 
+    /// <summary>
+    /// Platformun ses kapat / ac olayi (GamePix soundOff / soundOn). Oyunu durdurmaz, yalnizca sesi keser.
+    /// Duraklatma ile birlikte kullanilabilir: ses, ikisi de bitince geri gelir.
+    /// </summary>
+    public static void SetExternalMute(bool value)
+    {
+        if (_instance == null) return;
+        _instance.ApplyMute(value);
+    }
+
+    private bool muteApplied;
+    private float muteSavedVolume = 1f;
+
+    private void ApplyMute(bool mute)
+    {
+        if (mute == muteApplied) return;
+        muteApplied = mute;
+        if (paused)
+        {
+            // Duraklatilmisken ses zaten 0; Resume gercek degeri geri koyar.
+            if (mute) muteSavedVolume = savedListenerVolume;
+            return;
+        }
+        if (mute) { muteSavedVolume = AudioListener.volume; AudioListener.volume = 0f; }
+        else AudioListener.volume = muteSavedVolume;
+    }
+
     private bool hasFocus = true;
     private bool appPaused;
     private bool externalPause;
@@ -152,7 +179,7 @@ public class FocusPause : MonoBehaviour
         savedTimeScale = Time.timeScale;
         Time.timeScale = 0f;
         AudioListener.pause = true;
-        savedListenerVolume = AudioListener.volume;
+        savedListenerVolume = muteApplied ? muteSavedVolume : AudioListener.volume;
         AudioListener.volume = 0f; // Duraklatma sırasında başlayan müzik/efekt de duyulmasın.
     }
 
@@ -161,7 +188,8 @@ public class FocusPause : MonoBehaviour
         if (!paused) return;
         paused = false;
 
-        AudioListener.volume = savedListenerVolume;
+        AudioListener.volume = muteApplied ? 0f : savedListenerVolume;
+        if (muteApplied) muteSavedVolume = savedListenerVolume;
         AudioListener.pause = false;
 
         // Yalnızca kendi durdurduğumuzu geri al. Durmadan önce oyuncu duraklatmışsa (timeScale 0) o hâl korunur.

@@ -1,42 +1,19 @@
-#if UNITY_WEBGL && !UNITY_EDITOR
-using System.Runtime.InteropServices;
-#endif
-
 /// <summary>
-/// GamePix'e oyun olaylarini bildirir (seviye bitisi, basarisizlik, skor, seviye). Adaptor JS tarafinda yalnizca
-/// GamePix'te calisir; editorde ve diger platformlarda cagrilar hicbir sey yapmaz.
+/// GamePix'e oyun olaylarini bildirir (seviye bitisi, basarisizlik, skor, seviye). Olaylar build'in sablonundaki
+/// platform-adapter.js'e gider; o dosya yalnizca GamePix sablonunda vardir. Editorde ve diger build'lerde cagrilar hicbir sey yapmaz.
 /// Skor olarak toplam yildiz sayisi kullanilir (liderlik tablosuyla ayni deger).
-/// <see cref="IsActive"/> oyunun GamePix uzerinde calisip calismadigini soyler (GamePix'te giris ve liderlik tablosu gizlenir).
+/// <see cref="IsActive"/> oyunun GamePix build'i olup olmadigini soyler (GamePix'te giris ve liderlik tablosu gizlenir).
+/// Yukleme bitti / oynanis basladi bildirimleri <see cref="IPlatformService.GameReady"/> ve <see cref="IPlatformService.GameplayStart"/> uzerinden gider.
 /// </summary>
 public static class GamePixInfo
 {
-#if UNITY_WEBGL && !UNITY_EDITOR
-    [DllImport("__Internal")]
-    private static extern void GamePixReport_js(string type, int value);
-
-    [DllImport("__Internal")]
-    private static extern int GamePixIsActive_js();
-
-    private static int _cached = -1;
-
-    /// <summary>Oyun GamePix uzerinde mi? (Adaptor JS tarafinda algilar; editorde ve diger platformlarda false.)</summary>
-    public static bool IsActive
-    {
-        get
-        {
-            if (_cached < 0)
-            {
-                try { _cached = GamePixIsActive_js(); }
-                catch (System.Exception) { _cached = 0; }
-            }
-            return _cached == 1;
-        }
-    }
+#if UNITY_WEBGL && !UNITY_EDITOR && PLATFORM_GAMEPIX
+    /// <summary>Oyun GamePix build'i mi? (PLATFORM_GAMEPIX, bkz. Assets/Editor/PlatformBuilder.cs)</summary>
+    public static bool IsActive => true;
 
     private static void Report(string type, int value)
     {
-        try { GamePixReport_js(type, value); }
-        catch (System.Exception) { }
+        WebPlatformNative.Report(type, value);
     }
 #else
     public static bool IsActive => false;

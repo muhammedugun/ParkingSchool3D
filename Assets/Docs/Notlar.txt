@@ -1,0 +1,12 @@
+GÜNCEL PUBLİSH DURUMU
+-Gamepix: 1.2.7 sürümü canlıda. 1.2.10 review.
+-GameMonetize: 1.2.6 sürümü canlıda. 1.2.7 sürümününü reviwa göndermek için mail yazıldı ama site yalnızca bozuk oyunları güncellemeye izin verdiği için yeni sürümü kabul etmiyor.
+-Yandex Games: Consola yüklendi ama site şuan bakımda olduğu için henüz review'a gönderilmedi.
+-CrazyGames: Reviewa gönderildi ve reddedildi. İlk gönderdiğimde mobil desteği yoktu, belki de bu yüzden reddedilmiş olabilir, o yüzden bir kez daha reviewa gönderilecek. Henüz gönderilmedi.
+
+-Playgama: Consola yüklendi ama testi geçmesi için yeterli oyuncu sayısına ulaşamadı. Bu siteye bir daha gönderilmemeye karar verildi.
+
+
+YAPILACAKLAR
+-Crazy Games reviewa gönderildi ve reddedildi. İlk gönderdiğimde mobil desteği yoktu, belki de bu yüzden reddedilmiş olabilir, o yüzden bir kez daha reviewa gönderilecek.
+-Oyun yandex gameste yayınlandıktan sonra metrica verileri çalışıyor mu diye kontrol edilecek.

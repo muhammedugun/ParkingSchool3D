@@ -7,7 +7,7 @@ using UnityEngine.SceneManagement;
 ///    (Platforma "yüklendim, oynanabilirim" demenin doğru anı budur.)
 ///  - Gameplay Start/Stop: seviye OYNANIYORKEN başlar; menü, duraklatma paneli, seviye sonu/başarısızlık,
 ///    reklam ve sekme arka planda iken durur. Karar her karede <see cref="ShouldBePlaying"/> ile verilir.
-///  - Duraklat/devam: Platformun duraklat/devam olayı <see cref="BridgePlatformService"/> içinde FocusPause'a bağlanır.
+///  - Duraklat/devam: Platformun duraklat/devam olayı <see cref="WebPlatformReceiver"/> içinde FocusPause'a bağlanır.
 /// </summary>
 [DisallowMultipleComponent]
 public class PlatformLifecycle : MonoBehaviour

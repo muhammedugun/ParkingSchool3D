@@ -17,13 +17,6 @@
       },
       "hash": "aa5fc638d623f56178d50329d9ad8c541a57fe66"
     },
-    "com.playgama.bridge": {
-      "version": "https://github.com/playgama/bridge-unity.git",
-      "depth": 0,
-      "source": "git",
-      "dependencies": {},
-      "hash": "223318ac8d9d9991e938d65bc06228216cee56cc"
-    },
     "com.unity.ai.navigation": {
       "version": "2.0.14",
       "depth": 0,

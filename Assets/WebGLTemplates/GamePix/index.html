@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang='en-us'>
+    <head>
+        <meta charset='utf-8'>
+        <meta http-equiv='Content-Type' content='text/html; charset=utf-8'>
+        <meta name='viewport' content='width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes, viewport-fit=cover'>
+        <title>{{{ PRODUCT_NAME }}}</title>
+        <script>
+            // GamePix SDK v3, MANUEL yasam dongusu: ayar SDK'dan once tanimlanir, SDK her seyden once (bloklayici) yuklenir.
+            window.GamePixConfig = { lifecycle: 'manual' }
+        </script>
+        <script src='https://integration.gamepix.com/sdk/v3/gamepix.sdk.js'></script>
+        <link rel='preload' href='Build/{{{ CODE_FILENAME }}}' as='fetch' type='application/wasm' crossorigin>
+#if typeof PROGRESSIVE_ASSET_LOADING === 'undefined' || !PROGRESSIVE_ASSET_LOADING
+        <link rel='preload' href='Build/{{{ DATA_FILENAME }}}' as='fetch' crossorigin>
+#endif
+        <link rel='preload' href='Build/{{{ FRAMEWORK_FILENAME }}}' as='script'>
+        <style>
+            html, body {
+                width: 100%;
+                height: 100%;
+                padding: 0px;
+                margin: 0px;
+                overflow: hidden;
+                background: #181c24;
+                font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            }
+            html, body {
+                -ms-touch-action: none;
+                touch-action: none;
+            }
+            .fullscreen-canvas {
+                background: #181c24;
+                width: 100%;
+                height: 100%;
+                position: absolute;
+                top: 0px;
+                left: 0px;
+            }
+            #studio-splash {
+                position: fixed;
+                top: 0px;
+                left: 0px;
+                width: 100%;
+                height: 100%;
+                background: #181c24;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                z-index: 10;
+                transition: opacity 0.4s ease;
+            }
+            #studio-splash.hidden {
+                opacity: 0;
+                pointer-events: none;
+            }
+            #studio-logo {
+                width: 160px;
+                height: 160px;
+                object-fit: contain;
+            }
+            #studio-progress {
+                margin-top: 32px;
+                width: 240px;
+                height: 6px;
+                background: rgba(255, 255, 255, 0.15);
+                border-radius: 3px;
+                overflow: hidden;
+            }
+            #studio-progress-fill {
+                width: 0%;
+                height: 100%;
+                background: #ffffff;
+                border-radius: 3px;
+                transition: width 0.2s ease;
+            }
+        </style>
+    </head>
+    <body>
+        <canvas id='canvas' class='fullscreen-canvas'></canvas>
+        <div id='studio-splash'>
+            <img id='studio-logo' src='./logo.png' alt=''>
+            <div id='studio-progress'><div id='studio-progress-fill'></div></div>
+        </div>
+
+        <script>
+            // GamePix kurali: oyun yalnizca Page Visibility API tetiklenince durmali (iframe disina tiklamak oyunu durdurmamali).
+            // Pencere odagi kaybi FocusPause tarafindan yok sayilir (GamePixInfo.IsActive); sekme gizlenince/gosterilince durum buradan bildirilir.
+            (function () {
+                function send() {
+                    if (!window.unityInstance) return;
+                    try { window.unityInstance.SendMessage('FocusPause', 'SetVisibilityPause', document.hidden ? '1' : '0') } catch (e) {}
+                }
+                document.addEventListener('visibilitychange', send)
+            })()
+        </script>
+
+        <script>
+            // Platform adaptoru (platform-adapter.js) ile C# arasindaki kopru + Unity yukleyicisi.
+            (function () {
+                // Mobil tarayicilarda gorunum alani ayari (onceki surumlerdeki davranis korunur).
+                if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
+                    var meta = document.createElement('meta')
+                    meta.name = 'viewport'
+                    meta.content = 'width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes'
+                    document.getElementsByTagName('head')[0].appendChild(meta)
+                }
+
+                var canvas = document.getElementById('canvas')
+                var queue = []
+                window.unityInstance = null
+
+                // C# tarafindaki WebPlatformReceiver nesnesine mesaj yollar. Unity acilmadan gelen mesajlar kuyrukta bekler.
+                window.PlatformHost = {
+                    send: function (name, value) {
+                        var text = (value === undefined || value === null) ? '' : String(value)
+                        if (window.unityInstance) {
+                            try { window.unityInstance.SendMessage('WebPlatformReceiver', name, text) } catch (e) { console.warn('[Platform] message failed', name, e) }
+                        } else {
+                            queue.push([name, text])
+                        }
+                    }
+                }
+
+                function flushQueue() {
+                    while (queue.length > 0) {
+                        var m = queue.shift()
+                        window.PlatformHost.send(m[0], m[1])
+                    }
+                }
+
+                function setProgress(progress) {
+                    var fill = document.getElementById('studio-progress-fill')
+                    if (fill) fill.style.width = Math.round(Math.max(0, Math.min(1, progress)) * 100) + '%'
+                }
+
+                function hideSplash() {
+                    var splash = document.getElementById('studio-splash')
+                    if (!splash) return
+                    setProgress(1)
+                    splash.classList.add('hidden')
+                    setTimeout(function () { if (splash.parentNode) splash.parentNode.removeChild(splash) }, 600)
+                }
+
+                window.addEventListener('pointerdown', function () {
+                    window.focus()
+                    canvas.focus()
+                })
+
+                var script = document.createElement('script')
+                script.src = 'Build/{{{ LOADER_FILENAME }}}'
+                script.onload = function () {
+                    createUnityInstance(canvas, {
+#if typeof PROGRESSIVE_ASSET_LOADING !== 'undefined' && PROGRESSIVE_ASSET_LOADING
+                        primaryDataUrls: {{{ JSON.stringify(PRIMARY_DATA_FILES) }}},
+                        secondaryDataUrls: {{{ JSON.stringify(SECONDARY_DATA_FILES) }}},
+#else
+                        dataUrl: 'Build/{{{ DATA_FILENAME }}}',
+#endif
+                        frameworkUrl: 'Build/{{{ FRAMEWORK_FILENAME }}}',
+                        codeUrl: 'Build/{{{ CODE_FILENAME }}}',
+#if MEMORY_FILENAME
+                        memoryUrl: 'Build/{{{ MEMORY_FILENAME }}}',
+#endif
+#if SYMBOLS_FILENAME
+                        symbolsUrl: 'Build/{{{ SYMBOLS_FILENAME }}}',
+#endif
+                        streamingAssetsUrl: 'StreamingAssets',
+                        companyName: '{{{ COMPANY_NAME }}}',
+                        productName: '{{{ PRODUCT_NAME }}}',
+                        productVersion: '{{{ PRODUCT_VERSION }}}'
+                    }, function (progress) {
+                        // Unity yuklemesi 0.9'da bekler; cubugu 0.9'u %100 sayarak goster.
+                        setProgress(progress / 0.9)
+                    }).then(function (instance) {
+                        window.unityInstance = instance
+                        hideSplash()
+                        canvas.focus()
+                        flushQueue()
+                    }).catch(function (error) {
+                        hideSplash()
+                        console.error(error)
+                    })
+                }
+                document.body.appendChild(script)
+            })()
+        </script>
+        <script src='./platform-adapter.js?v={{{ PRODUCT_VERSION }}}'></script>
+    </body>
+</html>

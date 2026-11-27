@@ -1,3 +1,14 @@
+// WebGL build'i tam olarak BIR site icin alinir: PLATFORM_GAMEMONETIZE ya da PLATFORM_GAMEPIX tanimli olmali.
+// Menu: Parking School > Build > GameMonetize / GamePix (Assets/Editor/PlatformBuilder.cs tanimi kendisi ekler).
+#if UNITY_WEBGL && !UNITY_EDITOR
+#if !PLATFORM_GAMEMONETIZE && !PLATFORM_GAMEPIX
+#error WebGL build icin site secilmedi. File > Build Settings yerine Parking School > Build menusunu kullan.
+#endif
+#if PLATFORM_GAMEMONETIZE && PLATFORM_GAMEPIX
+#error Ayni build'de birden fazla site tanimli (PLATFORM_GAMEMONETIZE ve PLATFORM_GAMEPIX). Yalnizca biri olmali.
+#endif
+#endif
+
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -12,10 +23,10 @@ public struct LeaderboardEntry
 }
 
 /// <summary>
-/// Platform katmanının (Playgama Bridge: Yandex Games, CrazyGames vb.) tek giriş arayüzü (Yapılacaklar 11.2).
+/// Platform katmanının (GameMonetize, GamePix) tek giriş arayüzü (Yapılacaklar 11.2).
 /// Oyun kodu platform SDK'sını doğrudan çağırmaz, yalnızca <see cref="PlatformService.Current"/> üzerinden bu arayüzü kullanır.
 ///  - Editörde ve WebGL dışı hedeflerde: <see cref="EditorPlatformService"/> (sahte, SDK gerektirmez).
-///  - WebGL derlemesinde: <see cref="BridgePlatformService"/> (gerçek Playgama Bridge çağrıları).
+///  - WebGL derlemesinde: <see cref="WebPlatformService"/> (build'in şablonundaki platform-adapter.js üzerinden gerçek site SDK çağrıları).
 /// Kayıt (<see cref="ISaveStorage"/>) ve dil (<see cref="ILanguageDetector"/>) arayüzleri zaten ayrı olarak var;
 /// bulut kaydı ve dil algılama bağlantıları 11.5'te, ödüllü reklam bağlantısı 11.3'te yapılır.
 /// </summary>
@@ -104,7 +115,7 @@ public static class PlatformService
     private static IPlatformService Create()
     {
 #if UNITY_WEBGL && !UNITY_EDITOR
-        return new BridgePlatformService();
+        return new WebPlatformService();
 #else
         return new EditorPlatformService();
 #endif

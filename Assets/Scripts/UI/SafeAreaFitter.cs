@@ -3,7 +3,7 @@ using UnityEngine;
 /// <summary>
 /// RectTransform'u cihazın güvenli alanına (çentik, sistem çubukları) sığdırır.
 /// Kök Canvas'ın altında, tam ekran (anchor 0-1) bir panele eklenir; içerik bu panelin çocuğu olur.
-/// Güvenli alan PlatformService.Current.SafeAreaPixels'ten gelir (Bridge / Screen.safeArea).
+/// Güvenli alan PlatformService.Current.SafeAreaPixels'ten gelir (WebGL şablonu / Screen.safeArea).
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(RectTransform))]

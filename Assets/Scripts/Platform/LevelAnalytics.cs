@@ -4,7 +4,7 @@ using UnityEngine.SceneManagement;
 
 /// <summary>
 /// Metrica seviye olayları (Yapılacaklar 11.8). Sahneye bir şey koymak gerekmez; oyun başlarken kurulur.
-/// Olaylar <see cref="PlatformService"/> üzerinden gider (editörde konsola yazılır, WebGL'de Metrica'ya gider).
+/// Olaylar <see cref="PlatformService"/> üzerinden gider (editörde konsola yazılır, GameMonetize / GamePix build'lerinde gönderilmez).
 ///
 /// Olay adları ve parametreleri:
 ///  - <c>level_start</c>    : level (ör. "1-3"), level_no (listedeki sıra, 1'den), attempt (bu oturumda o seviyeye kaçıncı giriş)

@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang='en-us'>
+    <head>
+        <meta charset='utf-8'>
+        <meta http-equiv='Content-Type' content='text/html; charset=utf-8'>
+        <meta name='viewport' content='width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes, viewport-fit=cover'>
+        <title>{{{ PRODUCT_NAME }}}</title>
+        <link rel='preload' href='Build/{{{ CODE_FILENAME }}}' as='fetch' type='application/wasm' crossorigin>
+#if typeof PROGRESSIVE_ASSET_LOADING === 'undefined' || !PROGRESSIVE_ASSET_LOADING
+        <link rel='preload' href='Build/{{{ DATA_FILENAME }}}' as='fetch' crossorigin>
+#endif
+        <link rel='preload' href='Build/{{{ FRAMEWORK_FILENAME }}}' as='script'>
+        <style>
+            html, body {
+                width: 100%;
+                height: 100%;
+                padding: 0px;
+                margin: 0px;
+                overflow: hidden;
+                background: #181c24;
+                font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            }
+            html, body {
+                -ms-touch-action: none;
+                touch-action: none;
+            }
+            .fullscreen-canvas {
+                background: #181c24;
+                width: 100%;
+                height: 100%;
+                position: absolute;
+                top: 0px;
+                left: 0px;
+            }
+            #studio-splash {
+                position: fixed;
+                top: 0px;
+                left: 0px;
+                width: 100%;
+                height: 100%;
+                background: #181c24;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                z-index: 10;
+                transition: opacity 0.4s ease;
+            }
+            #studio-splash.hidden {
+                opacity: 0;
+                pointer-events: none;
+            }
+            #studio-logo {
+                width: 160px;
+                height: 160px;
+                object-fit: contain;
+            }
+            #studio-progress {
+                margin-top: 32px;
+                width: 240px;
+                height: 6px;
+                background: rgba(255, 255, 255, 0.15);
+                border-radius: 3px;
+                overflow: hidden;
+            }
+            #studio-progress-fill {
+                width: 0%;
+                height: 100%;
+                background: #ffffff;
+                border-radius: 3px;
+                transition: width 0.2s ease;
+            }
+
+            /* Yatay yon uyari ekrani (dikey tutulan mobilde gorunur) */
+            #orientation-warning {
+                display: none;
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: #121620;
+                color: #ffffff;
+                z-index: 999999;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                text-align: center;
+                padding: 24px;
+                box-sizing: border-box;
+            }
+
+            @media screen and (orientation: portrait) and (pointer: coarse) {
+                #orientation-warning {
+                    display: flex;
+                }
+            }
+
+            .phone-icon-wrapper {
+                width: 80px;
+                height: 80px;
+                margin-bottom: 24px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .phone-icon {
+                width: 44px;
+                height: 72px;
+                border: 3px solid #5892ff;
+                border-radius: 10px;
+                position: relative;
+                box-shadow: 0 0 20px rgba(88, 146, 255, 0.35);
+                animation: rotate-phone 2.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+            }
+
+            .phone-icon::after {
+                content: '';
+                position: absolute;
+                bottom: 6px;
+                left: 50%;
+                transform: translateX(-50%);
+                width: 8px;
+                height: 8px;
+                border-radius: 50%;
+                background: #5892ff;
+            }
+
+            @keyframes rotate-phone {
+                0%, 15% {
+                    transform: rotate(0deg);
+                }
+                50%, 75% {
+                    transform: rotate(90deg);
+                }
+                90%, 100% {
+                    transform: rotate(90deg);
+                }
+            }
+
+            .orient-title {
+                font-size: 20px;
+                font-weight: 700;
+                margin: 0 0 10px 0;
+                color: #ffffff;
+                letter-spacing: -0.2px;
+            }
+
+            .orient-subtitle {
+                font-size: 14px;
+                color: rgba(255, 255, 255, 0.65);
+                margin: 0;
+                max-width: 320px;
+                line-height: 1.4;
+            }
+        </style>
+    </head>
+    <body>
+        <canvas id='canvas' class='fullscreen-canvas'></canvas>
+        <div id='studio-splash'>
+            <img id='studio-logo' src='./logo.png' alt=''>
+            <div id='studio-progress'><div id='studio-progress-fill'></div></div>
+        </div>
+
+        <div id='orientation-warning'>
+            <div class='phone-icon-wrapper'>
+                <div class='phone-icon'></div>
+            </div>
+            <p class='orient-title'>Lütfen Cihazınızı Yatay Konuma Getirin</p>
+            <p class='orient-subtitle'>Please rotate your device to landscape<br>Пожалуйста, поверните устройство</p>
+        </div>
+
+        <script>
+            // Yatay mod kilitleme girisimi (kullanici dokundugunda).
+            function tryLockLandscape() {
+                try {
+                    if (screen.orientation && typeof screen.orientation.lock === 'function') {
+                        // Bazi ortamlarda lock() Promise dondurmez; bu yuzden kontrol edilir.
+                        var res = screen.orientation.lock('landscape');
+                        if (res && typeof res.catch === 'function') res.catch(function() {});
+                    }
+                } catch (e) {}
+            }
+            window.addEventListener('click', tryLockLandscape, { passive: true });
+            window.addEventListener('touchstart', tryLockLandscape, { passive: true });
+
+            // Telefon dikeyken (uyari ekrani gorunurken) oyunu durdur; yatay olunca devam ettir.
+            // Yalnizca dokunmatik cihazlarda: masaustunde dikey pencere oyunu engellemez.
+            (function () {
+                var mq = window.matchMedia('(orientation: portrait) and (pointer: coarse)');
+                var sent = false;
+                setInterval(function () {
+                    var want = mq.matches;
+                    if (want === sent || !window.unityInstance) return;
+                    try {
+                        window.unityInstance.SendMessage('FocusPause', 'SetOrientationPause', want ? '1' : '0');
+                        sent = want;
+                    } catch (e) {}
+                }, 300);
+            })();
+        </script>
+
+        <script>
+            // Platform adaptoru (platform-adapter.js) ile C# arasindaki kopru + Unity yukleyicisi.
+            (function () {
+                // Mobil tarayicilarda gorunum alani ayari (onceki surumlerdeki davranis korunur).
+                if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
+                    var meta = document.createElement('meta')
+                    meta.name = 'viewport'
+                    meta.content = 'width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes'
+                    document.getElementsByTagName('head')[0].appendChild(meta)
+                }
+
+                var canvas = document.getElementById('canvas')
+                var queue = []
+                window.unityInstance = null
+
+                // C# tarafindaki WebPlatformReceiver nesnesine mesaj yollar. Unity acilmadan gelen mesajlar kuyrukta bekler.
+                window.PlatformHost = {
+                    send: function (name, value) {
+                        var text = (value === undefined || value === null) ? '' : String(value)
+                        if (window.unityInstance) {
+                            try { window.unityInstance.SendMessage('WebPlatformReceiver', name, text) } catch (e) { console.warn('[Platform] message failed', name, e) }
+                        } else {
+                            queue.push([name, text])
+                        }
+                    }
+                }
+
+                function flushQueue() {
+                    while (queue.length > 0) {
+                        var m = queue.shift()
+                        window.PlatformHost.send(m[0], m[1])
+                    }
+                }
+
+                function setProgress(progress) {
+                    var fill = document.getElementById('studio-progress-fill')
+                    if (fill) fill.style.width = Math.round(Math.max(0, Math.min(1, progress)) * 100) + '%'
+                }
+
+                function hideSplash() {
+                    var splash = document.getElementById('studio-splash')
+                    if (!splash) return
+                    setProgress(1)
+                    splash.classList.add('hidden')
+                    setTimeout(function () { if (splash.parentNode) splash.parentNode.removeChild(splash) }, 600)
+                }
+
+                window.addEventListener('pointerdown', function () {
+                    window.focus()
+                    canvas.focus()
+                })
+
+                var script = document.createElement('script')
+                script.src = 'Build/{{{ LOADER_FILENAME }}}'
+                script.onload = function () {
+                    createUnityInstance(canvas, {
+#if typeof PROGRESSIVE_ASSET_LOADING !== 'undefined' && PROGRESSIVE_ASSET_LOADING
+                        primaryDataUrls: {{{ JSON.stringify(PRIMARY_DATA_FILES) }}},
+                        secondaryDataUrls: {{{ JSON.stringify(SECONDARY_DATA_FILES) }}},
+#else
+                        dataUrl: 'Build/{{{ DATA_FILENAME }}}',
+#endif
+                        frameworkUrl: 'Build/{{{ FRAMEWORK_FILENAME }}}',
+                        codeUrl: 'Build/{{{ CODE_FILENAME }}}',
+#if MEMORY_FILENAME
+                        memoryUrl: 'Build/{{{ MEMORY_FILENAME }}}',
+#endif
+#if SYMBOLS_FILENAME
+                        symbolsUrl: 'Build/{{{ SYMBOLS_FILENAME }}}',
+#endif
+                        streamingAssetsUrl: 'StreamingAssets',
+                        companyName: '{{{ COMPANY_NAME }}}',
+                        productName: '{{{ PRODUCT_NAME }}}',
+                        productVersion: '{{{ PRODUCT_VERSION }}}'
+                    }, function (progress) {
+                        // Unity yuklemesi 0.9'da bekler; cubugu 0.9'u %100 sayarak goster.
+                        setProgress(progress / 0.9)
+                    }).then(function (instance) {
+                        window.unityInstance = instance
+                        hideSplash()
+                        canvas.focus()
+                        flushQueue()
+                    }).catch(function (error) {
+                        hideSplash()
+                        console.error(error)
+                    })
+                }
+                document.body.appendChild(script)
+            })()
+        </script>
+        <script src='./platform-adapter.js?v={{{ PRODUCT_VERSION }}}'></script>
+    </body>
+</html>
